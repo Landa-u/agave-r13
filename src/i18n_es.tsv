@@ -405,7 +405,6 @@ Show graphs	Mostrar gráficas
 Energy / Eh	Energía / Eh
 Ratio	Razón
 Settings	Ajustes
-Auto view	Vista automática
 Adjust	Ajustar
 Values	Valores
 Light	Luz
@@ -521,8 +520,6 @@ Needs a converged SCF.	Requiere un SCF convergido.
 SHAPE · which surface	FORMA · qué superficie
 COLOUR · does not change the shape	COLOR · no cambia la forma
 ISO+ = ISO−	ISO+ = ISO−
-Nothing shows: Auto view (85 percent of the weight of the field).	No aparece nada: Vista automática (85 % del peso del campo).
-min–max	mín–máx
 MIN and MAX from the 2nd and 98th percentiles of the field.	MIN y MAX con los percentiles 2 y 98 del campo.
 MIN and MAX from the smallest and largest values.	MIN y MAX con el valor menor y el mayor.
 Not available:	No disponibles:
@@ -639,7 +636,9 @@ Residual of a fixed coordinate, in (0,1e-2].	Residuo de una coordenada fija, en 
 ! Thresholds changed: the state is not judged again without recomputing.	! Umbrales cambiados: el estado no se vuelve a juzgar sin recalcular.
 Recompute	▶ Volver a calcular
 judged with %1	juzgado con %1
-Φ (the converged one) / Eh	Φ (la que converge) / Eh
+Φ = E, energy	Φ = E, energía
+Φ = A = E − TS, free energy	Φ = A = E − TS, energía libre
+Φ = Ω = A − μN, grand potential	Φ = Ω = A − μN, gran potencial
 CONVERGENCE · value / tolerance	CONVERGENCIA · valor / tolerancia
 log10(value / tolerance). Below the dashed line the criterion is met; all must be met at once. Amber: DIIS restarts.	log10(valor / tolerancia). Por debajo de la línea el criterio cumple; todos deben cumplir a la vez. Ámbar: reinicios DIIS.
 How the energy goes down. The minimum is that of this run, not the exact one.	Cómo baja la energía. El mínimo es el de esta corrida, no el exacto.
@@ -1014,6 +1013,6 @@ This checkpoint has no initial state.	Este checkpoint no tiene estado inicial.
 choose its State first	elige primero su Estado
 One ± isovalue: 85 percent of the weight of both phases; also the colour range and the framing.	Un isovalor ±: 85 % del peso de las dos fases; también el rango de color y el encuadre.
 cycles %1 · last %2 s · mean %3 s	ciclos %1 · último %2 s · media %3 s
-Energy per cycle: E, or Φ with thermal occupation.	Energía por ciclo: E, o Φ con ocupación térmica.
+Potential Φ per cycle.	Potencial Φ por ciclo.
 Energy of each OPT step (Eh).	Energía de cada paso de OPT (Eh).
 Conservación: Σf es lo que gana o pierde cada especie; 1 en la perturbada y 0 en las demás.	Conservación: Σf es lo que gana o pierde cada especie; 1 en la perturbada y 0 en las demás.

@@ -142,7 +142,6 @@ class WinPlot : public QWidget
   public slots:
 
     void AskImage(void);   // the save dialog, then WriteImage
-    void AutoView(void);
     void PlotDifference(void);
     void SelectEndpoint(int);
     void ResetEndpoints(void);
@@ -205,7 +204,7 @@ class WinPlot : public QWidget
     QString isoLayer[4],builtKey;
     QCheckBox *keepLayers;
     void ScaleLayer(int,double,double,bool);
-    void ApplyRange(bool);            // botones 2-98 % y min-max
+    void ApplyRange(bool);            // boton 2-98 %
     void ShowReasons(void);
     void UpdateCut(void);
     const PlotLayer* CutLayer(void) const;

@@ -50,7 +50,7 @@ int main(int argc,char** argv) {
   agave.winplot->SelectEndpoint(0);assert(agave.qm->setup);
   auto fields=agave.winplot->findChild<QListWidget*>();assert(fields);
   fields->setCurrentRow(2); // This orbital is negative throughout the box.
-  agave.winplot->AutoView();assert(agave.viewer->plotter->NSurf()>0);
+  agave.winplot->BuildPlot();assert(agave.viewer->plotter->NSurf()>0);
   assert(agave.viewer->plotter->surface.back()->iso<0);
   fields->setCurrentRow(4); // Particle density: the same grid at both endpoints.
   agave.winplot->PlotDifference();assert(agave.viewer->plotter->NSurf()>0);

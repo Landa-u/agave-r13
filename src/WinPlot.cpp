@@ -215,11 +215,8 @@ WinPlot::WinPlot( Agave *iagv , Viewer* view)
   LoadColourMap(plotter->cmap);
   QPushButton *pctB=new QPushButton(QString::fromUtf8("2–98 %"),valBox); pctB->setObjectName("PlotPercentiles");
   pctB->setToolTip(tr("MIN and MAX from the 2nd and 98th percentiles of the field."));
-  QPushButton *minmaxB=new QPushButton(tr("min–max"),valBox); minmaxB->setObjectName("PlotMinMax");
-  minmaxB->setToolTip(tr("MIN and MAX from the smallest and largest values."));
   connect(pctB,&QPushButton::clicked,this,[this](){ ApplyRange(true); });
-  connect(minmaxB,&QPushButton::clicked,this,[this](){ ApplyRange(false); });
-  range->addWidget(pctB); range->addWidget(minmaxB); range->addWidget(cminS); range->addWidget(cmaxS);
+  range->addWidget(pctB); range->addWidget(cminS); range->addWidget(cmaxS);
 
   // Light (contract 5.4): a view setting, never in the .agvchk; one gloss for every layer, the light follows the camera.
   QGroupBox *lightBox = new QGroupBox(tr("Light"),this);
@@ -504,10 +501,6 @@ void WinPlot::SetupIso(QVBoxLayout *mainLayout)
       if (!isoLayer[k].isEmpty()) SetLayerIso(isoLayer[k],x); });
   }
   mainLayout->addWidget(host);
-  QPushButton *autoB=new QPushButton(tr("Auto view"),this); autoB->setObjectName("ShapeAutoView");
-  autoB->setToolTip(tr("One ± isovalue: 85 percent of the weight of both phases; also the colour range and the framing."));
-  connect(autoB,&QPushButton::clicked,this,[this](){ AutoView(); viewer->FitToScene(); });
-  mainLayout->addWidget(autoB,0,Qt::AlignLeft);
 }
 
 void WinPlot::NewList( const QStringList &entries , const QString &name )
@@ -2047,31 +2040,6 @@ bool WinPlot::SampleField(const QString& selected,int selectedType,int spin,Surf
      cached->second->system_revision==agv->sys->field_revision)probe.SetFieldData(cached->second);
   if(!probe.IsValid() && !probe.Compute())return false;
   plotter->StoreField(probe.CacheKey(),probe.FieldData());return true;
-}
-
-void WinPlot::AutoView()
-{
-  if(!HasSelectedField()) {agv->Report("Select a field first");return;}
-  QString name=CurrentField();
-  const auto sample=[this](const QString& selected,int selectedType,int spin,Surface& probe){ return SampleField(selected,selectedType,spin,probe); };
-  Surface probe(agv->sys,plotter->grid);
-  const int spin=name.contains("SPIN DENSITY")||name.contains("SPIN RESPONSE") ? 2:spina;
-  if(!sample(name,ColourSpeciesForField(name,typea),spin,probe)) {
-    QMessageBox::warning(this,tr("Auto view"),QString::fromStdString(probe.field->error));return;
-  }
-  AutoViewRange range=SuggestView(probe.field->scalar,name.contains("WAVEFUNCTION"));
-  if(!range.valid) {agv->Report("Field is zero in this box; check species, spin, orbital and box");return;}
-  double low=range.low,high=range.high;
-  FieldScale(probe,plotter->CurrentPlotType(),low,high);
-  scaleOwner.clear();SetScale(low,high);
-  if(plotter->CurrentPlotType()==COLOURED_ISO) {
-    Surface geometry(agv->sys,plotter->grid);
-    if(!sample("PARTICLE DENSITY",typea,DensityChannel(),geometry))return;
-    range=SuggestView(geometry.field->scalar,false);
-  }
-  SetIso(range.positive,range.negative);
-  AddLayer();
-  agv->Report("Auto view: 85 percent field weight inside current box; colour range 2-98 percent");
 }
 
 // The atoms plus a margin, in the frame of the box (origin o, axes e), rounded out to whole bohr. False: no geometry.

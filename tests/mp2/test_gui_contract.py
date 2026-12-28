@@ -91,7 +91,6 @@ assert "agv->wingeo->EditingEnabled()" in viewer
 # Plotter fields are contextual, carry a visible quantitative scale and retain
 # a bounded cache / parallel field construction path.
 for token in (
-    "Auto view",
     "Final − initial",
     "UpdateFieldControls",
     "Reference:",
