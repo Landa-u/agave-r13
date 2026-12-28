@@ -9,14 +9,13 @@ informe de métodos quedan en `R10_1` (`INFORME_METODOS.pdf`). Contratos de R13:
 - [ ] Portar `REPORTE_OPT` / `informe_metodos` solo si se van a mantener aquí.
 
 ## 1. Resultados que pueden engañar (hallados al hacer el informe, verificar antes de corregir)
-- [ ] RT: comprobar que el .inp guardado por la GUI propaga (cambio hecho, sin probar).
+- [ ] Scan 3×2 con tolerancias OPT por defecto: no terminó en 5 min y `opt.certification.csv` llegó a 156 MB; falta el punto 6 en `_opt_trajectory.xyz`.
 
 ## 2. Notas del usuario sobre la GUI (`diseno_gui/NOTAS_USUARIO.md`)
 Comparar primero con lo que ya trae la unión de `visualizacion`.
-- [ ] OPT: probar la gráfica de coordenadas con un Scan.
 
 ## 3. Hojas aprobadas (2026-12-28)
-- [ ] `rt-adft-sheet`: hecho MÉTODO (requisitos, κ, botones, reinicio). Falta Telemetry y visor (Δρ, hilo aparte).
+- [ ] `rt-adft-sheet`: hecho MÉTODO (requisitos, κ, botones, reinicio). Hecho Telemetry. Falta visor (Δρ, flecha Δμ, hilo aparte).
 - [ ] `tddft-sheet`: requiere motor nuevo (Casida + Davidson, ADFT-LDA, capa cerrada).
 
 ## 4. Científicos abiertos (sin reproducir en R13)
