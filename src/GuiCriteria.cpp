@@ -149,6 +149,8 @@ Cells::~Cells() { vector<Cells*>& v=Every(); v.erase(remove(v.begin(),v.end(),th
 
 void Cells::LockAll(bool on) { for (Cells* c:Every()) c->SetLocked(on); }
 
+void Cells::ShowEverywhere(const char* key,bool on) { for (Cells* c:Every()) c->ShowRow(key,on); }
+
 void Cells::ShowRow(const char* key,bool on)
 {
   for (const Item& it:items) if (!strcmp(rows[it.row].key,key)) for (QWidget* w:it.all) w->setVisible(on);

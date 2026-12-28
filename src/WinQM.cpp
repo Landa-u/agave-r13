@@ -46,6 +46,7 @@ class FitTabs : public QTabWidget
 {
 public:
   bool hasHeightForWidth() const override { return true; }
+  bool event(QEvent* e) override { if (e->type()==QEvent::LayoutRequest) updateGeometry(); return QTabWidget::event(e); }
   int heightForWidth(int w) const override {
     QWidget *p=currentWidget();
     if (!p) return QTabWidget::heightForWidth(w);

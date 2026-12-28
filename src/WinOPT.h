@@ -74,6 +74,7 @@ class WinOPT : public QWidget
 
     bool graphical;
     bool locked=false;
+    int shown=-1;   // algoritmo cuyas filas se ven
     void Lock(bool on);
 
     GuiCriteria::Cells* cells;

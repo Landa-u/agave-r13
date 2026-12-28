@@ -70,6 +70,15 @@ void WinOPT::Refresh()
     return;
   }
   if(!isEnabled()) return;   // otra tarea: scf puede estar en otro hilo
+  // solo las opciones que usa el algoritmo elegido: BFGS LBFGS RFO PRFO
+  const QString method=QString::fromStdString(GuiInput::Remembered("OPT_METHOD")).toUpper();
+  const int k=method=="LBFGS"?1:method=="RFO"?2:method=="PRFO"?3:0;
+  const struct { const char *key,*used; } only[]={{"OPT_HESSIAN","0011"},{"OPT_UPDATE","0011"},{"OPT_LINESEARCH","1100"},
+    {"OPT_STEP","1100"},{"OPT_FOLLOW","0001"},{"SCAN_TS","0000"},{"OPT_TRUST_RMS","1100"},{"OPT_ARMIJO","1100"},{"CONSTRAINT_TOLERANCE","1100"}};
+  for(const auto& o:only) GuiCriteria::Cells::ShowEverywhere(o.key,o.used[k]=='1');
+  for(QLabel* l:findChildren<QLabel*>("SectionHeader")) if(l->text()==tr("CERTIFICATION")) l->setVisible(k<2);
+  if(k!=shown) { shown=k;   // la altura de la pestana cambia con las filas
+    for(QWidget* w=this;w;w=w->parentWidget()) { if(w->layout()) w->layout()->invalidate(); w->updateGeometry(); } }
   const bool more=qm->scan->axes.empty() ? !(qm->opt->Converged() || qm->opt->Stopped()) : !qm->scan->Completed();
   const bool can=!running && more && qm->setup && qm->scf->Converged();
   findChild<QToolButton*>("OptStep")->setEnabled(can);

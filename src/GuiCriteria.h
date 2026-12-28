@@ -44,6 +44,7 @@ class Cells : public QObject
     QWidget* Advanced(const char* method,QWidget* parent);   // criteria without an input key: shown, never edited
     void Refresh(void);
     void ShowRow(const char* key,bool on);   // la fila entera
+    static void ShowEverywhere(const char* key,bool on);
     static void LockAll(bool);
     bool readOnly=false;   // Telemetry: muestra, no edita
     void SetLocked(bool);   // a task runs: no edits and no engine reads
