@@ -20,6 +20,7 @@ R. Flores-Moreno, Agave 2, Guadalajara Jal. (2026)
 #if not defined(BATCH)
 
 #include <algorithm>
+#include <cmath>
 #include <math.h>
 #include <stdio.h>
 
@@ -340,8 +341,55 @@ void Viewer::PaintScene()
   plotter->DrawPlaneFrames();
 
   if (molecule_visible) DrawStrings();
+  DrawMoments();
 
   glPopMatrix();
+}
+
+// flecha - a +, 1.5 bohr/u.a.; elipsoide: esfera por alpha, media 2 bohr
+void Viewer::DrawMoments()
+{
+  if (!moments.show_mu && !moments.show_alpha) return;
+  const double *o=moments.origin;
+  glPushAttrib(GL_ALL_ATTRIB_BITS);
+  glDisable(GL_LIGHTING);
+  const double m=std::sqrt(moments.mu[0]*moments.mu[0]+moments.mu[1]*moments.mu[1]+moments.mu[2]*moments.mu[2]);
+  if (moments.show_mu && m>1e-4)
+  {
+    double n[3],tip[3],u[3],w[3];
+    for (int k=0;k<3;k++) { n[k]=moments.mu[k]/m; tip[k]=o[k]+1.5*moments.mu[k]; }
+    const double other[3]={std::fabs(n[0])<0.9?1.0:0.0,std::fabs(n[0])<0.9?0.0:1.0,0.0};
+    u[0]=n[1]*other[2]-n[2]*other[1]; u[1]=n[2]*other[0]-n[0]*other[2]; u[2]=n[0]*other[1]-n[1]*other[0];
+    const double l=std::sqrt(u[0]*u[0]+u[1]*u[1]+u[2]*u[2]);
+    for (int k=0;k<3;k++) u[k]/=l;
+    w[0]=n[1]*u[2]-n[2]*u[1]; w[1]=n[2]*u[0]-n[0]*u[2]; w[2]=n[0]*u[1]-n[1]*u[0];
+    glDisable(GL_DEPTH_TEST);   // la flecha no se esconde dentro de los atomos
+    glColor3d(1.0,0.75,0.1); glLineWidth(4.0f);
+    glBegin(GL_LINES); glVertex3dv(o); glVertex3dv(tip); glEnd();
+    glBegin(GL_TRIANGLE_FAN);
+    glVertex3d(tip[0]+0.35*n[0],tip[1]+0.35*n[1],tip[2]+0.35*n[2]);
+    for (int i=0;i<=16;i++)
+    {
+      const double t=2.0*M_PI*i/16.0;
+      glVertex3d(tip[0]+0.15*(std::cos(t)*u[0]+std::sin(t)*w[0]),tip[1]+0.15*(std::cos(t)*u[1]+std::sin(t)*w[1]),tip[2]+0.15*(std::cos(t)*u[2]+std::sin(t)*w[2]));
+    }
+    glEnd();
+    glEnable(GL_DEPTH_TEST);
+  }
+  const double mean=(moments.alpha[0][0]+moments.alpha[1][1]+moments.alpha[2][2])/3.0;
+  if (moments.show_alpha && std::fabs(mean)>1e-6)
+  {
+    const double k=2.0/mean;
+    const auto point=[&](double theta,double phi){
+      const double n[3]={std::sin(theta)*std::cos(phi),std::sin(theta)*std::sin(phi),std::cos(theta)};
+      double p[3];
+      for (int i=0;i<3;i++) p[i]=o[i]+k*(moments.alpha[i][0]*n[0]+moments.alpha[i][1]*n[1]+moments.alpha[i][2]*n[2]);
+      glVertex3dv(p); };
+    glColor3d(0.2,0.85,0.7); glLineWidth(1.2f);
+    for (int i=1;i<10;i++) { glBegin(GL_LINE_LOOP); for (int j=0;j<36;j++) point(M_PI*i/10.0,2.0*M_PI*j/36.0); glEnd(); }
+    for (int j=0;j<12;j++) { glBegin(GL_LINE_STRIP); for (int i=0;i<=24;i++) point(M_PI*i/24.0,2.0*M_PI*j/12.0); glEnd(); }
+  }
+  glPopAttrib();
 }
 
 // Keep the scalar legend in screen space so it remains readable while the

@@ -445,6 +445,14 @@ WinPlot::WinPlot( Agave *iagv , Viewer* view)
   connect(colourB,&QPushButton::clicked,this,&WinPlot::AddLayer);
   colour->col->addWidget(colourB,0,Qt::AlignLeft);
 
+  GuiSection *response=section(tr("Dipole and polarizability"),false);
+  muCheck=new QCheckBox(tr("Dipole moment (arrow from − to +)"),response->body); muCheck->setObjectName("ShowDipole");
+  alphaCheck=new QCheckBox(tr("Polarizability (ellipsoid)"),response->body); alphaCheck->setObjectName("ShowPolar"); alphaCheck->setEnabled(false);
+  alphaCheck->setToolTip(tr("Compute it first in ADPT, tab Polarizability."));
+  momentsText=new QLabel(response->body); momentsText->setObjectName("MomentsText"); momentsText->setWordWrap(true);
+  response->col->addWidget(muCheck); response->col->addWidget(alphaCheck); response->col->addWidget(momentsText);
+  for (QCheckBox *c:{muCheck,alphaCheck}) connect(c,&QCheckBox::toggled,this,[this](bool){ ShowMoments(); });
+
   GuiSection *light=section(tr("Light"),false);
   light->col->addWidget(lightBox);
   GuiSection *look=new GuiSection(tr("Appearance"),false,this);
@@ -478,6 +486,55 @@ WinPlot::WinPlot( Agave *iagv , Viewer* view)
   dim(0);
   questions[0]->head->setChecked(true);
   RefreshFields();
+}
+
+void WinPlot::SetPolarizability(const double alpha[3][3])
+{
+  for (int i=0;i<3;i++) for (int j=0;j<3;j++) viewer->moments.alpha[i][j]=0.5*(alpha[i][j]+alpha[j][i]);
+  alphaSystem=agv->sys; alphaRevision=agv->sys->field_revision;
+  alphaCheck->setEnabled(true); alphaCheck->setChecked(true); ShowMoments();
+}
+
+// mu = nucleos + particulas cuanticas, respecto al centro de las cargas nucleares
+void WinPlot::ShowMoments()
+{
+  System *sys=agv->sys;
+  QStringList text;
+  viewer->moments.show_mu=viewer->moments.show_alpha=false;
+  if (alphaSystem && (alphaSystem!=sys || alphaRevision!=sys->field_revision))   // otro sistema o geometria: ya no vale
+  { alphaSystem=0; const QSignalBlocker quiet(alphaCheck); alphaCheck->setChecked(false); alphaCheck->setEnabled(false); }
+  if (agv->qm->setup && sys->mol && (muCheck->isChecked() || alphaCheck->isChecked()))
+  {
+    double origin[3]={0,0,0},mu[3]={0,0,0},z=0.0,charge=sys->TotalSystemCharge();
+    for (const Atom *a:sys->mol->atom)
+    { z+=a->zeff; origin[0]+=a->zeff*a->x; origin[1]+=a->zeff*a->y; origin[2]+=a->zeff*a->z;
+      mu[0]+=a->zeff*a->x; mu[1]+=a->zeff*a->y; mu[2]+=a->zeff*a->z; }
+    if (z>0.0) for (double& o:origin) o/=z;
+    for (Species *sp:sys->species)
+    {
+      double d[3]; sp->EvaluateDipoleMatrices(); sp->Dipole(d);
+      for (int k=0;k<3;k++) mu[k]+=d[k];
+    }
+    for (int k=0;k<3;k++) { mu[k]-=charge*origin[k]; viewer->moments.origin[k]=origin[k]; viewer->moments.mu[k]=mu[k]; }
+    viewer->moments.show_mu=muCheck->isChecked();
+    viewer->moments.show_alpha=alphaCheck->isChecked();
+    if (muCheck->isChecked())
+    {
+      const double au=2.541746473;
+      text<<tr("|μ| = %1 D  (x %2, y %3, z %4)").arg(au*std::sqrt(mu[0]*mu[0]+mu[1]*mu[1]+mu[2]*mu[2]),0,'f',4)
+            .arg(au*mu[0],0,'f',4).arg(au*mu[1],0,'f',4).arg(au*mu[2],0,'f',4)
+          <<tr("μ measures how far the centres of positive and negative charge are apart; the arrow points to the positive side.");
+      if (std::fabs(charge)>1e-8) text<<tr("Charged system: μ depends on the origin, here the centre of the nuclear charges.");
+    }
+    if (alphaCheck->isChecked())
+    {
+      const auto& a=viewer->moments.alpha;
+      text<<tr("α mean = %1 a.u.  (xx %2, yy %3, zz %4)").arg((a[0][0]+a[1][1]+a[2][2])/3.0,0,'f',3).arg(a[0][0],0,'f',3).arg(a[1][1],0,'f',3).arg(a[2][2],0,'f',3)
+          <<tr("α says how easily an electric field deforms the charge: μ(E) = μ + αE. The ellipsoid is longer along the easier direction.");
+    }
+  }
+  momentsText->setText(text.join("\n\n"));
+  viewer->Redraw();
 }
 
 void WinPlot::SetupIso(QVBoxLayout *mainLayout)
@@ -640,6 +697,7 @@ bool WinPlot::SelectField(const QString &name)
 void WinPlot::RefreshFields()
 {
   System *sys=agv ? agv->sys : 0;
+  if (sys && muCheck && (muCheck->isChecked() || alphaCheck->isChecked())) ShowMoments();
   const bool initial=(agv && agv->qm && !agv->qm->results.initial_state.empty()) || endpointBox->currentIndex()!=0;
   endpointBox->setVisible(initial);endpointLabel->setVisible(initial);
   noInitial->setVisible(!initial && agv && agv->opened_file.endsWith(".agvchk",Qt::CaseInsensitive));

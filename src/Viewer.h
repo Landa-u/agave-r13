@@ -46,6 +46,9 @@ class Viewer : public QGLWidget
   Q_OBJECT
 
   public:
+    // momento dipolar (flecha) y polarizabilidad (elipsoide), en bohr desde origin
+    struct Moments { bool show_mu=false,show_alpha=false; double origin[3]={0,0,0},mu[3]={0,0,0},alpha[3][3]={{0}}; } moments;
+    void DrawMoments(void);
     Viewer( Agave*, System* );
 
     Agave *agv;

@@ -163,6 +163,7 @@ void WinADPT::ComputePolarizability()
   QApplication::restoreOverrideCursor();
   if(!ok){alphaTable->clearContents();alphaResult->setText(Refusal()+"\n"+saved);return;}
   for(int i=0;i<3;i++) for(int j=0;j<3;j++) alphaTable->setItem(i,j,new QTableWidgetItem(QString::number(al[i][j],'f',5)));
+  if (agv->winplot) agv->winplot->SetPolarizability(al);
   alphaResult->setText(tr("α media = Tr(α)/3 = %1 u.a.").arg((al[0][0]+al[1][1]+al[2][2])/3.0,0,'f',5)+"\n"+saved);
 }
 

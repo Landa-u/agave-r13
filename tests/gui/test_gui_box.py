@@ -31,7 +31,7 @@ def margin(what): return float(said[what][3])
 def box(what): v=said[what]; i=v.index('box'); return [tuple(float(x) for x in c.split(',')) for c in v[i+1:i+5]]
 def info(what): v=' '.join(said[what]); return v.split(' info ',1)[1]
 
-assert 'BOX tabs Fields,Wheredoesitreact?,Wherearetheparticles?,Whatshapeiseachorbital?,Howdotheymove?,Howdotheyrespondtoaperturbation?,Whatpotentialdotheyfeel?,Parameters,Shape,Colour,Light,Appearance,Image,Box old 0' in lines,lines[0]
+assert 'BOX tabs Fields,Wheredoesitreact?,Wherearetheparticles?,Whatshapeiseachorbital?,Howdotheymove?,Howdotheyrespondtoaperturbation?,Whatpotentialdotheyfeel?,Parameters,Shape,Colour,Dipoleandpolarizability,Light,Appearance,Image,Box old 0' in lines,lines[0]
 cube=lambda h:[(-h,-h,-h),(h,-h,-h),(-h,h,-h),(-h,-h,h)]
 assert margin('loaded')==4 and box('loaded')==cube(4) and box('plotted')==cube(4),(said['loaded'],said['plotted'])
 assert box('margin')==cube(6) and info('margin')=='12.0 × 12.0 × 12.0 bohr · 31 × 31 × 31 = 29791 points',said['margin']
