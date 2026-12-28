@@ -387,7 +387,7 @@ WinPlot::WinPlot( Agave *iagv , Viewer* view)
   // The names are the keys Surface::FieldKind reads.
   NewList({"FUKUI REMOVAL","FUKUI ADDITION","FUKUI AVERAGE","FUKUI DUAL",
            "SOFTNESS REMOVAL","SOFTNESS ADDITION","SOFTNESS AVERAGE"},tr("Where does it react?"));
-  NewList({"PARTICLE DENSITY","SPIN DENSITY","QUANTUM CHARGE DENSITY","OPPOSITE SPIN CONTACT","PAIR DENSITY","FERMI HOLE"},tr("Where are the particles?"));
+  NewList({"PARTICLE DENSITY","SPIN DENSITY","OPPOSITE SPIN CONTACT","PAIR DENSITY","FERMI HOLE"},tr("Where are the particles?"));
   NewList({"GTO WAVEFUNCTION","GTO DENSITY","ORBITAL WAVEFUNCTION","ORBITAL DENSITY"},tr("What shape is each orbital?"));
   NewList({"WEIZSAECKER KINETIC DENSITY","PAULI KINETIC DENSITY","KINETIC ENERGY DENSITY"},tr("How do they move?"));
   NewList({"RESPONSE DENSITY","SPIN RESPONSE DENSITY","RESPONSE CHARGE DENSITY"},tr("How do they respond to a perturbation?"));

@@ -57,7 +57,7 @@ print('Six questions; with no basis and no density nothing is listed and every q
 
 L=C['loaded']['tabs']
 assert L[ORBITALS]==('1',['GTO WAVEFUNCTION','GTO DENSITY','ORBITAL WAVEFUNCTION','ORBITAL DENSITY']),L
-assert L[DENSITIES]==('1',['PARTICLE DENSITY','QUANTUM CHARGE DENSITY','OPPOSITE SPIN CONTACT','PAIR DENSITY','FERMI HOLE']),L   # no SPIN DENSITY: it is zero
+assert L[DENSITIES]==('1',['PARTICLE DENSITY','OPPOSITE SPIN CONTACT','PAIR DENSITY','FERMI HOLE']),L   # no SPIN DENSITY: it is zero
 assert L[KINETIC]==('1',['WEIZSAECKER KINETIC DENSITY','PAULI KINETIC DENSITY','KINETIC ENERGY DENSITY']) and L[RESPONSE]==L[FUKUI]==('0',[]),L
 assert not any(f.startswith(('EPC','XC')) for f in L[POTENTIALS][1]),L   # Hartree-Fock: no fitted density, no EPC
 for name,d in C.items():
@@ -93,7 +93,6 @@ P,plainP,_=run('proton')
 d=P['pick:PARTICLE_DENSITY'];q=P['pick:PARTICLE_DENSITY:Proton']
 assert d['particle']==('1',['Electron','Proton'],'Electron') and d['channel'][1]==['Total','Alpha','Beta','Spin difference'],d
 assert q['particle'][2]=='Proton' and 'Beta' not in q['channel'][1],q   # one alpha proton: its beta channel is empty
-assert P['pick:QUANTUM_CHARGE_DENSITY']['particle'][0]=='0' and P['pick:QUANTUM_CHARGE_DENSITY']['channel'][0]=='0',P['pick:QUANTUM_CHARGE_DENSITY']
 assert re.search(r'1:\d+@1 · HOMO · ',P['pick:ORBITAL_WAVEFUNCTION:Proton']['orbital']),P['pick:ORBITAL_WAVEFUNCTION:Proton']
 assert not any(f.startswith('EPC') for f in fields(P['loaded'])) and P['loaded']['tabs'][RESPONSE][0]=='0',P['loaded']['tabs']
 print('Electrons and a quantum proton: particle selector with the two species, hidden for a field of the whole system; the proton has its own channels and orbitals: PASS',flush=True)
