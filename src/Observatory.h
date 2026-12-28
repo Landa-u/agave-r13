@@ -207,7 +207,7 @@ class TelemetryPanel : public QWidget
     QList<Alert> Alerts(void) const;
   private:
     QTabWidget *tabs;
-    QLabel *energyValue,*energyPhi;
+    QLabel *energyValue,*energyPhi,*phiCaption;
     class QVBoxLayout *frameCol;
     QWidget *optPage,*angPage,*mp2Page,*g1Page;
     CycleChart *dpChart;

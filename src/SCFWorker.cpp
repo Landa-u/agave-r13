@@ -75,7 +75,7 @@ void SCFWorker::Run(int run_id,int max_steps)
     if (qm->scf->FockDampingEnabled()) { snap->mixing=qm->scf->ActiveMixing(); snap->mixing_start=qm->scf->Mixing(); }
     if (qm->scf->ScreeningEnabled()) { snap->screened=qm->scf->ScreenedPercent(); snap->screening_tolerance=qm->scf->ScreeningTolerance(); }
     snap->roks_shift_cycle=qm->scf->ROKSShiftCycle();
-    snap->phi=qm->scf->ThermodynamicPotential();
+    snap->phi=qm->scf->ThermodynamicPotential(); snap->phi_kind=qm->scf->PotentialKind();
     snap->particle_error=qm->scf->ParticleError(); snap->particle_tolerance=qm->scf->ParticleTolerance();
     snap->energy_error=qm->scf->ThermodynamicError();   // el que juzga el motor (ΔΦ; ΔE sin mermin)
     snap->residual_error=qm->scf->ResidualError();

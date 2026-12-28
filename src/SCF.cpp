@@ -2367,6 +2367,8 @@ double SCF::MerminEntropy(void) const { return entropy; }
 double SCF::MerminFreeEnergy(void) const { return free_energy; }
 double SCF::MerminGrandPotential(void) const { return grand_potential; }
 double SCF::ThermodynamicPotential(void) const { return thermodynamic_potential; }
+int SCF::PotentialKind(void) const
+{ return !(thermal && thermal->Enabled()) ? 0 : thermal->GetEnsemble()==ThermalOccupations::MACROCANON ? 2 : 1; }
 double SCF::ThermodynamicError(void) const { return thermodynamic_error; }
 double SCF::MerminAverageParticles(int spin) const
 { return thermal ? thermal->OccupationSumStored(spin) : 0.0; }

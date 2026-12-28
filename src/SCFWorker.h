@@ -55,6 +55,7 @@ struct SCFSnapshot
   bool failed=false;
   QString failure_reason;
   double cycle_seconds=0.0;
+  int phi_kind=0;                                      // SCF::PotentialKind
   double phi=0.0;                                      // la que converge: energia, A u omega
   double particle_error=-1.0,particle_tolerance=0.0;
   // lo que solo explica como converge (pestaña Algoritmo)

@@ -159,6 +159,7 @@ class SCF
     double MerminFreeEnergy(void) const;
     double MerminGrandPotential(void) const;
     double ThermodynamicPotential(void) const;
+    int PotentialKind(void) const;   // 0: E, 1: A, 2: omega
     double ActiveMixing(void) const { return active_mixing; }
     const std::string& DIISEvent(void) const { return diis_event; }
     double ScreenedPercent(void) const;   // -1: nada evaluado

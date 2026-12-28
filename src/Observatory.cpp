@@ -783,6 +783,13 @@ QLabel *ErrorLine(QGridLayout *g,int line,QWidget *parent)
 }
 }
 
+static const char *PhiName(int kind)
+{
+  const char *name[3]={QT_TRANSLATE_NOOP("TelemetryPanel","Φ = E, energy"),QT_TRANSLATE_NOOP("TelemetryPanel","Φ = A = E − TS, free energy"),
+                       QT_TRANSLATE_NOOP("TelemetryPanel","Φ = Ω = A − μN, grand potential")};
+  return name[kind];
+}
+
 TelemetryPanel::TelemetryPanel(Agave *agv,std::function<void()> changed,QWidget *parent) : QWidget(parent)
 {
   setObjectName("Telemetry");
@@ -835,11 +842,11 @@ TelemetryPanel::TelemetryPanel(Agave *agv,std::function<void()> changed,QWidget 
   eg->addWidget(Caption(tr("E total / Eh"),energy),1,0);
   energyValue=Metric(energy,"MetricHero");
   eg->addWidget(energyValue,2,0,1,2);
-  eg->addWidget(Caption(tr("Φ (the converged one) / Eh"),energy),3,0);
+  phiCaption=Caption(tr(PhiName(0))+" / Eh",energy); phiCaption->setWordWrap(true); eg->addWidget(phiCaption,3,0);
   energyPhi=Metric(energy);
   eg->addWidget(energyPhi,3,1,Qt::AlignRight);
   energyChart=new CycleChart(energy); energyChart->setObjectName("EnergyChart"); energyChart->setMinimumHeight(110);
-  energyChart->setToolTip(tr("Energy per cycle: E, or Φ with thermal occupation."));
+  energyChart->setToolTip(tr("Potential Φ per cycle."));
   eg->addWidget(energyChart,4,0,1,2); eg->setRowStretch(4,1);
   row->addWidget(energy,3);
 
@@ -1235,8 +1242,10 @@ void TelemetryPanel::RedrawConvergence()
   convergenceChart->Set(all);
   double lowest=0.0; for (size_t i=0;i<phis.size();++i) lowest=i?std::min(lowest,phis[i]):phis[i];
   std::vector<double> gap; for (double v:phis) gap.push_back(std::log10(std::max(1e-10,v-lowest)));   // el minimo se dibuja en el piso
-  phiChart->Set({{"accent","Φ − Φmin",gap}});
-  energyChart->Set({{"accent",QString::fromUtf8("E / Φ"),phis}});
+  const int kind=last?last->phi_kind:0;
+  phiCaption->setText(tr(PhiName(kind))+" / Eh");
+  phiChart->Set({{"accent",tr(PhiName(kind))+QString::fromUtf8(" · Φ − Φmin"),gap}});
+  energyChart->Set({{"accent",tr(PhiName(kind)),phis}});
   adftBounds->Set({{"proton",tr("previous fit"),boundLow},{"green",tr("current fit"),boundHigh}});
 }
 
