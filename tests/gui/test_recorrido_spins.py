@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Recorrido GUI: abrir un .inp deja Na/Nb de la pagina de especie como el input, sin casilla PBC, y el umbral auxiliar 1e-08."""
 from recorrido_lib import *
-r=Run('hf',[{'do':'open','file':'{W}/job.inp'},{'do':'dump','file':'{W}/ui.json'}],boot=False)
+r=Run('hf',[{'do':'open','file':'{W}/job.inp'},{'do':'wait','ms':1200},{'do':'dump','file':'{W}/ui.json'}],boot=False)
 assert not r.failed(),r.failed()
 ui=r.dump()
 el=[o for o in ui if o['class']=='QDoubleSpinBox' and 'WinSpecies' in o['path']]
