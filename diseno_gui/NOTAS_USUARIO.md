@@ -2,17 +2,13 @@
 
 ## Constructor de input
 1. El menú `Archivo` de dentro del constructor se elimina; su funcionalidad pasa al `Archivo` de arriba a la izquierda (Archivo | Ayuda | Vista).
-2. Los demás iconos que están bajo ese `Archivo` pasan a la sección SISTEMA.
 3. La sección SISTEMA se renombra a GEOMETRÍA.
 4. Se eliminan los iconos `d`, `∠`, `φ`: `Measurement` ya permite medir, fijar o escanear esos parámetros.
-5. Los iconos quedan en: Insertar | Borrar | deshacer | rehacer | Symmetry | Measurement.
 
-6. Se añade un icono para mostrar/ocultar átomos. `C` se elimina. `cart` se queda y alterna cartesianas / matriz Z.
 
 ## Partículas · Bases
 7. Quitar la nota junto al selector de base (en todas las partículas).
 8. Subir los números de partículas por espín y añadir ahí el selector de multiplete (doblete, triplete…) de Ocupación/Espín. En electrones, también Count y el guess (Core).
-9. Color de pestaña activa: electrón azul, positrón verde, HYDROGEN rosa, PROTON rojo.
 
 ## MÉTODO (la sección se llama solo así)
 10. Principio: en MÉTODO se eligen tipo de cálculo, niveles de teoría, métodos y umbrales; Telemetry reporta avance, convergencia y certificación. Vale para SCF, OPT, MD, RT-TDDFT y todo método iterativo. En post-SCF los valores pueden darse en la propia pestaña, con Telemetry.
@@ -22,7 +18,6 @@
 13. Sin valores por ciclo en MÉTODO (fuera la ventana de reporte). Recortar el espacio vacío de abajo.
 
 ## Angular y Properties (pide análisis del equipo; grill si hace falta)
-14. Angular: redistribuir, quitar lo que no se calcula, hacerla más didáctica; igual Properties.
 15. Funciones de Green, MP2, G1PP: auditar (¿G1PP/G2PP son parte de funciones de Green?) y explicar los iconos inferiores.
 
 ## Visualización
@@ -73,19 +68,14 @@ Properties y Angular:
 ## Prueba de la GUI de hessiano (2026-12-27)
 
 1. Geometría, tabla: al ensanchar la pestaña queda a la izquierda; centrarla. Alto según el número de átomos; crece al agregar.
-2. SCF, «¿Mermin?»: sin pregunta; solo «Thermal occupation». Activo: cálculo tipo Mermin; inactivo: ruta tradicional.
 3. SCF, Método: sin enlistar; rótulo «Método» que despliega HF, DFT, ADFT.
 4. SCF, Teoría: opciones según thermal occupation y método. HF: las suyas. DFT/ADFT: funcionales (por partícula si hay varias), mallas, puntos, algoritmos para G⁻¹, opciones de hessiano y SCF.
-5. SCF, botones Certificación y Convergencia: solo criterios y selectores; quitar los valores por defecto de la derecha.
-6. SCF, «step» y «start»: eliminar.
 7. SCF y demás pestañas de Método: espacio vacío bajo «guardar resultados».
 8. Telemetry SCF, cuadro de energía: poner ahí la gráfica de energía electrónica vs paso; energía sin thermal occupation, Φ con ella.
-9. Telemetry: eliminar el botón «Ajustes del método» (`ScfSettingsToggle`). Ajustes y selección van en el input. Lo de rendimiento se escribe en el flujo de salida al terminar los ciclos.
 10. OPT: al ejecutar se bloquea la aplicación; debe poder navegarse durante la corrida. Causa (lectura de código): `WinOPT::Step` corre en el hilo de la GUI (`WinOPT.cpp:27,76`); el SCF ya usa un hilo aparte. Además `WinQM::SetTaskMode` deshabilita las demás pestañas (`WinQM.cpp:116`).
 11. OPT: mostrar solo las opciones implementadas para el algoritmo elegido (matriz en `REPORTE_OPT.pdf`, sección 5).
 12. OPT: gráfica de energía frente a coordenadas elegidas en un selector: una (distancia o ángulo) para curva, dos para superficie. Decidido: ambas en un panel (camino durante OPT; curva o superficie con Scan).
 13. Momento dipolar y polarizabilidad: representación didáctica (flecha del dipolo; elipsoide de α; densidad inducida por el campo). Hoy: el dipolo por especie solo se imprime en batch (`JobManager.cpp:1570`) y α es una tabla en ADPT; no hay visualización en el visor.
-14. Campos: eliminar «Quantum charge density» (`WinPlot.cpp:492`); las dos densidades ya se grafican juntas, cada una con su transparencia.
 
 ### Segunda tanda (2026-12-28; entre paréntesis, el número que dio el usuario)
 15 (9). Telemetry: eliminar el botón «Ajustes del método»; ajustes y selección van en el input. Para ahorrar espacio, lo de rendimiento va en el flujo de pruebas al terminar los ciclos. Aclarado: es el botón «Ajustes» del visor, debajo de «Imagen» (no el de Telemetry); la nota 9 («Theory») sigue pendiente.

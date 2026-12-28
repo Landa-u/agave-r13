@@ -20,12 +20,11 @@ informe de métodos quedan en `R10_1` (`INFORME_METODOS.pdf`). Contratos de R13:
 
 ## 2. Notas del usuario sobre la GUI (`diseno_gui/NOTAS_USUARIO.md`)
 Comparar primero con lo que ya trae la unión de `visualizacion`.
-- [ ] Constructor y SCF: notas 1-7 (método HF/DFT/ADFT y Teoría según la tabla acordada; quitar Step/Start).
+- [ ] Constructor y SCF: notas 1, 3, 4 y 7 (método HF/DFT/ADFT y Teoría según la tabla acordada: HF muestra Hartree-Fock y Hartree-None; DFT/ADFT, Dirac-VWN, Dirac-None, None-None, funcionales por partícula y mallas; opciones SCF y hessiano en los tres).
 - [ ] Telemetry: 8, 15-18.
 - [ ] OPT: 10 (no bloquear la GUI), 11 (opciones según algoritmo), 12 (energía contra coordenadas, camino y barrido).
 - [ ] Properties/ADPT: 13 (dipolo y alfa didácticos), 19, 20.
-- [ ] Visualización: 14 (quitar Quantum charge density), 21.
-- [ ] Nota 9: quitar «Ajustes del método» de Telemetry; rendimiento al flujo de salida al terminar los ciclos.
+- [ ] Visualización: 21.
 
 ## 3. Hojas aprobadas (2026-12-28)
 - [ ] `rt-adft-sheet`: primero.
