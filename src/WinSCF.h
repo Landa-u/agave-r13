@@ -65,7 +65,6 @@ class WinSCF : public QWidget
     void Go(void);
     void Setup(void);
     void Step(void);
-    void Start(void);
     void Stop(void);
     void ChangeMethod( const QString & );
     void ApplyMermin(void);
@@ -121,8 +120,6 @@ class WinSCF : public QWidget
     QDialog *CriteriaDialog(const QString& title,const char *name,const std::vector<std::pair<QString,int> >& groups);
 
     QToolButton *setButton;
-    QToolButton *stepButton;
-    QToolButton *startButton;
     QToolButton *stopButton;
     QToolButton *goButton;
     QToolButton *pauseButton;

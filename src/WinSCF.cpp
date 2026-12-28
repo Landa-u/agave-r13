@@ -131,18 +131,10 @@ WinSCF::WinSCF( Agave *ix , QM *iqm)
   setButton->setText( "Setup" ); setButton->setObjectName("ScfSetup");
   connect( setButton,SIGNAL(clicked()),this,SLOT(Setup()));
 
-  stepButton =  new QToolButton( this );
-  stepButton->setText( "Step" ); stepButton->setObjectName("ScfStep");
-  connect( stepButton,SIGNAL(clicked()),this,SLOT(Step()));
-
   saveButton = new QToolButton(this);
   saveButton->setText(tr("Save results")); saveButton->setObjectName("ScfSave");
   saveButton->setEnabled(false);
   connect(saveButton,SIGNAL(clicked()),this,SLOT(SaveResults()));
-
-  startButton =  new QToolButton( this );
-  startButton->setText( "Start" ); startButton->setObjectName("ScfStart");
-  connect(startButton,SIGNAL(clicked()), this,SLOT(Start()));
 
   stopButton =  new QToolButton( this );
   stopButton->setText( "Stop" ); stopButton->setObjectName("ScfStop");
@@ -251,7 +243,7 @@ WinSCF::WinSCF( Agave *ix , QM *iqm)
   connect(theoryButton,SIGNAL(clicked()),this,SLOT(OpenTheoryDialog()));
   main->addLayout(icons);
   Reflow *keys=new Reflow;
-  for (QToolButton *b:{setButton,stepButton,startButton,stopButton,goButton,pauseButton}) keys->addWidget(b,0);
+  for (QToolButton *b:{setButton,stopButton,goButton,pauseButton}) keys->addWidget(b,0);
   main->addLayout(keys);
   statusLabel = new QLabel(tr("Load a geometry and press Setup."),this);
   statusLabel->setObjectName("SCFStatus"); statusLabel->setWordWrap(true);
@@ -454,13 +446,6 @@ void WinSCF::Step()
   LaunchRun(1);
 }
 
-void WinSCF::Start()
-{
-  if (!PrepareRun()) return;
-  statusLabel->setText(tr("SCF running in the background..."));
-  LaunchRun(-1);
-}
-
 void WinSCF::Go()
 {
   if (!PrepareRun()) return;
@@ -521,8 +506,6 @@ WinSCF::~WinSCF()
 void WinSCF::SetRunningUI(bool on)
 {
   setButton->setEnabled(!on);
-  stepButton->setEnabled(!on);
-  startButton->setEnabled(!on);
   goButton->setEnabled(!on);
   stopButton->setEnabled(on);
   {
