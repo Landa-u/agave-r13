@@ -238,9 +238,8 @@ class TelemetryPanel : public QWidget
     QLabel *energyValue,*energyPhi;
     class QVBoxLayout *frameCol;
     QWidget *optPage,*angPage,*mp2Page,*g1Page;
-    struct AlgoRow { QLabel *name,*now,*worry; } algoRows[6];
-    CycleChart *mixChart,*dpChart;
-    std::vector<size_t> resets; std::vector<double> mixes;
+    CycleChart *dpChart;
+    std::vector<size_t> resets;
     void ShowAlgorithm(const SCFSnapshot&);
     struct Band { QLabel *state=0,*why=0; };
     Band MakeBand(QVBoxLayout*,QWidget* parent);
@@ -283,7 +282,7 @@ class TelemetryPanel : public QWidget
     void SetScfRows(const SCFSnapshot&,bool halted);
     void SetCert(const SCFSnapshot&,bool halted);
     void ResetRow(CritRow&);
-    CycleChart *convergenceChart,*phiChart,*adftBounds;
+    CycleChart *convergenceChart,*phiChart,*adftBounds,*energyChart;
     CycleChart *optRatios,*optGap;
     std::vector<double> optRatio[4];
     void RedrawConvergence(void);

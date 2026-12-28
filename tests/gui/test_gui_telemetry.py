@@ -49,19 +49,19 @@ assert T['scf'][0]==0 and s['thermodynamic_change']=='CERTIFIED' and s['global_r
 assert s['orthonormality']=='CERTIFIED' and s['idempotency']=='PARTIAL' and s['symmetry']=='NOT RUN' and s['SCF_STREAK']=='PARTIAL',s
 assert T['idle'][2]['spin_contamination']=='NOT RUN' and s['spin_contamination']=='PARTIAL',s   # Gate U3b-3a: contamination warns, never fails
 o=T['opt'][2]
-assert T['opt'][0]==3 and (o['max_force'],o['rms_force'],o['max_displacement'],o['rms_displacement'])==('CERTIFIED','PARTIAL','CERTIFIED','CERTIFIED'),o
+assert T['opt'][0]==2 and (o['max_force'],o['rms_force'],o['max_displacement'],o['rms_displacement'])==('CERTIFIED','PARTIAL','CERTIFIED','CERTIFIED'),o
 o=T['opt-halted'][2]
-assert T['opt-halted'][0]==3 and o['rms_force']=='NOT CERTIFIED' and o['max_force']=='CERTIFIED',o
-assert T['angular-running'][0]==5,T['angular-running']
-assert T['angular-done'][0]==5 and T['angular-done'][1].count('NOT CERTIFIED')==3,T['angular-done']
+assert T['opt-halted'][0]==2 and o['rms_force']=='NOT CERTIFIED' and o['max_force']=='CERTIFIED',o
+assert T['angular-running'][0]==4,T['angular-running']
+assert T['angular-done'][0]==4 and T['angular-done'][1].count('NOT CERTIFIED')==3,T['angular-done']
 MK=('mp2_denominator_warning','mp2_amplitude_warning','mp2_denominator_zero','mp2_spin','mp2_sector_sum','mp2_stability')
-m=T['mp2-running'][2];assert T['mp2-running'][0]==6 and all(m[k]=='NOT RUN' for k in MK),m
-m=T['mp2-done'][2];assert T['mp2-done'][0]==6 and [m[k] for k in MK]==['CERTIFIED','PARTIAL','CERTIFIED','PARTIAL','NOT CERTIFIED','PARTIAL'],m
+m=T['mp2-running'][2];assert T['mp2-running'][0]==5 and all(m[k]=='NOT RUN' for k in MK),m
+m=T['mp2-done'][2];assert T['mp2-done'][0]==5 and [m[k] for k in MK]==['CERTIFIED','PARTIAL','CERTIFIED','PARTIAL','NOT CERTIFIED','PARTIAL'],m
 m=T['mp2-edge'][2];assert [m[k] for k in MK]==['CERTIFIED','NOT CERTIFIED','CERTIFIED','CERTIFIED','CERTIFIED','PARTIAL'],m   # on the thresholds: same verdict as batch
 s=T['scf-early'][2];assert (s['thermodynamic_change'],s['adft_minmax'])==('PARTIAL','PARTIAL'),s   # cycle 2 is not judged; a negative gap is not met
 o=T['opt-saddle'][2];assert (o['max_force'],o['rms_force'],o['max_displacement'],o['rms_displacement'])==('NOT CERTIFIED','NOT CERTIFIED','INFO','INFO'),o
 print('SCF cycle 2 and a negative Min-Max gap are not certified; a saddle stop is red, not green: PASS')
-g=T['g1pp'][2];assert T['g1pp'][0]==7 and g['propagator_route_status']=='PARTIAL' and g['propagator_active_space']=='NOT CERTIFIED',g
+g=T['g1pp'][2];assert T['g1pp'][0]==6 and g['propagator_route_status']=='PARTIAL' and g['propagator_active_space']=='NOT CERTIFIED',g
 G=[l for l in r.stderr.splitlines() if l.startswith('G1 ')];assert G==['G1 poles 3 rows 3 lowest 6.802846 route R1 selected 1','G1 strongest 13.605692 selected 0','G1 gone poles 0 rows 0 selected -1'],G
 g=T['g1pp-gone'];assert g[0]==0 and g[2]['propagator_route_status']=='NOT RUN' and g[2]['propagator_active_space']=='NOT RUN',g
 print('G1PP tab: pole table sorted by energy, a row selects its bar, route status and active-space shift graded from the batch tables: PASS')

@@ -923,43 +923,6 @@ TelemetryPanel::TelemetryPanel(Agave *agv,std::function<void()> changed,QWidget 
   scfCol->addLayout(row,1);
   tabs->addTab(scfPage,tr("SCF"));
 
-  // ALGORITHM: settings and events of the convergence method; nothing here certifies
-  QWidget *algoPage=new QWidget(tabs);
-  Reflow *lrow=new Reflow(algoPage); lrow->Fill();
-  lrow->setContentsMargins(10,8,10,10); lrow->setSpacing(10);
-  {
-    QFrame *m=Card(algoPage);
-    QGridLayout *g=new QGridLayout(m);
-    g->setContentsMargins(12,10,12,10);
-    g->addWidget(SectionHeader(tr("METHOD"),m),0,0,1,3);
-    g->addWidget(Caption(tr("Now"),m),1,1); g->addWidget(Caption(tr("Worry if"),m),1,2);
-    const struct { const char *name,*worry; } t[6]={{"DIIS",QT_TR_NOOP("frequent restarts")},{QT_TR_NOOP("Mixing"),"—"},
-      {QT_TR_NOOP("Screening"),QT_TR_NOOP("convergence or symmetry failures")},{"ΔP",QT_TR_NOOP("large: the density jumps")},
-      {QT_TR_NOOP("Time"),QT_TR_NOOP("far above the mean")},{QT_TR_NOOP("ROKS level shift"),QT_TR_NOOP("the state may stay excited")}};
-    for (int i=0;i<6;++i)
-    {
-      AlgoRow &r=algoRows[i];
-      r.name=Caption(tr(t[i].name),m); r.now=Metric(m); r.worry=Caption(tr(t[i].worry),m);
-      r.now->setWordWrap(true); r.worry->setWordWrap(true);
-      g->addWidget(r.name,i+2,0); g->addWidget(r.now,i+2,1); g->addWidget(r.worry,i+2,2);
-    }
-    algoRows[0].now->setObjectName("AlgoDiis"); algoRows[5].now->setObjectName("AlgoShift");
-    g->setRowStretch(8,1);
-    lrow->addWidget(m,4);
-    const auto plot=[&](const QString& title,const char *name){
-      QFrame *card=Card(algoPage);
-      QGridLayout *cg=new QGridLayout(card);
-      cg->setContentsMargins(12,10,12,10);
-      cg->addWidget(SectionHeader(title,card),0,0);
-      CycleChart *c=new CycleChart(card); c->setObjectName(name); c->setMinimumHeight(130);
-      cg->addWidget(c,1,0); cg->setRowStretch(1,1);
-      lrow->addWidget(card,3); return c; };
-    mixChart=plot(tr("MIXING"),"MixChart");
-    dpChart=plot(tr("ΔP GUARD"),"DpChart"); dpChart->SetReference(0.0); dpChart->SetDecades(true);
-    dpChart->setToolTip(tr("log10(value / tolerance). Below the dashed line the guard is met. Its threshold is set in METHOD."));
-  }
-  tabs->addTab(algoPage,tr("Algorithm"));
-
   // ESTABILIDAD: solo lectura, se elige en MÉTODO
   {
     QWidget *page=new QWidget(tabs); QVBoxLayout *col=new QVBoxLayout(page); col->setContentsMargins(10,8,10,10); col->setSpacing(8);
@@ -986,7 +949,9 @@ TelemetryPanel::TelemetryPanel(Agave *agv,std::function<void()> changed,QWidget 
   eg->addWidget(Caption(tr("Φ (the converged one) / Eh"),energy),3,0);
   energyPhi=Metric(energy);
   eg->addWidget(energyPhi,3,1,Qt::AlignRight);
-  eg->setRowStretch(4,1);
+  energyChart=new CycleChart(energy); energyChart->setObjectName("EnergyChart"); energyChart->setMinimumHeight(110);
+  energyChart->setToolTip(tr("Energy per cycle: E, or Φ with thermal occupation."));
+  eg->addWidget(energyChart,4,0,1,2); eg->setRowStretch(4,1);
   row->addWidget(energy,3);
 
   // CONVERGENCE
@@ -1020,6 +985,8 @@ TelemetryPanel::TelemetryPanel(Agave *agv,std::function<void()> changed,QWidget 
   adftBounds=plot(tr("COULOMB BOUNDS / Eh"),"AdftBounds",tr("Lower / upper bound of the fitted Coulomb energy: with the fit of the previous cycle and with the current one. They should meet."),3);
   adftBounds->SetBand(true);
   adftCard=qobject_cast<QFrame*>(adftBounds->parentWidget());
+  dpChart=plot(tr("ΔP GUARD"),"DpChart",tr("log10(value / tolerance). Below the dashed line the guard is met. Its threshold is set in METHOD."),3);
+  dpChart->SetReference(0.0); dpChart->SetDecades(true);
   SetTolerances(1.0,1.0,1.0,1.0,1.0,false,1.0,1.0,1.0);   // hides what is ADFT only
 
   // CERTIFICATION: matrix criteria (values only when MATRIX_DIAGNOSTICS CYCLE, or once the run ends) and the streak
@@ -1400,6 +1367,7 @@ void TelemetryPanel::RedrawConvergence()
   double lowest=0.0; for (size_t i=0;i<phis.size();++i) lowest=i?std::min(lowest,phis[i]):phis[i];
   std::vector<double> gap; for (double v:phis) gap.push_back(std::log10(std::max(1e-10,v-lowest)));   // el minimo se dibuja en el piso
   phiChart->Set({{"accent","Φ − Φmin",gap}});
+  energyChart->Set({{"accent",QString::fromUtf8("E / Φ"),phis}});
   adftBounds->Set({{"proton",tr("previous fit"),boundLow},{"green",tr("current fit"),boundHigh}});
 }
 
@@ -1407,17 +1375,7 @@ void TelemetryPanel::RedrawConvergence()
 void TelemetryPanel::ShowAlgorithm(const SCFSnapshot& s)
 {
   if (s.diis_reset) resets.push_back(energies.size()-1);
-  mixes.push_back(s.mixing<0.0?std::numeric_limits<double>::quiet_NaN():s.mixing);
-  const auto set=[this](int i,bool on,const QString& text){ algoRows[i].name->setVisible(on); algoRows[i].now->setVisible(on); algoRows[i].worry->setVisible(on); algoRows[i].now->setText(text); };
-  set(0,s.diis,resets.empty()?tr("no restarts"):tr("%1 restarts · last cycle %2").arg(resets.size()).arg(resets.back()+1));
-  set(1,s.mixing>=0.0,tr("%1 (start %2)").arg(s.mixing,0,'f',3).arg(s.mixing_start,0,'g',3));
-  set(2,s.screened>=0.0,tr("threshold %1 · %2 % skipped").arg(s.screening_tolerance,0,'e',0).arg(s.screened,0,'f',1));
-  set(3,true,tr("%1 · guard %2").arg(s.density_error,0,'e',2).arg(tolD,0,'g',3));
-  double mean=0.0; for (double t:seconds) mean+=t;
-  set(4,true,tr("%1 s · mean %2 s").arg(s.cycle_seconds,0,'f',3).arg(mean/seconds.size(),0,'f',3));
-  set(5,s.roks_shift_cycle>=0,s.roks_shift_cycle?tr("active since cycle %1 (0.2 Eh)").arg(s.roks_shift_cycle):tr("not active"));
   std::vector<double> dp; for (double v:errors[2]) dp.push_back(std::log10(std::max(1e-16,v/tolD)));
-  mixChart->SetMarks(resets); mixChart->Set({{"accent",tr("Mixing"),mixes}});
   dpChart->SetMarks(resets); dpChart->Set({{"proton","ΔP RMS",dp}});
   convergenceChart->SetMarks(resets);
 }
@@ -1445,8 +1403,7 @@ void TelemetryPanel::Clear()
   energies.clear(); phis.clear(); seconds.clear(); last.reset();
   ShowStability(nullptr);
   cells->ForgetUsed(); ScfBand(false);
-  resets.clear(); mixes.clear(); convergenceChart->SetMarks(resets); mixChart->SetMarks(resets); dpChart->SetMarks(resets); mixChart->Set({}); dpChart->Set({});
-  for (AlgoRow& r:algoRows) r.now->setText(QString::fromUtf8("—"));
+  resets.clear(); convergenceChart->SetMarks(resets); dpChart->SetMarks(resets); dpChart->Set({});
   for (auto& e:errors) e.clear();
   boundLow.clear(); boundHigh.clear(); RedrawConvergence();
   for (CritRow& r:rows) ResetRow(r);
