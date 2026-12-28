@@ -166,7 +166,7 @@ static void ResetSession(Agave* agv)
 {
   QM* qm=agv->qm;
   for (Species* sp:qm->species) if (sp) { qm->ChangeNumber(0,sp->type,ALPHA); qm->ChangeNumber(0,sp->type,BETA); }
-  qm->scan->axes.clear();
+  qm->scan->axes.clear(); qm->scan->Reset();
   qm->results.Clear(); qm->grid_euler=false; agv->sys->adpt_kernel_rho_min=0.0;
   agv->sys->SetQuantumHydrogens("NONE");
   if (qm->mppt) qm->mppt->configuration=MP2Configuration();   // MP2 y sus umbrales
