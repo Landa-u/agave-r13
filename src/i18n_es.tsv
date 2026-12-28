@@ -1070,3 +1070,31 @@ T = %1 fs · resolution ≈ %2 eV · highest energy ≈ %3 eV	T = %1 fs · resol
 RT setup failed. It needs a certified electronic ADFT state.	No se pudo preparar RT. Requiere un estado ADFT electrónico certificado.
 Total steps	Pasos totales
 Propagate stops at this total. In an .inp this key also turns RTADFT ON.	Propagar se detiene en este total. En un .inp esta clave también enciende RTADFT.
+Not prepared	Sin preparar
+Prepared · %1	Preparado · %1
+CERTIFICATION · read only	CERTIFICACIÓN · solo lectura
+Criterion	Criterio
+Worst value	Peor valor
+INDUCED DIPOLE Δμ(t) / a.u.	DIPOLO INDUCIDO Δμ(t) / u.a.
+ENERGY E(t) − E(0) / Eh	ENERGÍA E(t) − E(0) / Eh
+APPLIED FIELD E(t) / a.u.	CAMPO APLICADO E(t) / u.a.
+ABSORPTION SPECTRUM S(ω)	ESPECTRO DE ABSORCIÓN S(ω)
+energy / eV	energía / eV
+STEPS	PASOS
+✓ Finished · %1 of %2 steps · %3	✓ Terminada · %1 de %2 pasos · %3
+… Propagating %1/%2 · %3	… Propagando %1/%2 · %3
+✕ Step %1 did not converge (RMS %2, %3 iterations): step %4 is kept	✕ El paso %1 no convergió (RMS %2, %3 iteraciones): se conserva el paso %4
+✓ met	✓ cumple
+✕ not met	✕ no cumple
+Inner loop: Fmid	Bucle interno: Fmid
+Inner loop: energy	Bucle interno: energía
+Iterations per step	Iteraciones por paso
+Electrons |N − N₀|	Electrones |N − N₀|
+Imaginary trace	Traza imaginaria
+Energy drift without field	Deriva de E sin campo
+The spectrum needs an impulse (KICK) along a single axis; average x, y and z for an unoriented molecule.	El espectro requiere un impulso (KICK) en un solo eje; para una molécula sin orientar, promediar x, y, z.
+Needs at least 8 steps.	Se necesitan al menos 8 pasos.
+%1 eV (%2 Eh), intensity %3	%1 eV (%2 Eh), intensidad %3
+Peaks, axis %1, resolution ≈ %2 eV:	Picos, eje %1, resolución ≈ %2 eV:
+Damping of the Fourier transform: it only widens the lines.	Amortiguamiento de la transformada de Fourier: solo ensancha las líneas.
+Spectrum damping γ	Amortiguamiento γ del espectro

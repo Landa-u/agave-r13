@@ -55,6 +55,7 @@ R. Flores-Moreno, Agave 2, Guadalajara Jal. (2026)
 #include <WinOPT.h>
 #include <WinAngular.h>
 #include <WinRT.h>
+#include <GuiRtResults.h>
 #include <WinProp.h>
 #include <Observatory.h>
 

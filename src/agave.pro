@@ -65,7 +65,7 @@ HEADERS += Agave.h \
 	   GuiInput.h \
 	   GuiDriver.h \
 	   GuiBand.h \
-	   GuiFitTabs.h GuiCoordPlot.h \
+	   GuiFitTabs.h GuiCoordPlot.h GuiRtResults.h \
 	   GuiReflow.h \
 	   GuiCriteria.h \
 	   GuiCut.h \

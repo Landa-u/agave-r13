@@ -42,7 +42,7 @@ using namespace std;
 
 class Agave;
 class QM;
-class Curve;
+class RtResults;
 
 class WinRT : public QWidget
 {
@@ -53,8 +53,8 @@ class WinRT : public QWidget
 
     Agave *agv;
     QM *qm;
-    Curve* plotter;
-    QWidget* results;   // pasos, curva y observable
+    RtResults *results;   // Observatory la pone en Telemetry
+    QDoubleSpinBox *dampBox;
 
   public slots:
 
@@ -65,7 +65,6 @@ class WinRT : public QWidget
     void Stop(void);
     void SaveField(void);
     void SyncField(void);   // desde la sesion
-    void RefreshCurve(void);
     void Propagate(void);
     void KickEdited(void);
     void SaveTrace(void);
@@ -86,27 +85,14 @@ class WinRT : public QWidget
     bool running;
     int completedSteps;
 
-    vector<double> times;
-    vector<double> energies;
-    vector<double> dipolex;
-    vector<double> dipoley;
-    vector<double> dipolez;
-    vector<double> fieldx;
-    vector<double> fieldy;
-    vector<double> fieldz;
-    vector<double> particles;
-    vector<int> innerIterations;
-
     QTimer* timer;
     QToolButton *setButton;
     QToolButton *stepButton;
     QCheckBox* gbox;
     QComboBox *fieldBox;
-    QComboBox *observableBox;
     QDoubleSpinBox *field[6];   // ex ey ez, centro sigma omega
     GuiCriteria::Cells *cells;
 
-    QListWidget *RTListBox;
 
 };
 

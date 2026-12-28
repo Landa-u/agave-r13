@@ -41,6 +41,9 @@ class RTADFT
 
     double Energy(void) const;
     double Field(int) const;
+    double MaximumHermiticityError(void) const;
+    double MaximumIdempotencyError(void) const;
+    double MaximumImaginaryTraceError(void) const;
     double TotalTime(void) const;
     double TimeStepAttoseconds(void) const;
     double FockTolerance(void) const;
@@ -82,9 +85,6 @@ class RTADFT
     void EvaluateField(double,double*) const;
     void ComputeDipole(double*) const;
     double TotalParticleNumber(void) const;
-    double MaximumHermiticityError(void) const;
-    double MaximumIdempotencyError(void) const;
-    double MaximumImaginaryTraceError(void) const;
 };
 
 #endif // AGV_RTADFT_H
