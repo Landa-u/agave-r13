@@ -1035,33 +1035,6 @@ TelemetryPanel::TelemetryPanel(Agave *agv,std::function<void()> changed,QWidget 
   kg->setRowStretch(18,1);
   row->addWidget(cert,3);
 
-  // METHOD SETTINGS: the SCF keys that judge nothing by themselves
-  QFrame *set=Card(this);
-  QVBoxLayout *setl=new QVBoxLayout(set);
-  setl->setContentsMargins(12,10,12,10);
-  QToolButton *open=new QToolButton(set); open->setObjectName("ScfSettingsToggle"); open->setText(tr("Method settings")); open->setCheckable(true);
-  open->setArrowType(Qt::RightArrow); open->setToolButtonStyle(Qt::ToolButtonTextBesideIcon); setl->addWidget(open);
-  QWidget *box=new QWidget(set); setl->addWidget(box); setl->addStretch(1); box->hide();
-  connect(open,&QToolButton::toggled,box,[=](bool on){ box->setVisible(on); open->setArrowType(on?Qt::DownArrow:Qt::RightArrow); });
-  QGridLayout *sg=new QGridLayout(box); sg->setContentsMargins(0,0,0,0);
-  QLabel *serr=ErrorLine(sg,40,box);
-  int line=0; sg->addWidget(Caption(tr("Convergence"),box),2*line++,0);
-  for (int g:{0,2}) line=cells->AttachRest("SCF",g,sg,line,serr,box);
-  sg->addWidget(Caption(tr("Certification"),box),2*line++,0);
-  for (int g:{1,3}) line=cells->AttachRest("SCF",g,sg,line,serr,box);
-  row->addWidget(set,3);
-
-  // PERFORMANCE
-  QFrame *perf=Card(this);
-  QGridLayout *pg=new QGridLayout(perf);
-  pg->setContentsMargins(12,10,12,10);
-  pg->addWidget(SectionHeader(tr("PERFORMANCE"),perf),0,0,1,2);
-  pg->addWidget(Caption(tr("Last cycle"),perf),1,0); cycleTime=Metric(perf);  pg->addWidget(cycleTime,1,1,Qt::AlignRight);
-  pg->addWidget(Caption(tr("Mean"),perf),2,0);       meanTime=Metric(perf);   pg->addWidget(meanTime,2,1,Qt::AlignRight);
-  pg->addWidget(Caption(tr("Cycles"),perf),3,0);     cycleCount=Metric(perf); pg->addWidget(cycleCount,3,1,Qt::AlignRight);
-  pg->setRowStretch(4,1);
-  row->addWidget(perf,2);
-
   // PROOF STREAM
   QFrame *stream=Card(this);
   QVBoxLayout *sl=new QVBoxLayout(stream);
@@ -1402,11 +1375,6 @@ void TelemetryPanel::OnSnapshot(SCFSnapshotPtr s)
   energyPhi->setText(QString::number(s->phi,'f',10));
   SetScfRows(*s,false);
   SetCert(*s,false);
-  cycleTime->setText(QString("%1 s").arg(s->cycle_seconds,0,'f',3));
-  double mean=0.0; for (double t:seconds) mean+=t;
-  meanTime->setText(QString("%1 s").arg(mean/seconds.size(),0,'f',3));
-  cycleCount->setText(QString::number(s->cycle));
-
   ScfBand(true);
   RedrawConvergence();
   ShowAlgorithm(*s);
@@ -1467,6 +1435,8 @@ void TelemetryPanel::OnRunState(bool on)
   if (last->converged) Log("OK","converged · certified by SCF criteria");
   else if (last->failed) Log("FAIL",last->failure_reason);
   else Log("RUN","halted · state is provisional");
+  double total=0.0; for (double t:seconds) total+=t;
+  Log("PERF",tr("cycles %1 · last %2 s · mean %3 s").arg(last->cycle).arg(last->cycle_seconds,0,'f',3).arg(total/seconds.size(),0,'f',3));
 }
 
 void TelemetryPanel::Clear()
@@ -1480,7 +1450,7 @@ void TelemetryPanel::Clear()
   boundLow.clear(); boundHigh.clear(); RedrawConvergence();
   for (CritRow& r:rows) ResetRow(r);
   for (CritRow& r:certRows) ResetRow(r);
-  for (QLabel *l:{energyValue,energyPhi,cycleTime,meanTime,cycleCount})
+  for (QLabel *l:{energyValue,energyPhi})
   { l->setText(QString::fromUtf8("—")); l->setProperty("grade",QVariant()); Repolish(l); }
   proof->appendPlainText(QString("---- [RST ] history cleared"));
 }

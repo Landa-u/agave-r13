@@ -283,7 +283,6 @@ class TelemetryPanel : public QWidget
     void SetScfRows(const SCFSnapshot&,bool halted);
     void SetCert(const SCFSnapshot&,bool halted);
     void ResetRow(CritRow&);
-    QLabel *cycleTime,*meanTime,*cycleCount;
     CycleChart *convergenceChart,*phiChart,*adftBounds;
     CycleChart *optRatios,*optGap;
     std::vector<double> optRatio[4];
