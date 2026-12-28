@@ -23,7 +23,7 @@ Comparar primero con lo que ya trae la unión de `visualizacion`.
 - [ ] Constructor y SCF: notas 3 y 4 (método HF/DFT/ADFT y Teoría según la tabla acordada: HF muestra Hartree-Fock y Hartree-None; DFT/ADFT, Dirac-VWN, Dirac-None, None-None, funcionales por partícula y mallas; opciones SCF y hessiano en los tres).
 - [ ] Telemetry: 15 y 16.
 - [ ] OPT: 12 (energía contra coordenadas, camino y barrido).
-- [ ] Properties/ADPT: 13 (dipolo y alfa didácticos) y 19.
+- [ ] Properties/ADPT: 13 (dipolo y alfa didácticos).
 - [ ] Visualización: 21.
 
 ## 3. Hojas aprobadas (2026-12-28)
