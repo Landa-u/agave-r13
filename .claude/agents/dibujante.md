@@ -1,6 +1,6 @@
 ---
 name: dibujante
-description: Draws or updates AGAVE GUI design sheets in diseno_gui/ before code is written. Use at step 3 of the gate (ESQUEMA_TRABAJO.md) for GUI pieces.
+description: Draws or updates AGAVE GUI design sheets in diseno_gui/ before code is written. Use for GUI pieces; the user approves the sheet before code.
 tools: Read, Write, Edit, Grep, Glob, Bash
 model: sonnet
 effort: medium

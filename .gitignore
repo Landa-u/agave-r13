@@ -13,3 +13,7 @@ PROMPTS_*.md
 
 # boveda de obsidian
 /AGAVE/
+
+# generados
+diseno_gui/**/*.html
+diseno_gui/FEATURE_MAP.md

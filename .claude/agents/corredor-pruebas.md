@@ -1,6 +1,6 @@
 ---
 name: corredor-pruebas
-description: Runs AGAVE baseline and GUI tests named in the prompt and reports only failures. Use at step 4 of the gate (ESQUEMA_TRABAJO.md).
+description: Runs AGAVE baseline and GUI tests named in the prompt and reports only failures. Use after code changes.
 tools: Bash
 model: haiku
 effort: low

@@ -31,7 +31,7 @@ Comparar primero con lo que ya trae la unión de `visualizacion`.
 - [ ] `rt-adft-sheet`: primero.
 - [ ] `tddft-sheet`: requiere motor nuevo (Casida + Davidson, ADFT-LDA, capa cerrada).
 
-## 4. Científicos abiertos (heredados de R10_1)
+## 4. Científicos abiertos (sin reproducir en R13)
 - [ ] SCF: certifica soluciones que no son mínimos en multicomponente; C2, F2 y O2 singlete sin converger.
 - [ ] Usuario: ADFT e-p EPC17 (O + 2 protones alfa, cc-pVTZ, mixing 0.6) oscila. No reproducido; falta su .inp.
 - [ ] ADPT protónico: 18 eV contra 7.8 eV de ΔSCF (medido 2026-12-18); validar positrón.

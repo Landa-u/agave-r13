@@ -18,4 +18,4 @@ Limites: offscreen no soporta raise()/ventanas flotantes reales; un dock oculto 
 
 GIF y hojas:
 - `python3 tests/gui/agave_driver.py guion.json --cwd <dir> --basis <BASIS> --gif salida.gif`: corre el guion y arma el GIF con los `shot` (campo `caption` de cada paso).
-- `python3 tests/gui/feature_sheet.py diseno_gui/features/<funcion>.json`: hoja HTML autocontenida (claves, flujo, validacion, GIF). Spec de ejemplo: `diseno_gui/features/adpt-roks-orbitales.json`. Poner en `validation` solo resultados medidos; lo que no cumple va con `ok:false`.
+- `python3 tests/gui/feature_sheet.py diseno_gui/features/<funcion>.json`: hoja HTML autocontenida (claves, flujo, validacion, GIF). Poner en `validation` solo resultados medidos; lo que no cumple va con `ok:false`.
