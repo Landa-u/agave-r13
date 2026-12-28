@@ -141,6 +141,7 @@ class Species
     void GetPulayMatrix(Matrix*);
     void GetAuxiliaryDensityVector(Array*,double,bool);
     void InterpolateRT(void);
+    std::vector<double> rt_reference[2];   // densidad del scf antes de propagar
     void InitRT(void);
     void McWeeny(Matrix*,int);
     void McWeenyROKS(Matrix*,Matrix*);

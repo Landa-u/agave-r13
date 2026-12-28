@@ -159,26 +159,24 @@ bool RTADFT::Setup()
 
 void RTADFT::StoreReference()
 {
-  qm->scf->rt_reference.clear();
   for (Species *sp:sys->species)
-    for (int spin=0;spin<sp->nspin;spin++)
+    for (int spin=0;spin<sp->nspin && spin<2;spin++)
     {
       Matrix &p=*sp->P[spin];
-      std::vector<double> v; v.reserve(size_t(p.NRow())*p.NCol());
+      std::vector<double> &v=sp->rt_reference[spin];
+      v.clear();
       for (int i=0;i<p.NRow();i++) for (int j=0;j<p.NCol();j++) v.push_back(p(i,j));
-      qm->scf->rt_reference.push_back(v);
     }
 }
 
 void RTADFT::RestoreReference()
 {
-  size_t k=0;
   for (Species *sp:sys->species)
-    for (int spin=0;spin<sp->nspin;spin++,k++)
+    for (int spin=0;spin<sp->nspin && spin<2;spin++)
     {
       Matrix &p=*sp->P[spin];
       size_t n=0;
-      for (int i=0;i<p.NRow();i++) for (int j=0;j<p.NCol();j++) p(i,j)=qm->scf->rt_reference[k][n++];
+      for (int i=0;i<p.NRow();i++) for (int j=0;j<p.NCol();j++) p(i,j)=sp->rt_reference[spin][n++];
     }
 }
 

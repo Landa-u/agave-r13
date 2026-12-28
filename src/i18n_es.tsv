@@ -1098,3 +1098,7 @@ Needs at least 8 steps.	Se necesitan al menos 8 pasos.
 Peaks, axis %1, resolution ≈ %2 eV:	Picos, eje %1, resolución ≈ %2 eV:
 Damping of the Fourier transform: it only widens the lines.	Amortiguamiento de la transformada de Fourier: solo ensancha las líneas.
 Spectrum damping γ	Amortiguamiento γ del espectro
+never	nunca
+The layers of the viewer are redrawn every this many steps.	Las capas del visor se redibujan cada tantos pasos.
+Arrow of Δμ(t) in the viewer (scaled to its maximum)	Flecha de Δμ(t) en el visor (escalada a su máximo)
+Update the density every (steps)	Actualizar la densidad cada (pasos)

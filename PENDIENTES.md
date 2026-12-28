@@ -15,7 +15,7 @@ informe de métodos quedan en `R10_1` (`INFORME_METODOS.pdf`). Contratos de R13:
 Comparar primero con lo que ya trae la unión de `visualizacion`.
 
 ## 3. Hojas aprobadas (2026-12-28)
-- [ ] `rt-adft-sheet`: hecho MÉTODO (requisitos, κ, botones, reinicio). Hecho Telemetry. Falta visor (Δρ, flecha Δμ, hilo aparte).
+- [ ] `rt-adft-sheet`: hecho MÉTODO (requisitos, κ, botones, reinicio). Hecho Telemetry y visor (Δρ, flecha Δμ, redibujo). Falta propagar en hilo aparte y bloquear geometría y base durante la corrida.
 - [ ] `tddft-sheet`: requiere motor nuevo (Casida + Davidson, ADFT-LDA, capa cerrada).
 
 ## 4. Científicos abiertos (sin reproducir en R13)

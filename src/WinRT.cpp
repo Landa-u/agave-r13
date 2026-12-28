@@ -33,6 +33,8 @@ R. Flores-Moreno, Agave 2, Guadalajara Jal. (2026)
 #include <RTADFT.h>
 #include <Species.h>
 #include <System.h>
+#include <Atom.h>
+#include <Structure.h>
 #include <Units.h>   
 #include <Viewer.h>   
 #include <WinPlot.h>
@@ -71,10 +73,10 @@ WinRT::WinRT( Agave *ix , QM *iqm)
   saveButton->setText(tr("Save results")); saveButton->setObjectName("RtSave");
   connect(saveButton,SIGNAL(clicked()),this,SLOT(SaveTrace()));
 
-  graphical = false;
-  gbox = new QCheckBox( this );
-  gbox->setText( tr("Graphical RT") ); 
-  connect( gbox , SIGNAL( clicked() ) , this , SLOT( SetGraphical() ) );
+  refreshBox=new QSpinBox(this); refreshBox->setObjectName("RtRefresh"); refreshBox->setRange(0,100000); refreshBox->setValue(5);
+  refreshBox->setSpecialValueText(tr("never")); refreshBox->setToolTip(tr("The layers of the viewer are redrawn every this many steps."));
+  deltaCheck=new QCheckBox(tr("Arrow of Δμ(t) in the viewer (scaled to its maximum)"),this); deltaCheck->setObjectName("RtArrow"); deltaCheck->setChecked(true);
+  connect(deltaCheck,&QCheckBox::toggled,this,[this](bool on){ if (!on) { agv->viewer->moments.show_delta=false; agv->viewer->Redraw(); } });
 
   const auto text=[this](const QString& s,const char *name){ QLabel *l=new QLabel(s,this); l->setObjectName(name); l->setWordWrap(true); return l; };
   QVBoxLayout *main=new QVBoxLayout(this);
@@ -117,7 +119,9 @@ WinRT::WinRT( Agave *ix , QM *iqm)
     else SaveField(); });
   span=text("","RtSpan"); main->addWidget(span);
   Reflow *buttons=new Reflow; main->addLayout(buttons);
-  for (QWidget *w:{(QWidget*)setButton,(QWidget*)stepButton,(QWidget*)startButton,(QWidget*)stopButton,(QWidget*)gbox}) buttons->addWidget(w,0);
+  for (QWidget *w:{(QWidget*)setButton,(QWidget*)stepButton,(QWidget*)startButton,(QWidget*)stopButton}) buttons->addWidget(w,0);
+  { QFormLayout *view=new QFormLayout; view->setRowWrapPolicy(QFormLayout::WrapLongRows); view->addRow(tr("Update the density every (steps)"),refreshBox); main->addLayout(view); }
+  main->addWidget(deltaCheck);
   results=new RtResults(this); results->hide();   // Observatory la pone en Telemetry
   dampBox=new QDoubleSpinBox(this); dampBox->setObjectName("RtDamping"); dampBox->setDecimals(4); dampBox->setRange(0.0,1.0);
   dampBox->setSingleStep(0.005); dampBox->setValue(0.036); dampBox->setSuffix(" Eh");
@@ -251,12 +255,28 @@ void WinRT::Setup()
   GuiInput::Remember("RTADFT","ON");   // el .inp guardado tambien propaga
   prepared=Signature();
   completedSteps=0;
+  deltaMax=0.0; agv->viewer->moments.show_delta=false;
+  agv->sys->field_revision++;   // la densidad volvio a t=0
+  agv->winplot->RebuildLayers(false);
+  agv->viewer->Redraw();
   double kick[3]={0.0,0.0,0.0};
   if (fieldBox->currentText()=="KICK") for (int i=0;i<3;i++) kick[i]=field[i]->value();
   results->SetField(fieldBox->currentText()=="GAUSSIAN");
   results->SetTolerances(qm->rtadft->FockTolerance(),qm->rtadft->EnergyTolerance(),qm->rtadft->InnerMaxIterations());
   results->Reset(qm->rtadft->FieldFreeEnergy(),qm->rtadft->ParticleNumber(),qm->rtadft->TimeStepAttoseconds(),kick,
                  QString("%1 · dt %2 as").arg(fieldBox->currentText()).arg(qm->rtadft->TimeStepAttoseconds(),0,'g',6));
+}
+
+void WinRT::DeltaArrow()
+{
+  Viewer::Moments &m=agv->viewer->moments;
+  double dipole[3]={0.0,0.0,0.0},d[3],z=0.0,o[3]={0.0,0.0,0.0};
+  qm->rtadft->Dipole(dipole);
+  for (int i=0;i<3;i++) d[i]=dipole[i]-qm->rtadft->InitialDipole(i);
+  deltaMax=std::max(deltaMax,std::sqrt(d[0]*d[0]+d[1]*d[1]+d[2]*d[2]));
+  for (const Atom *a:agv->sys->mol->atom) { z+=a->zeff; o[0]+=a->zeff*a->x; o[1]+=a->zeff*a->y; o[2]+=a->zeff*a->z; }
+  for (int i=0;i<3;i++) { m.delta[i]=deltaMax>0.0?d[i]/deltaMax:0.0; m.delta_origin[i]=z>0.0?o[i]/z:0.0; }
+  m.show_delta=deltaCheck->isChecked() && deltaMax>0.0;
 }
 
 void WinRT::Step()
@@ -279,7 +299,13 @@ void WinRT::Step()
     results->Add(s,int(Number("RT_STEPS",1000)));
   }
   else results->Fail(rt->LastInnerIterations(),rt->LastFockError());
-  if (graphical) agv->winplot->RebuildLayers(true);
+  if (ok)
+  {
+    agv->sys->field_revision++;   // la densidad cambio
+    const int every=refreshBox->value();
+    if (every>0 && (completedSteps%every==0 || completedSteps>=Number("RT_STEPS",1000))) agv->winplot->RebuildLayers(false);
+    DeltaArrow();
+  }
   agv->viewer->Redraw();
   if (!ok) { Stop(); return; }
   if (running && completedSteps>=Number("RT_STEPS",1000)) Stop();
@@ -298,9 +324,6 @@ void WinRT::Stop()
   running=false;
   timer->stop();
 }
-
-void WinRT::SetGraphical( )
-{ graphical=gbox->isChecked(); }
 
 void WinRT::SaveTrace()
 {

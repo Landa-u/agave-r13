@@ -347,24 +347,20 @@ void Viewer::PaintScene()
 }
 
 // flecha - a +, 1.5 bohr/u.a.; elipsoide: esfera por alpha, media 2 bohr
-void Viewer::DrawMoments()
+static void Arrow(const double *o,const double *mu,double r,double g,double b)
 {
-  if (!moments.show_mu && !moments.show_alpha) return;
-  const double *o=moments.origin;
-  glPushAttrib(GL_ALL_ATTRIB_BITS);
-  glDisable(GL_LIGHTING);
-  const double m=std::sqrt(moments.mu[0]*moments.mu[0]+moments.mu[1]*moments.mu[1]+moments.mu[2]*moments.mu[2]);
-  if (moments.show_mu && m>1e-4)
+  const double m=std::sqrt(mu[0]*mu[0]+mu[1]*mu[1]+mu[2]*mu[2]);
+  if (m>1e-4)
   {
     double n[3],tip[3],u[3],w[3];
-    for (int k=0;k<3;k++) { n[k]=moments.mu[k]/m; tip[k]=o[k]+1.5*moments.mu[k]; }
+    for (int k=0;k<3;k++) { n[k]=mu[k]/m; tip[k]=o[k]+1.5*mu[k]; }
     const double other[3]={std::fabs(n[0])<0.9?1.0:0.0,std::fabs(n[0])<0.9?0.0:1.0,0.0};
     u[0]=n[1]*other[2]-n[2]*other[1]; u[1]=n[2]*other[0]-n[0]*other[2]; u[2]=n[0]*other[1]-n[1]*other[0];
     const double l=std::sqrt(u[0]*u[0]+u[1]*u[1]+u[2]*u[2]);
     for (int k=0;k<3;k++) u[k]/=l;
     w[0]=n[1]*u[2]-n[2]*u[1]; w[1]=n[2]*u[0]-n[0]*u[2]; w[2]=n[0]*u[1]-n[1]*u[0];
     glDisable(GL_DEPTH_TEST);   // la flecha no se esconde dentro de los atomos
-    glColor3d(1.0,0.75,0.1); glLineWidth(4.0f);
+    glColor3d(r,g,b); glLineWidth(4.0f);
     glBegin(GL_LINES); glVertex3dv(o); glVertex3dv(tip); glEnd();
     glBegin(GL_TRIANGLE_FAN);
     glVertex3d(tip[0]+0.35*n[0],tip[1]+0.35*n[1],tip[2]+0.35*n[2]);
@@ -376,6 +372,16 @@ void Viewer::DrawMoments()
     glEnd();
     glEnable(GL_DEPTH_TEST);
   }
+}
+
+void Viewer::DrawMoments()
+{
+  if (!moments.show_mu && !moments.show_alpha && !moments.show_delta) return;
+  const double *o=moments.origin;
+  glPushAttrib(GL_ALL_ATTRIB_BITS);
+  glDisable(GL_LIGHTING);
+  if (moments.show_mu) Arrow(o,moments.mu,1.0,0.75,0.1);
+  if (moments.show_delta) Arrow(moments.delta_origin,moments.delta,0.2,0.85,1.0);
   const double mean=(moments.alpha[0][0]+moments.alpha[1][1]+moments.alpha[2][2])/3.0;
   if (moments.show_alpha && std::fabs(mean)>1e-6)
   {

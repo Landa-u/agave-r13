@@ -386,7 +386,7 @@ WinPlot::WinPlot( Agave *iagv , Viewer* view)
   NewList({"PARTICLE DENSITY","SPIN DENSITY","OPPOSITE SPIN CONTACT","PAIR DENSITY","FERMI HOLE"},tr("Where are the particles?"));
   NewList({"GTO WAVEFUNCTION","GTO DENSITY","ORBITAL WAVEFUNCTION","ORBITAL DENSITY"},tr("What shape is each orbital?"));
   NewList({"WEIZSAECKER KINETIC DENSITY","PAULI KINETIC DENSITY","KINETIC ENERGY DENSITY"},tr("How do they move?"));
-  NewList({"RESPONSE DENSITY","SPIN RESPONSE DENSITY","RESPONSE CHARGE DENSITY"},tr("How do they respond to a perturbation?"));
+  NewList({"INDUCED DENSITY","RESPONSE DENSITY","SPIN RESPONSE DENSITY","RESPONSE CHARGE DENSITY"},tr("How do they respond to a perturbation?"));
   NewList({"XC POTENTIAL","EPC POTENTIAL ELECTRON","EPC POTENTIAL PROTON",
            "EXTERNAL POTENTIAL","COULOMB POTENTIAL","LOCAL KS POTENTIAL"},tr("What potential do they feel?"));
   GuiSection *fields=section(tr("Fields"),true);

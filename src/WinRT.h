@@ -36,6 +36,7 @@ R. Flores-Moreno, Agave 2, Guadalajara Jal. (2026)
 #include <QCheckBox>
 #include <QDoubleSpinBox>
 #include <QLabel>
+#include <QSpinBox>
 #include <QFormLayout>
 
 using namespace std;
@@ -58,7 +59,6 @@ class WinRT : public QWidget
 
   public slots:
 
-    void SetGraphical(void);
     void Setup(void);
     void Step(void);
     void Start(void);
@@ -67,6 +67,7 @@ class WinRT : public QWidget
     void SyncField(void);   // desde la sesion
     void Propagate(void);
     void KickEdited(void);
+    void DeltaArrow(void);
     void SaveTrace(void);
 
   protected:
@@ -81,14 +82,15 @@ class WinRT : public QWidget
     QDoubleSpinBox *kappaBox;
     QToolButton *goScf,*startButton;
     QFormLayout *fieldForm;
-    bool graphical;
+    QSpinBox *refreshBox;
+    QCheckBox *deltaCheck;
+    double deltaMax=0.0;
     bool running;
     int completedSteps;
 
     QTimer* timer;
     QToolButton *setButton;
     QToolButton *stepButton;
-    QCheckBox* gbox;
     QComboBox *fieldBox;
     QDoubleSpinBox *field[6];   // ex ey ez, centro sigma omega
     GuiCriteria::Cells *cells;

@@ -145,6 +145,7 @@ SurfaceFieldKind Surface::FieldKind() const
   if (strcasecmp(name,"EPC POTENTIAL PROTON")==0 || strcasecmp(name,"EPC PROTON POTENTIAL")==0)
     return FIELD_EPC_PROTON_POTENTIAL;
   if (strcasecmp(name,"EXTERNAL POTENTIAL")==0) return FIELD_EXTERNAL_POTENTIAL;
+  if (strcasecmp(name,"INDUCED DENSITY")==0) return FIELD_INDUCED_DENSITY;
   if (strcasecmp(name,"COULOMB POTENTIAL")==0 || strcasecmp(name,"FITTED COULOMB POTENTIAL")==0)
     return FIELD_COULOMB_POTENTIAL;
   if (strcasecmp(name,"LOCAL KS POTENTIAL")==0 || strcasecmp(name,"KS LOCAL POTENTIAL")==0)
@@ -334,6 +335,12 @@ bool Surface::Available(string *reason)
   {
     if (spin<0 || spin>=sp->nspin || !Filled(sp->C[spin],sp->basis->nco))
     { why="requested molecular orbital is not available"; return false; }
+    return true;
+  }
+
+  if (kind==FIELD_INDUCED_DENSITY)
+  {
+    if (sp->rt_reference[0].empty()) { why="propagate RT-ADFT first"; return false; }
     return true;
   }
 
@@ -819,6 +826,25 @@ bool Surface::BuildLocalPotential()
   return true;
 }
 
+// rho(t) - rho(0): la densidad actual menos la guardada antes de propagar
+bool Surface::BuildInducedDensity()
+{
+  Species *sp=(species<0 || species>=(int)sys->species.size()) ? 0 : sys->species[species];
+  if (!sp || !sp->basis || sp->rt_reference[0].empty()) return false;
+  vector<double> sum,one;
+  for (int spin=0;spin<sp->nspin && spin<2;spin++)
+  {
+    const int n=sp->basis->nco;
+    if (sp->rt_reference[spin].size()!=size_t(n)*n) return false;
+    Matrix d(n,n);
+    for (int i=0;i<n;i++) for (int j=0;j<n;j++) d(i,j)=(*sp->P[spin])(i,j)-sp->rt_reference[spin][size_t(i)*n+j];
+    if (!BuildDensityLike(&d,0,sp->basis,"None",&one)) return false;
+    if (sum.empty()) sum=one; else for (size_t k=0;k<sum.size();k++) sum[k]+=one[k];
+  }
+  field->scalar.swap(sum);
+  return true;
+}
+
 double Surface::ExpectedIntegral(bool *defined) const
 {
   if (defined) *defined=false;
@@ -1000,6 +1026,7 @@ bool Surface::Compute()
     case FIELD_BETA_DENSITY: ok=BuildParticleDensity(species,BETA,false); break;
     case FIELD_SPIN_DENSITY: ok=BuildParticleDensity(species,2,false); break;
     case FIELD_QUANTUM_CHARGE_DENSITY: ok=BuildChargeDensity(false); break;
+    case FIELD_INDUCED_DENSITY: ok=BuildInducedDensity(); break;
     case FIELD_TOTAL_RESPONSE_DENSITY: ok=BuildParticleDensity(species,-1,true); break;
     case FIELD_ALPHA_RESPONSE_DENSITY: ok=BuildParticleDensity(species,ALPHA,true); break;
     case FIELD_BETA_RESPONSE_DENSITY: ok=BuildParticleDensity(species,BETA,true); break;
