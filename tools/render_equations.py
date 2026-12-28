@@ -23,7 +23,7 @@ EQ = [
  ("adpt_nucleo", "Núcleo de intercambio-correlación", r"\mathbf{M}=\mathbf{1}+\mathbf{G}^{-1}\mathbf{f}_{xc}"),
  ("adpt_acople", "Matriz de acoplamiento de Coulomb", r"A_{kl}=\sum_{i\in\mathrm{oc}}\sum_{a\in\mathrm{vir}}\frac{(k\|ia)\,(ia\|l)}{\varepsilon_i-\varepsilon_a}"),
  ("adpt_fukui", "Respuesta de la densidad al número de electrones", r"\frac{\partial P}{\partial N}=P^{F}+P^{R},\qquad \mathbf{b}=\frac{1}{2}\,\mathbf{J}(P^{F})"),
- ("adpt_orbital", "Energía de remoción de un orbital", r"I_i=-\varepsilon_i+\frac{1}{2}\langle\varphi_i|F^{(1)}|\varphi_i\rangle"),
+ ("adpt_orbital", "Energía de remoción de un orbital", r"I_i=-\varepsilon_i+\frac{1}{2}\frac{\partial\varepsilon_i}{\partial n_i},\qquad \frac{\partial\varepsilon_i}{\partial n_i}=\langle\varphi_i|F^{(1)}|\varphi_i\rangle"),
  ("adpt_polar", "Polarizabilidad dipolar estática", r"\alpha_{ij}=-\frac{\partial^2 E}{\partial F_i\,\partial F_j}=\sum_s q_s\,\mathrm{Tr}\left(P^{(1)}_{j}\,D_i\right)"),
  # Properties
  ("koopmans", "Teorema de Koopmans", r"I_i\approx-\varepsilon_i"),
