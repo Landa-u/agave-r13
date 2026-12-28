@@ -197,9 +197,8 @@ WinGeo::WinGeo( Agave *iagv )
   mainLayout->setVerticalSpacing(4);
 
   tw = new QTableWidget(0,10); tw->setObjectName("GeometryTable");
-  tw->setMinimumHeight(112);
-  tw->setMaximumHeight(172);
-  tw->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
+  tw->setFixedHeight(112);
+  tw->setSizeAdjustPolicy(QAbstractScrollArea::AdjustToContents);
   tw->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
   tw->setHorizontalHeaderLabels({tr("Atom"),tr(""),tr("x (Å)"),tr(""),tr("y (Å)"),tr(""),tr("z (Å)"),tr("e-Basis"),tr("Nuc-Basis"),QString::fromUtf8("✓")});
   tw->setSelectionBehavior(QAbstractItemView::SelectRows);
@@ -888,6 +887,10 @@ void WinGeo::Update()
   tw->setHorizontalScrollBarPolicy(mol->Natom()?Qt::ScrollBarAsNeeded:Qt::ScrollBarAlwaysOff);   // Stretch rounds to a 1 px bar
   for(int column:{1,3,5})tw->setColumnHidden(column,cartesian);
   for(int column:{7,8})tw->setColumnHidden(column,true);   // never filled
+  // alto segun los atomos (tope 20 filas) y centrada cuando sobra ancho
+  const int shown=std::max(1,std::min(mol->Natom(),20));
+  tw->setFixedHeight(tw->horizontalHeader()->sizeHint().height()+shown*std::max(24,tw->rowCount()?tw->rowHeight(0):0)+2*tw->frameWidth()+tw->horizontalScrollBar()->sizeHint().height());
+  layout()->setAlignment(tw,mol->Natom()?Qt::AlignHCenter:Qt::Alignment());
   if(cartesian)tw->setHorizontalHeaderLabels({tr("Atom"),tr(""),bohr?tr("x (bohr)"):tr("x (Å)"),tr(""),bohr?tr("y (bohr)"):tr("y (Å)"),tr(""),bohr?tr("z (bohr)"):tr("z (Å)"),tr("e-Basis"),tr("Nuc-Basis"),QString::fromUtf8("✓")});
   else tw->setHorizontalHeaderLabels({tr("Atom"),tr("Ref"),bohr?"d (bohr)":QString::fromUtf8("d (Å)"),tr("Ref"),QString::fromUtf8("∠ (°)"),tr("Ref"),QString::fromUtf8("φ (°)"),tr("e-Basis"),tr("Nuc-Basis"),QString::fromUtf8("✓")});
   tw->horizontalHeaderItem(9)->setToolTip(tr("Visible"));   // a short title: coordinates fit 1366 px
