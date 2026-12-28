@@ -16,7 +16,7 @@ Comparar primero con lo que ya trae la unión de `visualizacion`.
 - [ ] OPT: probar la gráfica de coordenadas con un Scan.
 
 ## 3. Hojas aprobadas (2026-12-28)
-- [ ] `rt-adft-sheet`: primero.
+- [ ] `rt-adft-sheet`: hecho MÉTODO (requisitos, κ, botones, reinicio). Falta Telemetry y visor (Δρ, hilo aparte).
 - [ ] `tddft-sheet`: requiere motor nuevo (Casida + Davidson, ADFT-LDA, capa cerrada).
 
 ## 4. Científicos abiertos (sin reproducir en R13)

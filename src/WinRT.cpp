@@ -52,19 +52,19 @@ WinRT::WinRT( Agave *ix , QM *iqm)
 
   setWindowTitle( "RT-ADFT" );
   setButton =  new QToolButton( this );  
-  setButton->setText( "Setup" ); setButton->setObjectName("RtSetup");
+  setButton->setText( tr("Restart (t = 0)") ); setButton->setObjectName("RtSetup");
   connect( setButton,SIGNAL(clicked()),this,SLOT(Setup()));
 
   stepButton =  new QToolButton( this );  
-  stepButton->setText( "Step" ); stepButton->setObjectName("RtStep");
+  stepButton->setText( tr("One step") ); stepButton->setObjectName("RtStep");
   connect( stepButton,SIGNAL(clicked()),this,SLOT(Step()));
 
-  QToolButton *startButton =  new QToolButton( this );
-  startButton->setText( "Start" ); startButton->setObjectName("RtStart"); 
-  connect(startButton,SIGNAL(clicked()), this,SLOT(Start())); 
+  startButton = new QToolButton( this );
+  startButton->setText( tr("▶ Propagate") ); startButton->setObjectName("RtStart"); 
+  connect(startButton,SIGNAL(clicked()), this,SLOT(Propagate()));
 
   QToolButton *stopButton =  new QToolButton( this );
-  stopButton->setText( "Stop" ); stopButton->setObjectName("RtStop"); 
+  stopButton->setText( tr("Stop") ); stopButton->setObjectName("RtStop"); 
   connect(stopButton,SIGNAL(clicked()), this,SLOT(Stop())); 
 
   QToolButton *saveButton = new QToolButton(this);
@@ -89,13 +89,26 @@ WinRT::WinRT( Agave *ix , QM *iqm)
   const auto text=[this](const QString& s,const char *name){ QLabel *l=new QLabel(s,this); l->setObjectName(name); l->setWordWrap(true); return l; };
   QVBoxLayout *main=new QVBoxLayout(this);
   main->addWidget(text(tr("Propagator: MAGNUS2 midpoint predictor-corrector"),"MetricCaption"));
+  ready=text("","RtReady"); main->addWidget(ready);
+  goScf=new QToolButton(this); goScf->setText(tr("Go to SCF")); goScf->setObjectName("RtGoScf"); main->addWidget(goScf,0,Qt::AlignLeft);
+  connect(goScf,&QToolButton::clicked,this,[this]{
+    for (QWidget *w=this;w;w=w->parentWidget()) if (QTabWidget *t=qobject_cast<QTabWidget*>(w)) { t->setCurrentIndex(0); break; } });
   cells=new GuiCriteria::Cells(agv,this,nullptr);
   cells->Block(tr("PROPAGATION"),"RT",GuiCriteria::Method,main);
   cells->Block(tr("CONVERGENCE (inner loop)"),"RT",GuiCriteria::Convergence,main);
   main->addWidget(text(tr("FIELD"),"SectionHeader"));
-  QFormLayout *form=new QFormLayout; form->setRowWrapPolicy(QFormLayout::WrapLongRows); main->addLayout(form);
+  QFormLayout *form=fieldForm=new QFormLayout; form->setRowWrapPolicy(QFormLayout::WrapLongRows); main->addLayout(form);
   fieldBox=new QComboBox(this); fieldBox->setObjectName("RtField"); fieldBox->setToolTip("RT_FIELD");
   fieldBox->addItems(QStringList() << "NONE" << "KICK" << "GAUSSIAN"); form->addRow(tr("Field"),fieldBox);
+  axisBox=new QComboBox(this); axisBox->setObjectName("RtAxis"); axisBox->addItems(QStringList()<<"x"<<"y"<<"z"<<tr("other…")); axisBox->setCurrentIndex(2);
+  form->addRow(tr("Direction"),axisBox);
+  kappaBox=new QDoubleSpinBox(this); kappaBox->setObjectName("RtKappa"); kappaBox->setDecimals(8); kappaBox->setRange(-10,10); kappaBox->setValue(0.001);
+  kappaBox->setSingleStep(0.0001); kappaBox->setSuffix(" a.u."); kappaBox->setKeyboardTracking(false);
+  kappaBox->setToolTip(tr("What the molecule receives: κ = E₀·Δt. For a spectrum keep it small."));
+  form->addRow(tr("Intensity κ"),kappaBox);
+  kickNote=text("","RtKickNote"); form->addRow(kickNote);
+  connect(kappaBox,QOverload<double>::of(&QDoubleSpinBox::valueChanged),this,&WinRT::KickEdited);
+  connect(axisBox,QOverload<int>::of(&QComboBox::activated),this,&WinRT::KickEdited);
   const struct { const char *name,*label; double low,high,value; int decimals; const char *suffix; } f[6]={
     {"RtEx","Ex",-10,10,0,8," a.u."},{"RtEy","Ey",-10,10,0,8," a.u."},{"RtEz","Ez",-10,10,0,8," a.u."},
     {"RtCenter",QT_TR_NOOP("Gaussian center"),0,1e6,10,4," as"},{"RtSigma",QT_TR_NOOP("Gaussian sigma"),1e-6,1e6,2,4," as"},
@@ -109,8 +122,7 @@ WinRT::WinRT( Agave *ix , QM *iqm)
     connect(b,QOverload<double>::of(&QDoubleSpinBox::valueChanged),this,&WinRT::SaveField);
   }
   connect(fieldBox,QOverload<int>::of(&QComboBox::activated),this,&WinRT::SaveField);
-  main->addWidget(text(tr("CERTIFICATION"),"SectionHeader"));
-  main->addWidget(text(tr("Current RT scope: electronic ADFT only. A certified stationary reference is required (SCF tab)."),"MetricCaption"));
+  span=text("","RtSpan"); main->addWidget(span);
   Reflow *buttons=new Reflow; main->addLayout(buttons);
   for (QWidget *w:{(QWidget*)setButton,(QWidget*)stepButton,(QWidget*)startButton,(QWidget*)stopButton,(QWidget*)gbox}) buttons->addWidget(w,0);
   results=new QWidget(this); results->hide();   // Observatory la pone en Telemetry
@@ -132,6 +144,36 @@ static double Number(const char *key,double def)
 }
 
 // RT_FIELD: tipo, Ex Ey Ez y, si es gaussiano, centro sigma omega
+QString WinRT::Missing() const
+{
+  QStringList no;
+  if (!qm->setup || !qm->adft) no<<tr("ADFT method");
+  if (!qm->setup || !qm->scf || !qm->scf->Converged()) no<<tr("certified SCF");
+  else if (qm->scf->Fractional()) no<<tr("integer occupations");
+  if (qm->setup && !agv->sys->OnlyElectrons()) no<<tr("electrons only");
+  return no.join(", ");
+}
+
+QString WinRT::Signature() const
+{
+  QString s;
+  for (const char *k:{"RT_TIMESTEP_AS","RT_INNER_MAX","RT_FOCK_TOLERANCE","RT_ENERGY_TOLERANCE","RT_FIELD"})
+    s+=QString::fromStdString(GuiInput::Remembered(k))+"|";
+  return s;
+}
+
+// kappa y direccion -> E0 = kappa/dt
+void WinRT::KickEdited()
+{
+  kappaTyped=true;
+  const int a=axisBox->currentIndex();
+  if (a<3)
+    for (int i=0;i<3;i++)
+    { QSignalBlocker b(field[i]); field[i]->setValue(i==a ? kappaBox->value()/AttosecondToAU(Number("RT_TIMESTEP_AS",0.1)) : 0.0); }
+  SaveField();
+  if (a<3) kickLine=QString::fromStdString(GuiInput::Remembered("RT_FIELD"));
+}
+
 void WinRT::SaveField()
 {
   const QString type=fieldBox->currentText();
@@ -152,6 +194,39 @@ void WinRT::SyncField()
     if (i+1<t.size() && !field[i]->hasFocus()) field[i]->setValue(t[i+1].toDouble());
     field[i]->setEnabled(type=="GAUSSIAN" || (type=="KICK" && i<3));
   }
+  const bool kick=type=="KICK";
+  const double dtAs=Number("RT_TIMESTEP_AS",0.1),dt=AttosecondToAU(dtAs);
+  const QString line=t.join(' ');
+  if (kick && kappaTyped && line==kickLine && lastDt>0.0 && dtAs!=lastDt && axisBox->currentIndex()<3)
+  { lastDt=dtAs; KickEdited(); return; }   // cambia dt: kappa se queda
+  if (line!=kickLine) kappaTyped=false;   // vino de un .inp o de Ex Ey Ez
+  lastDt=dtAs;
+  if (kick && !axisBox->hasFocus() && !kappaBox->hasFocus())
+  {
+    int n=0,a=-1; for (int i=0;i<3;i++) if (field[i]->value()!=0.0) { n++; a=i; }
+    if (n==1) { QSignalBlocker b(axisBox),c(kappaBox); axisBox->setCurrentIndex(a); kappaBox->setValue(field[a]->value()*dt); }
+    else if (n>1) { QSignalBlocker b(axisBox); axisBox->setCurrentIndex(3); }
+  }
+  const bool other=axisBox->currentIndex()==3;
+  const auto row=[this](QWidget *w,bool on){ w->setVisible(on); if (QWidget *l=fieldForm->labelForField(w)) l->setVisible(on); };
+  row(axisBox,kick); row(kappaBox,kick && !other); row(kickNote,kick && !other);
+  for (int i=0;i<6;i++) row(field[i],type=="GAUSSIAN" || (kick && i<3 && other));
+  kickNote->setText(tr("Applied field E₀ = κ/Δt = %1 a.u.").arg(kappaBox->value()/dt,0,'g',4));
+  const double T=Number("RT_STEPS",1000)*dtAs,eV=27.211386;
+  span->setText(tr("T = %1 fs · resolution ≈ %2 eV · highest energy ≈ %3 eV").arg(T/1000.0,0,'f',2)
+                .arg(2.0*M_PI/AttosecondToAU(T)*eV,0,'f',1).arg(M_PI/dt*eV,0,'f',0));
+  const QString no=Missing();
+  ready->setText(no.isEmpty() ? tr("✓ Ready to propagate") : tr("✕ Missing: %1").arg(no));
+  goScf->setVisible(!no.isEmpty());
+  startButton->setEnabled(no.isEmpty()); stepButton->setEnabled(no.isEmpty()); setButton->setEnabled(no.isEmpty());
+}
+
+// prepara si hace falta; continua si nada cambio
+void WinRT::Propagate()
+{
+  const bool stale=!qm->rtadft || !qm->rtadft->Ready() || prepared!=Signature() || (completedSteps>0 && !qm->scf->propagated);
+  if (stale) Setup();
+  if (completedSteps<Number("RT_STEPS",1000)) Start();
 }
 
 void WinRT::Setup()
@@ -176,10 +251,11 @@ void WinRT::Setup()
   else qm->rtadft->SetFieldNone();
   if (!qm->rtadft->Setup())
   {
-    QMessageBox::warning(this,"RT-ADFT",tr("RT setup failed. It needs a certified electronic ADFT state; after a propagation, run the SCF again."));
+    QMessageBox::warning(this,"RT-ADFT",tr("RT setup failed. It needs a certified electronic ADFT state."));
     return;
   }
   GuiInput::Remember("RTADFT","ON");   // el .inp guardado tambien propaga
+  prepared=Signature();
   times.clear(); energies.clear(); dipolex.clear(); dipoley.clear(); dipolez.clear();
   fieldx.clear(); fieldy.clear(); fieldz.clear(); particles.clear(); innerIterations.clear();
   completedSteps=0;
@@ -194,6 +270,7 @@ void WinRT::Step()
   double dipole[3];
   */
 
+  if (!running && (!qm->rtadft || !qm->rtadft->Ready() || prepared!=Signature())) Setup();
   if (!qm->rtadft || !qm->rtadft->Ready()) return;
   const bool ok=qm->rtadft->Step();
 

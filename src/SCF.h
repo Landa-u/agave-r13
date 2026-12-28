@@ -159,6 +159,7 @@ class SCF
     double MerminFreeEnergy(void) const;
     double MerminGrandPotential(void) const;
     double ThermodynamicPotential(void) const;
+    std::vector< std::vector<double> > rt_reference;   // densidad previa a propagar
     bool propagated=false;   // rt cambio la densidad: ya no es la estacionaria
     int PotentialKind(void) const;   // 0: E, 1: A, 2: omega
     const char* PotentialSymbol(void) const { static const char* s[3]={"E","A","Omega"}; return s[PotentialKind()]; }

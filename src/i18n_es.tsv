@@ -1051,3 +1051,22 @@ Charged system: μ depends on the origin, here the centre of the nuclear charges
 Not combined with MD, left out of its input: %1.	No se combina con MD y queda fuera de su input: %1.
 RT-ADFT needs a converged ADFT SCF (DFT / ADFT). Run it first.	RT-ADFT necesita un SCF ADFT convergido (DFT / ADFT). Córrelo primero.
 RT setup failed. It needs a certified electronic ADFT state; after a propagation, run the SCF again.	Falló el Setup de RT. Requiere un estado ADFT electrónico certificado; tras propagar, corre de nuevo el SCF.
+Restart (t = 0)	Reiniciar (t = 0)
+One step	Un paso
+▶ Propagate	▶ Propagar
+Go to SCF	Ir a SCF
+other…	otra…
+Direction	Dirección
+What the molecule receives: κ = E₀·Δt. For a spectrum keep it small.	Lo que recibe la molécula: κ = E₀·Δt. Para un espectro, pequeño.
+Intensity κ	Intensidad κ
+ADFT method	método ADFT
+certified SCF	SCF certificado
+integer occupations	ocupaciones enteras
+electrons only	solo electrones
+✓ Ready to propagate	✓ Listo para propagar
+✕ Missing: %1	✕ Falta: %1
+Applied field E₀ = κ/Δt = %1 a.u.	Campo aplicado E₀ = κ/Δt = %1 a.u.
+T = %1 fs · resolution ≈ %2 eV · highest energy ≈ %3 eV	T = %1 fs · resolución ≈ %2 eV · energía máxima ≈ %3 eV
+RT setup failed. It needs a certified electronic ADFT state.	No se pudo preparar RT. Requiere un estado ADFT electrónico certificado.
+Total steps	Pasos totales
+Propagate stops at this total. In an .inp this key also turns RTADFT ON.	Propagar se detiene en este total. En un .inp esta clave también enciende RTADFT.

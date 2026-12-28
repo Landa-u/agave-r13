@@ -77,6 +77,8 @@ class RTADFT
     bool last_inner_converged;
     FieldType field_type;
 
+    void StoreReference(void);
+    void RestoreReference(void);
     void EvaluateField(double,double*) const;
     void ComputeDipole(double*) const;
     double TotalParticleNumber(void) const;

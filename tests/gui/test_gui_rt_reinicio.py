@@ -1,0 +1,16 @@
+#!/usr/bin/env python3
+"""RT-ADFT en la GUI: Propagar prepara solo, y Reiniciar vuelve a la densidad del SCF (la traza se repite)."""
+import sys; sys.path.insert(0,__file__.rsplit("/",1)[0])
+import recorrido_lib as L
+crit=lambda k,v:{'do':'set','target':'Crit_'+k,'value':v}
+def click(t): return {'do':'click','target':t}
+def snap(n): return [{'do':'wait','ms':4000},{'do':'dump','file':'{W}/%s.json'%n}]
+r=L.Run('dft',[crit('RT_TIMESTEP_AS','0.2'),crit('RT_STEPS','3'),{'do':'set','target':'RtField','value':'KICK'},{'do':'set','target':'RtKappa','value':'0.001'},
+ click('RtStart'),*snap('a'),click('RtSetup'),click('RtStart'),*snap('b')])
+assert not r.failed(),r.failed()
+def steps(n): return r.widget('RTSteps',n)['items']
+a,b=steps('a'),steps('b')
+assert len(a)==3 and a==b,(a,b)
+assert 'Ready' in r.widget('RtReady','a')['text'],r.widget('RtReady','a')
+assert 'E₀' in r.widget('RtKickNote','a')['text']
+print(a[0].strip()); print('RT: restart repeats the same trace: PASS')

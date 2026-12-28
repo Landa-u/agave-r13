@@ -106,16 +106,21 @@ bool RTADFT::Setup()
     cerr << "RT-ADFT SETUP ERROR: a certified stationary ADFT state is required." << endl;
     return false;
   }
-  if (qm->scf->propagated)
-  {
-    cerr << "RT-ADFT SETUP ERROR: the density was already propagated; run SCF Setup again." << endl;
-    return false;
-  }
   if (!sys->OnlyElectrons())
   {
     cerr << "RT-ADFT SETUP ERROR: this version implements electronic RT-ADFT only. "
          << "Quantum proton/other-species propagation is reserved for the next RT stage." << endl;
     return false;
+  }
+
+  const bool restart=qm->scf->propagated;
+  double restored_energy=0.0;
+  if (restart)   // volver a la densidad certificada del scf
+  {
+    RestoreReference();
+    double zero[3]={0.0,0.0,0.0};
+    restored_energy=qm->scf->BuildRTFock(zero);
+    qm->scf->propagated=false;
   }
 
   for (size_t is=0;is<sys->species.size();is++)
@@ -132,7 +137,7 @@ bool RTADFT::Setup()
   last_inner_iterations=0;
   last_fock_error=last_energy_error=std::numeric_limits<double>::infinity();
   last_inner_converged=false;
-  field_free_energy=qm->scf->PhysicalEnergy();
+  field_free_energy=restart ? restored_energy : qm->scf->PhysicalEnergy();
   double dipole[3]={0.0,0.0,0.0};
   ComputeDipole(dipole);
   for (int i=0;i<3;i++) initial_dipole[i]=dipole[i];
@@ -150,6 +155,31 @@ bool RTADFT::Setup()
        << " energy_tol=" << energy_tolerance
        << " field=" << FieldTypeName() << endl;
   return true;
+}
+
+void RTADFT::StoreReference()
+{
+  qm->scf->rt_reference.clear();
+  for (Species *sp:sys->species)
+    for (int spin=0;spin<sp->nspin;spin++)
+    {
+      Matrix &p=*sp->P[spin];
+      std::vector<double> v; v.reserve(size_t(p.NRow())*p.NCol());
+      for (int i=0;i<p.NRow();i++) for (int j=0;j<p.NCol();j++) v.push_back(p(i,j));
+      qm->scf->rt_reference.push_back(v);
+    }
+}
+
+void RTADFT::RestoreReference()
+{
+  size_t k=0;
+  for (Species *sp:sys->species)
+    for (int spin=0;spin<sp->nspin;spin++,k++)
+    {
+      Matrix &p=*sp->P[spin];
+      size_t n=0;
+      for (int i=0;i<p.NRow();i++) for (int j=0;j<p.NCol();j++) p(i,j)=qm->scf->rt_reference[k][n++];
+    }
 }
 
 void RTADFT::EvaluateField(double time_au,double *out) const
@@ -224,6 +254,7 @@ double RTADFT::MaximumImaginaryTraceError(void) const
 bool RTADFT::Step()
 {
   if (!ready) return false;
+  if (!qm->scf->propagated) StoreReference();
   qm->scf->propagated=true;
 
   const double t0=rtt;

@@ -36,6 +36,7 @@ R. Flores-Moreno, Agave 2, Guadalajara Jal. (2026)
 #include <QCheckBox>
 #include <QDoubleSpinBox>
 #include <QLabel>
+#include <QFormLayout>
 
 using namespace std;
 
@@ -65,10 +66,22 @@ class WinRT : public QWidget
     void SaveField(void);
     void SyncField(void);   // desde la sesion
     void RefreshCurve(void);
+    void Propagate(void);
+    void KickEdited(void);
     void SaveTrace(void);
 
   protected:
 
+    QString Signature(void) const;   // parametros con los que se preparo
+    QString Missing(void) const;     // requisitos que faltan
+    QString prepared,kickLine;       // kickLine: RT_FIELD escrito desde kappa
+    bool kappaTyped=false;
+    double lastDt=0.0;
+    QLabel *ready,*span,*kickNote;
+    QComboBox *axisBox;
+    QDoubleSpinBox *kappaBox;
+    QToolButton *goScf,*startButton;
+    QFormLayout *fieldForm;
     bool graphical;
     bool running;
     int completedSteps;
