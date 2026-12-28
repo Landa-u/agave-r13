@@ -109,9 +109,6 @@ class WinSCF : public QWidget
     QCheckBox *merminCheck;
     QWidget *merminBox;
     QLabel *merminNote;
-    QButtonGroup *stability;
-    QSpinBox *stabilityEvery;
-    QLabel *protonNote;
     QDoubleSpinBox *temperature,*mu[2];
     QComboBox *ensemble,*spinConstraint,*methodBox;
     class QSpinBox *layerEvery;

@@ -184,8 +184,9 @@ WinSCF::WinSCF( Agave *ix , QM *iqm)
   connect(merminCheck,&QCheckBox::toggled,this,&WinSCF::ApplyMermin);
   // 2: metodo
   methodBox=new QComboBox(this); methodBox->setObjectName("ScfMethod"); methodBox->setToolTip("SCF");
-  methodBox->addItems(QStringList() << "Hartree-Fock" << "Hartree-None" << "Dirac-VWN" << "Dirac-None" << "None-None");
-  connect(methodBox,QOverload<int>::of(&QComboBox::activated),this,[this](int){ ChangeMethod(methodBox->currentText()); });
+  methodBox->addItems(QStringList() << "HF" << "DFT / ADFT");
+  connect(methodBox,QOverload<int>::of(&QComboBox::activated),this,[this](int k){
+    if (qm->scf && (QString(qm->scf->method).startsWith("Hartree-")?0:1)!=k) ChangeMethod(k?"Dirac-VWN":"Hartree-Fock"); });
   Reflow *second=new Reflow; second->addWidget(caption(tr("2 · Method"),"SectionHeader"),0); second->addWidget(methodBox); main->addLayout(second);
   main->addWidget(caption(tr("It decides which criteria appear in Convergence and Certification.")));
   layerEvery=new QSpinBox(this); layerEvery->setObjectName("LayerEvery");
@@ -194,34 +195,6 @@ WinSCF::WinSCF( Agave *ix , QM *iqm)
   layerEvery->setToolTip(tr("LAYER_EVERY: during an SCF the 3D layers are computed again every this many cycles, while the SCF waits. 0: only when it ends."));
   connect(layerEvery,QOverload<int>::of(&QSpinBox::valueChanged),this,[](int n){ GuiInput::Remember("LAYER_EVERY",n==10?std::string():std::to_string(n)); });
   main->addWidget(layerEvery,0,Qt::AlignLeft);
-
-  // 3: algoritmo (hoja estabilidad-scf)
-  main->addWidget(caption(tr("3 · SCF algorithm"),"SectionHeader"));
-  stability=new QButtonGroup(this);
-  const QString option[3]={tr("Diagonalization"),tr("Diagonalization and check stability"),tr("Second order with orbital Hessian")};
-  const QString use[3]={tr("Use it if your system usually converges well and you do not need to know whether another solution exists."),
-                        tr("Use it to know whether a lower solution exists, without changing the calculation."),
-                        tr("Use it if the result is unstable, the SCF oscillates or you want the lowest solution.")};
-  for (int i=0;i<3;i++)
-  {
-    QRadioButton *b=new QRadioButton(option[i],this); b->setObjectName(i==0?"StabilityOff":i==1?"StabilityCheck":"StabilityFollow");
-    b->setToolTip(QString("SCF_STABILITY %1").arg(i==0?"OFF":i==1?"CHECK":"FOLLOW")); stability->addButton(b,i);
-    main->addWidget(b); main->addWidget(caption(use[i]));
-  }
-  protonNote=caption(tr("! There are protons: diagonalization can stay in a solution that is not the lowest one."));
-  main->addWidget(protonNote);
-  stabilityEvery=new QSpinBox(this); stabilityEvery->setObjectName("StabilityEvery"); stabilityEvery->setRange(0,1000); stabilityEvery->setValue(10);
-  stabilityEvery->setKeyboardTracking(false); stabilityEvery->setToolTip(tr("SCF_STABILITY_EVERY: 0 = only at convergence"));
-  Reflow *every=new Reflow; every->addWidget(caption(tr("Review every")),0); every->addWidget(stabilityEvery,0); every->addWidget(caption(tr("cycles")),0);
-  every->addWidget(new QWidget(this)); main->addLayout(every);
-  const auto apply=[this](){
-    if (!qm || !qm->scf || running) return;
-    qm->scf->stability=stability->checkedId();
-    qm->scf->stability_every=qm->scf->stability ? stabilityEvery->value() : 0;
-    Sync();
-  };
-  connect(stability,QOverload<QAbstractButton*>::of(&QButtonGroup::buttonClicked),this,apply);
-  connect(stabilityEvery,QOverload<int>::of(&QSpinBox::valueChanged),this,apply);
 
   cells=new GuiCriteria::Cells(agv,this,[this](){ Sync(); },true);
   convergence=CriteriaDialog(tr("SCF convergence criteria"),"ConvergenceDialog",{{QString(),GuiCriteria::Convergence},{tr("DIIS / DAMPING"),GuiCriteria::Acceleration}});
@@ -286,7 +259,7 @@ void WinSCF::Sync()
   put(temperature,qm->scf->MerminTemperature()); put(mu[0],qm->scf->MerminChemicalPotential(ALPHA)); put(mu[1],qm->scf->MerminChemicalPotential(BETA));
   { QSignalBlocker b(ensemble); const int k=ensemble->findData(ens); if (k>=0) ensemble->setCurrentIndex(k); }
   { QSignalBlocker b(spinConstraint); spinConstraint->setCurrentIndex(free); }
-  { QSignalBlocker b(methodBox); const int k=methodBox->findText(method,Qt::MatchFixedString); if (k>=0) methodBox->setCurrentIndex(k); }
+  { QSignalBlocker b(methodBox); methodBox->setCurrentIndex(adft); }
   merminBox->setVisible(on);
   QFormLayout *form=static_cast<QFormLayout*>(merminBox->layout());
   for (int i=0;i<2;++i) { const bool shown=macro && !(i && free); mu[i]->setVisible(shown); form->labelForField(mu[i])->setVisible(shown); }
@@ -297,10 +270,6 @@ void WinSCF::Sync()
     :tr("CANON_FD = pseudo-canonical Fermi-Dirac route. Chemical potentials are solved internally. Convergence uses Helmholtz A = E - T S."));
   for (const char *k:{"FIT_TOLERANCE","MINMAX_TOLERANCE","G_THRESHOLD","AUX_METRIC_THRESHOLD","SOLVER","CERTIFY_SOLVER","AUX_BASIS"}) cells->ShowRow(k,adft);
   cells->ShowRow("MU_TOLERANCE",on);
-  { QSignalBlocker b(stabilityEvery); stability->button(qm->scf->stability)->setChecked(true);
-    if (qm->scf->stability && !stabilityEvery->hasFocus()) stabilityEvery->setValue(qm->scf->stability_every);
-    stabilityEvery->setEnabled(qm->scf->stability); }
-  protonNote->setVisible(!qm->scf->stability && qm->sys && qm->sys->FindSpeciesIndex(PROTON)>=0);
   for (QWidget *w:gHead) w->setVisible(adft);
 }
 
@@ -511,8 +480,6 @@ void WinSCF::SetRunningUI(bool on)
   }
   pauseButton->setEnabled(on);
   for (QWidget *w:{(QWidget*)merminCheck,merminBox,(QWidget*)methodBox}) w->setEnabled(!on);
-  for (QAbstractButton *b:stability->buttons()) b->setEnabled(!on);
-  stabilityEvery->setEnabled(!on && qm->scf->stability);
   convergenceButton->setEnabled(!on);
   certificationButton->setEnabled(!on);
   theoryButton->setEnabled(!on);
@@ -615,7 +582,10 @@ void WinSCF::OpenTheoryDialog()
   QDialog dialog(this);
   dialog.setWindowTitle(tr("Theory parameters"));
   QFormLayout *form=new QFormLayout(&dialog);
-  QLabel *method=new QLabel(qm->scf->method,&dialog); method->setObjectName("TheoryMethod"); method->setToolTip(tr("Chosen on the SCF tab."));
+  const bool dft=!QString(qm->scf->method).startsWith("Hartree-",Qt::CaseInsensitive);
+  QComboBox *method=new QComboBox(&dialog); method->setObjectName("TheoryMethod");
+  method->addItems(dft?QStringList{"Dirac-VWN","Dirac-None","None-None"}:QStringList{"Hartree-Fock","Hartree-None"});
+  { const int k=method->findText(qm->scf->method,Qt::MatchFixedString); if (k>=0) method->setCurrentIndex(k); }
   QComboBox *reference=new QComboBox(&dialog); reference->setObjectName("TheoryReference");   // referencia de espin: ROKS/ROHF usa un solo juego de orbitales (alfa >= beta)
   reference->addItem(tr("Automática"),QString("AUTO")); reference->addItem(tr("Restringida (R)"),QString("R"));
   reference->addItem(tr("No restringida (U)"),QString("U")); reference->addItem(tr("Capa abierta restringida (ROHF/ROKS)"),QString("ROKS"));
@@ -646,7 +616,7 @@ void WinSCF::OpenTheoryDialog()
   protonC->addItem("NONE");
   protonC->setToolTip(tr("Only NONE is available: electronic VWN is not reused for proton-proton correlation."));
 
-  form->addRow(tr("SCF / ADFT method"),method);
+  form->addRow(tr("Model"),method);
   form->addRow(tr("Referencia de espín"),reference);
   form->addRow(tr("Electron-proton / electron-positron correlation"),epc);
   form->addRow(tr("ADFT grid"),grid);
@@ -654,11 +624,43 @@ void WinSCF::OpenTheoryDialog()
   form->addRow(tr("Grid block points"),block);
   form->addRow(tr("Proton exchange (PROTON_X)"),protonX);
   form->addRow(tr("Proton correlation (PROTON_C)"),protonC);
+  const bool protons=qm->sys->FindSpeciesIndex(PROTON)>=0,quantum=protons || qm->sys->FindSpeciesIndex(POSITRON)>=0;
+  const auto row=[form](QWidget *w,bool on){ w->setVisible(on); form->labelForField(w)->setVisible(on); };
+  row(epc,quantum || epc->currentIndex()>0); row(protonX,protons); row(protonC,protons);
+  const auto grids=[&,dft](){ for (QWidget *w:{(QWidget*)grid,(QWidget*)radial,(QWidget*)block}) row(w,dft || epc->currentIndex()>0); };
+  grids(); connect(epc,QOverload<int>::of(&QComboBox::currentIndexChanged),&dialog,grids);
+
+  // algoritmo (hoja estabilidad-scf)
+  QLabel *head=new QLabel(tr("SCF algorithm"),&dialog); head->setObjectName("SectionHeader"); form->addRow(head);
+  QButtonGroup *stability=new QButtonGroup(&dialog);
+  const QString option[3]={tr("Diagonalization"),tr("Diagonalization and check stability"),tr("Second order with orbital Hessian")};
+  const QString use[3]={tr("Use it if your system usually converges well and you do not need to know whether another solution exists."),
+                        tr("Use it to know whether a lower solution exists, without changing the calculation."),
+                        tr("Use it if the result is unstable, the SCF oscillates or you want the lowest solution.")};
+  for (int i=0;i<3;i++)
+  {
+    QRadioButton *b=new QRadioButton(option[i],&dialog); b->setObjectName(i==0?"StabilityOff":i==1?"StabilityCheck":"StabilityFollow");
+    b->setToolTip(use[i]+QString("\nSCF_STABILITY %1").arg(i==0?"OFF":i==1?"CHECK":"FOLLOW")); stability->addButton(b,i); form->addRow(b);
+  }
+  stability->button(qm->scf->stability)->setChecked(true);
+  QSpinBox *every=new QSpinBox(&dialog); every->setObjectName("StabilityEvery"); every->setRange(0,1000);
+  every->setValue(qm->scf->stability?qm->scf->stability_every:10); every->setToolTip(tr("SCF_STABILITY_EVERY: 0 = only at convergence"));
+  every->setSuffix(tr(" cycles")); form->addRow(tr("Review every"),every);
+  every->setEnabled(stability->checkedId()>0);
+  connect(stability,QOverload<QAbstractButton*>::of(&QButtonGroup::buttonClicked),&dialog,[stability,every](){ every->setEnabled(stability->checkedId()>0); });
+  if (protons)
+  {
+    QLabel *note=new QLabel(tr("! There are protons: diagonalization can stay in a solution that is not the lowest one."),&dialog);
+    note->setWordWrap(true); form->addRow(note);
+  }
   QDialogButtonBox *buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel,&dialog);
   form->addRow(buttons);
   connect(buttons,SIGNAL(accepted()),&dialog,SLOT(accept()));
   connect(buttons,SIGNAL(rejected()),&dialog,SLOT(reject()));
   if (dialog.exec()!=QDialog::Accepted) return;
+  if (method->currentText().compare(qm->scf->method,Qt::CaseInsensitive)) ChangeMethod(method->currentText());
+  qm->scf->stability=stability->checkedId();
+  qm->scf->stability_every=qm->scf->stability ? every->value() : 0;
   qm->scf->SetReferenceMode(reference->currentData().toString().toLatin1().constData());
   qm->setup=false;
   const QStringList dimensions=grid->currentText().split('x');

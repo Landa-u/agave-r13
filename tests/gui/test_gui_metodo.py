@@ -56,7 +56,7 @@ CONV={'TOLERANCE':'2e-07','RESIDUAL_TOLERANCE':'3e-06','DENSITY_TOLERANCE':'0.05
 CERT={'SCF_STREAK':'3','ORTHONORMALITY_TOLERANCE':'1e-06','IDEMPOTENCY_TOLERANCE':'2e-06','SYMMETRY_TOLERANCE':'3e-08','PARTICLE_TOLERANCE':'2e-06',
  'SPIN_CONTAMINATION_TOLERANCE':'0.02','MATRIX_DIAGNOSTICS':'CYCLE','G_THRESHOLD':'1e-10','AUX_METRIC_THRESHOLD':'1e-09','SOLVER':'SVD','CERTIFY_SOLVER':'ON','AUX_BASIS':'GENERATED'}
 theory=do('click','ScfTheory',modal='accept',modal_set={'TheoryGridRadial':'EULER-MACLAURIN','TheoryGrid':'99x590','TheoryReference':'No restringida (U)'})
-trip('SCF ADFT + Mermin','Hartree-Fock','R',[st('ScfMethod','Dirac-VWN'),st('MerminYes','true'),st('MerminTemperature','1500'),st('MerminEnsemble','MACROCANON'),
+trip('SCF ADFT + Mermin','Hartree-Fock','R',[st('ScfMethod','DFT / ADFT'),st('MerminYes','true'),st('MerminTemperature','1500'),st('MerminEnsemble','MACROCANON'),
  st('MerminConstraint','FIXED'),st('MerminMuAlpha','-0.25'),st('MerminMuBeta','-0.5')]+crit(CONV)+crit(CERT)+[theory],
  dict(CONV,**CERT,SCF='Dirac-VWN',MERMIN='ON',TEMPERATURE='1500',MERMIN_ENSEMBLE='MACROCANON',SPIN_CONSTRAINT='FIXED',CHEMICAL_POTENTIAL='-0.25 -0.5',
       GRID='99x590',GRID_RADIAL='EULER-MACLAURIN',REFERENCE='U'))
@@ -87,7 +87,7 @@ trip('RT gaussian field','Dirac-VWN','R',crit(RT)+[st('RtField','GAUSSIAN')]+[st
  dict(RT,RT_FIELD='GAUSSIAN 0.001 -0.002 0.003 12 3 0.2'))
 trip('RT kick','Dirac-VWN','R',[st('RtField','KICK'),st('RtEz','0.0005')],{'RT_FIELD':'KICK 0 0 0.0005'},('RT_STEPS',))
 trip('RT without field','Dirac-VWN','R',[st('RtField','KICK'),st('RtEz','0.0005'),st('RtField','NONE')],{},('RT_FIELD','RT_STEPS'))
-drive([do('open',file='h2.inp'),st('ScfMethod','Dirac-VWN'),do('click','ScfGo'),do('waitfor','SCFStatus',contains='converged')]+crit({'RT_TIMESTEP_AS':'0.2','RT_STEPS':'3'})
+drive([do('open',file='h2.inp'),st('ScfMethod','DFT / ADFT'),do('click','ScfGo'),do('waitfor','SCFStatus',contains='converged')]+crit({'RT_TIMESTEP_AS':'0.2','RT_STEPS':'3'})
  +[st('RtField','KICK'),st('RtEz','0.001'),do('click','RtSetup'),do('click','RtStart'),do('wait',ms=3000),do('dump',file='rt.json')])
 steps=[x['items'] for x in json.load(open(w/'rt.json')) if x['name']=='RTSteps'][0]
 assert len(steps)==3 and '0.600' in steps[0],steps
@@ -107,7 +107,7 @@ trip('Propagator','Hartree-Fock','R',crit(PROP)+crit({'POLE_TOL':'-1'}),PROP)
 ADFT=['Crit_'+k for k in ('FIT_TOLERANCE','MINMAX_TOLERANCE','G_THRESHOLD','AUX_METRIC_THRESHOLD','SOLVER','CERTIFY_SOLVER','AUX_BASIS')]
 (w/'in.inp').write_text(INP%('Hartree-Fock','R'))
 both=[do('click','ScfConvergence'),do('click','ScfCertification')]
-drive([do('open',file='in.inp')]+both+[do('dump',file='hf.json'),st('ScfMethod','Dirac-VWN'),st('MerminYes','true'),do('wait',ms=300),do('dump',file='adft.json')])
+drive([do('open',file='in.inp')]+both+[do('dump',file='hf.json'),st('ScfMethod','DFT / ADFT'),st('MerminYes','true'),do('wait',ms=300),do('dump',file='adft.json')])
 hf,ad=shown('hf.json'),shown('adft.json')
 assert 'Crit_TOLERANCE' in hf and 'Crit_SCF_STREAK' in hf and not [k for k in ADFT+['Crit_MU_TOLERANCE','MerminTemperature'] if k in hf],hf.keys()
 assert not [k for k in ADFT+['Crit_MU_TOLERANCE','MerminTemperature'] if k not in ad] and 'MerminMuAlpha' not in ad,ad.keys()

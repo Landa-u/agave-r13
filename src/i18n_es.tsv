@@ -1016,3 +1016,5 @@ cycles %1 · last %2 s · mean %3 s	ciclos %1 · último %2 s · media %3 s
 Potential Φ per cycle.	Potencial Φ por ciclo.
 Energy of each OPT step (Eh).	Energía de cada paso de OPT (Eh).
 Conservación: Σf es lo que gana o pierde cada especie; 1 en la perturbada y 0 en las demás.	Conservación: Σf es lo que gana o pierde cada especie; 1 en la perturbada y 0 en las demás.
+Model	Modelo
+SCF algorithm	Algoritmo SCF

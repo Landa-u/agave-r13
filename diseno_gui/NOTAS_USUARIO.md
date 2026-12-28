@@ -67,8 +67,6 @@ Properties y Angular:
 
 ## Prueba de la GUI de hessiano (2026-12-27)
 
-3. SCF, Método: sin enlistar; rótulo «Método» que despliega HF, DFT, ADFT.
-4. SCF, Teoría: opciones según thermal occupation y método. HF: las suyas. DFT/ADFT: funcionales (por partícula si hay varias), mallas, puntos, algoritmos para G⁻¹, opciones de hessiano y SCF.
 12. OPT: gráfica de energía frente a coordenadas elegidas en un selector: una (distancia o ángulo) para curva, dos para superficie. Decidido: ambas en un panel (camino durante OPT; curva o superficie con Scan).
 13. Momento dipolar y polarizabilidad: representación didáctica (flecha del dipolo; elipsoide de α; densidad inducida por el campo). Hoy: el dipolo por especie solo se imprime en batch (`JobManager.cpp:1570`) y α es una tabla en ADPT; no hay visualización en el visor.
 
