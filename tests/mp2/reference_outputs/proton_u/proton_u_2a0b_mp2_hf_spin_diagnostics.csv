@@ -1,0 +1,3 @@
+schema_version,calculation_id,species,model,nalpha,nbeta,ms,target_s,target_s_times_s_plus_one,s2_hf,contamination,status
+AGAVE_MP2_V1,MP2V1-proton_u_2a0b_mp2-cycle6,ELECTRON[0],ELECTRONIC_DETERMINANT,4,4,0,0,0,2.2204460492503131e-15,2.2204460492503131e-15,TESTED
+AGAVE_MP2_V1,MP2V1-proton_u_2a0b_mp2-cycle6,PROTON[1],PROTON_FERMIONIC_DETERMINANT,2,0,1,1,2,2,0,TESTED

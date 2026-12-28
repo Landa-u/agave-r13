@@ -1,0 +1,15 @@
+build-*/
+*.o
+moc_*
+qrc_*
+*.zip
+src/graphify-out/cache/
+.covenant/
+
+# referencias (PDF con derechos), capturas y registros de sesion
+referencias/*.pdf
+/*.png
+PROMPTS_*.md
+
+# boveda de obsidian
+/AGAVE/

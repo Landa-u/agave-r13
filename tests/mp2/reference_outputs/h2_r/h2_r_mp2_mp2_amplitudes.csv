@@ -1,0 +1,2 @@
+schema_version,calculation_id,sector,model,spin_channel,species_a,species_b,spin_a,spin_b,occupied_a,occupied_b,virtual_a,virtual_b,integral_hartree,denominator_hartree,amplitude,prefactor,contribution_hartree,flags
+AGAVE_MP2_V1,MP2V1-h2_r_mp2-cycle4,ee,ELECTRON_FERMIONIC,ALPHA_BETA,ELECTRON[0],ELECTRON[0],ALPHA,BETA,0,0,1,1,0.26067217444559448,-2.9271106450153637,-0.089054431505518394,1,-0.023214012304559738,OK

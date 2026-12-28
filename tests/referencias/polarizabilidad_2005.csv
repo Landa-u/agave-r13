@@ -1,0 +1,6 @@
+# ref: Flores-Moreno & Koster 2005 Tabla II/III, ADFT/ADP analitico, Dirac+VWN, TZVP-FIP1, aux GEN-A2*; AGAVE: aux GENERATED, geom experimental aproximada
+molecula,alpha_media_ref,alpha_media_agave
+H2O,10.10,10.07
+NH3,14.80,14.85
+HF,5.89,5.90
+CO,13.39,13.47

@@ -1,0 +1,42 @@
+patron,pruebas
+src/ADPT.*,adpt_rechazos hydrogen_neo adpt_multi adpt_ia adpt_ia_roks adpt_polar_ff adpt_tesis frac_scf raman adpt_alfa_continua adpt_guardas
+src/ADFT.*,hydrogen_neo adpt_multi adpt_ia adpt_polar_ff scf_criteria static_slater mermin_gradient positron_scf positron_bn open_shell_corr adpt_alfa_continua
+src/Species.*,hydrogen_neo adpt_multi roks mermin_roks frac_scf adpt_ia adpt_ia_roks scf_criteria workflows mermin_gradient mermin_opt mermin_checkpoint roks_oh rt_adft positron_scf scf_rescate mermin_reintento scf_estabilidad
+src/SCF.*,hydrogen_neo adpt_multi roks_oh scf_criteria roks mermin_roks workflows static_slater mermin_gradient mermin_opt mermin_checkpoint rt_adft positron_scf scf_ruido mermin_reintento scf_rescate adpt_guardas scf_estabilidad
+src/Stability.*,scf_estabilidad
+src/CFunctional.*,mermin_gradient scf_criteria adpt_ia adpt_polar_ff roks static_slater delta_scf open_shell_corr
+src/ThermalOccupations.*,md_mermin mermin_roks scf_criteria mermin_gradient mermin_opt
+src/MPPT.*,mp2_audit romp2
+src/QM.*,adpt_rechazos workflows scf_criteria adpt_ia
+src/System.*,adpt_rechazos hydrogen_neo aux_guard scf_criteria workflows scf_ruido
+src/Basis.*,hydrogen_neo aux_guard scf_criteria workflows positron_scf
+src/JobManager.*,adpt_rechazos adpt_polar_ff dump_state input_roundtrip parser_aliases workflows hessian vibrations thermo nmr raman rt_adft
+src/OPT.*,opt_criteria opt_reinicio opt_roks scf_criteria mermin_opt ts ts_rutas
+src/PRFO.*,ts ts_rutas
+src/DHS.*,ts_rutas
+src/IRC.*,irc irc_hcn
+src/Engine.*,md_mermin engine hessian raman
+src/MD*.*,md_termostatos md_demon md_mermin md_input
+src/NoseHoover.*,md_termostatos md_demon md_input
+src/Dispersion*,md_input
+src/Hessian.*,hessian vibrations vibrations_nh3 raman adpt_guardas
+src/Vibrations.*,vibrations_modelo vibrations vibrations_nh3 raman
+src/Thermo.*,thermo vibrations
+src/Gradient.*,gradient_multicomponent engine opt_criteria scf_criteria mermin_gradient mermin_opt
+src/Becke.*,grid_radial scf_criteria static_slater
+src/DFT.*,grid_radial scf_criteria static_slater
+src/Checkpoint.*,mermin_checkpoint dump_state workflows positron_scf
+src/DeltaSCF*.*,delta_scf proton_affinity
+src/Proton*.*,proton_clusters proton_affinity
+src/PII.*,adpt_multi hydrogen_neo adpt_ia adpt_polar_ff
+src/EPC*.*,adpt_multi hydrogen_neo input_roundtrip proton_affinity positron_bn
+src/NMR.*,nmr
+src/RTADFT.*,rt_adft
+src/Integrator.*,nmr dump_state scf_criteria workflows
+src/MulticomponentDIIS.*,scf_ruido scf_criteria roks workflows md_mermin
+src/*,dump_state scf_criteria workflows
+tests/baseline/test_*.py,@self
+tests/baseline/positron_*,positron_scf positron_bn
+data/POSITRON_BASIS/*,positron_scf
+tests/baseline/md_modelo.cpp,md_termostatos
+tests/baseline/adpt_util.py,adpt_ia_difusa adpt_ia_roks adpt_hf adpt_tesis adpt_2005 rt_adft

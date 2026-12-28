@@ -1,0 +1,5 @@
+# ref: ninguno de marcio2025, Paulo2021, Villalobos_2020 contiene valores NEO/ADFT con H cuantico. No hay objetivos que extraer.
+sistema,propiedad,valor,unidades,fuente,metodo,funcional,base,auxiliar,geometria,nota
+no dado,no dado,no dado,no dado,marcio2025.pdf,APMO/HF y APMO/P2 multicomponente de Ps (e+ y e-) en metanol/etanol QM/MM,no aplica,aug-cc-pVTZ (H) electron/positron,no dado,no dado,"no es NEO-DFT ni protones cuanticos: energias de Ps/VDE; util solo para positron multicomponente (Tabla 1 VDE DFT CAM-B3LYP/M06-2X 6-31++G(d,p); Tablas 2-3 APMO)"
+no dado,no dado,no dado,no dado,Paulo2021.pdf,descriptor ML para ligadura de e+ a atomos (datos de Harabati-Dzuba-Flambaum),no aplica,no aplica,no dado,no dado,"solo positron-atomo, sin H cuantico"
+no dado,no dado,no dado,no dado,Villalobos_2020.pdf,G0W0 con ADPT (GW100; HF y KS LDA-VWN DZVP/TZVP),VWN,DZVP,no dado,no dado,"electronico puro; sin particulas cuanticas no electronicas, no es NEO"

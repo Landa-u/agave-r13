@@ -1,0 +1,3 @@
+RESTART_CHECKPOINT h2_r_mp2.agvchk
+OUTPUT h2_restart
+END

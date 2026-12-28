@@ -1,0 +1,2 @@
+#!/bin/sh
+exec python3 "$(git rev-parse --show-toplevel)/tests/guard_comentarios.py" --commit-msg "$1"

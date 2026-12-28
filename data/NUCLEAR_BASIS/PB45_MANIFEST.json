@@ -1,0 +1,19 @@
+{
+  "schema": "agave-nuclear-basis-manifest-v1",
+  "reference": "Yu, Pavosevic, and Hammes-Schiffer, J. Chem. Phys. 152, 244123 (2020)",
+  "doi": "10.1063/5.0009233",
+  "primary_source": "publication Table 1 and supporting basis data",
+  "secondary_source": "https://github.com/cp2k/cp2k/blob/master/data/NUCLEAR_BASIS_SETS",
+  "retrieved_utc": "2026-09-17",
+  "embedded_library": "PB45_AGAVE",
+  "embedded_library_sha256": "4ad4629a80dc4d3b48d1857878709c2f8b4d05dc96a4e5bd997a9b20b92039cd",
+  "spherical": true,
+  "bases": [
+    {"name":"PB4-D", "composition":"4s3p2d", "shell_count":9,  "function_count":23, "lmax":2, "record_sha256":"219a8475718a38bc8c6d14ab7fba6bc5ba469b80b68771fb734edff7ff91e9ad", "primitive_fingerprint":"fnv1a64:e038eefe4f1430b5"},
+    {"name":"PB4-F1","composition":"4s3p2d1f","shell_count":10, "function_count":30, "lmax":3, "record_sha256":"028d7b0ce847ebc2f769ad83d9d765edd93674d1fe0c67b579a09372068d5db0", "primitive_fingerprint":"fnv1a64:3dc2c3f212c538d7"},
+    {"name":"PB4-F2","composition":"4s3p2d2f","shell_count":11, "function_count":37, "lmax":3, "record_sha256":"ecd323325efb6035d605ed05d51a0288ffe394d589c6324fd39006f67b9fa9d5", "primitive_fingerprint":"fnv1a64:a668b0c6142023a4"},
+    {"name":"PB5-D", "composition":"5s4p3d", "shell_count":12, "function_count":32, "lmax":2, "record_sha256":"0a066fcf784dd499ee32ad8e38e1ca053f590758b0e85868bfc036f62471d877", "primitive_fingerprint":"fnv1a64:06c84f9c53a43dc9"},
+    {"name":"PB5-F", "composition":"5s4p3d2f","shell_count":14, "function_count":46, "lmax":3, "record_sha256":"36f9dbdb86b437ca4160c6b9b785aa1a8dd4a94f0cce559b1f14ea51e4e9db7f", "primitive_fingerprint":"fnv1a64:5bcc89c9b1b42503"},
+    {"name":"PB5-G", "composition":"5s4p3d2f1g","shell_count":15, "function_count":55, "lmax":4, "record_sha256":"c888217117e210d00b29a976a77729e6ad70c74aa1a4ac0570abcf02dc84d7c0", "primitive_fingerprint":"fnv1a64:63bd4c1fe4c085fa"}
+  ]
+}

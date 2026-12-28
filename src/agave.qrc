@@ -1,0 +1,49 @@
+<!DOCTYPE RCC><RCC version="1.0">
+<qresource prefix="/observatory">
+  <file alias="observatory.qss">observatory/observatory.qss</file>
+  <file alias="chevron-down.svg">observatory/chevron-down.svg</file>
+  <file alias="chevron-up.svg">observatory/chevron-up.svg</file>
+  <file alias="check.svg">observatory/check.svg</file>
+  <file alias="close.svg">observatory/close.svg</file>
+  <file alias="float.svg">observatory/float.svg</file>
+</qresource>
+<qresource prefix="/i18n">
+  <file alias="es.tsv">i18n_es.tsv</file>
+</qresource>
+<qresource prefix="/eq">
+  <file alias="cdft_potencial.png">equations/cdft_potencial.png</file>
+  <file alias="cdft_dureza.png">equations/cdft_dureza.png</file>
+  <file alias="cdft_locales.png">equations/cdft_locales.png</file>
+  <file alias="cdft_electro.png">equations/cdft_electro.png</file>
+  <file alias="adpt_respuesta.png">equations/adpt_respuesta.png</file>
+  <file alias="adpt_nucleo.png">equations/adpt_nucleo.png</file>
+  <file alias="adpt_acople.png">equations/adpt_acople.png</file>
+  <file alias="adpt_fukui.png">equations/adpt_fukui.png</file>
+  <file alias="adpt_orbital.png">equations/adpt_orbital.png</file>
+  <file alias="adpt_polar.png">equations/adpt_polar.png</file>
+  <file alias="koopmans.png">equations/koopmans.png</file>
+  <file alias="propagador.png">equations/propagador.png</file>
+  <file alias="mp2.png">equations/mp2.png</file>
+  <file alias="ang_N.png">equations/ang_N.png</file>
+  <file alias="ang_r.png">equations/ang_r.png</file>
+  <file alias="ang_r2.png">equations/ang_r2.png</file>
+  <file alias="ang_sigma.png">equations/ang_sigma.png</file>
+  <file alias="ang_dipolo.png">equations/ang_dipolo.png</file>
+  <file alias="ang_cuadru.png">equations/ang_cuadru.png</file>
+  <file alias="ang_aniso.png">equations/ang_aniso.png</file>
+  <file alias="ang_Tgrid.png">equations/ang_Tgrid.png</file>
+  <file alias="ang_Tw.png">equations/ang_Tw.png</file>
+  <file alias="ang_Tp.png">equations/ang_Tp.png</file>
+  <file alias="ang_Tang.png">equations/ang_Tang.png</file>
+  <file alias="ang_Trad.png">equations/ang_Trad.png</file>
+  <file alias="ang_resid.png">equations/ang_resid.png</file>
+  <file alias="ang_l2.png">equations/ang_l2.png</file>
+  <file alias="ang_L2.png">equations/ang_L2.png</file>
+  <file alias="ang_contacto.png">equations/ang_contacto.png</file>
+  <file alias="ang_ylm.png">equations/ang_ylm.png</file>
+  <file alias="ang_rho2.png">equations/ang_rho2.png</file>
+  <file alias="ang_r999.png">equations/ang_r999.png</file>
+  <file alias="ang_rmax.png">equations/ang_rmax.png</file>
+  <file alias="ang_norma.png">equations/ang_norma.png</file>
+</qresource>
+</RCC>

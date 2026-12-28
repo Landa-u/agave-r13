@@ -1,0 +1,52 @@
+AGAVE MULTICOMPONENT MP2 V1 REPORT
+Baseline: R9_PROTON_GRID_PARTIAL commit 05035ad4fd62d41e635bb69dc0d94f7851b05471
+Calculation ID: MP2V1-h2_r_mp2-cycle4
+Output base: /workspace/scratch/990285aecc88/validation/h2_release_final_v2/r1/h2_r_mp2
+Method: Hartree-Fock
+Reference requested: R
+Reference used: R
+MP2 route: RMP2
+Core policy: ALL_ELECTRONS
+Frozen electronic spatial orbitals: 0
+Frozen electronic spatial indices:
+HF energy / Eh: -0.53616275506245969
+E_corr^(2) / Eh: -0.023214012304559738
+MP2 energy / Eh: -0.55937676736701947
+|E_corr^(2)/E_HF|: 0.043296577551074855
+HF stability: STABILITY_NOT_AVAILABLE
+Minimum orbital gap proxy / Eh: 1.4635553225076818
+Perturbative diagnostic: PERTURBATIVE_OK
+Counting/sector audit: PASS
+Denominator zero/warning / Eh: 9.9999999999999998e-13 / 0.001
+Amplitude warning/nonperturbative: 0.20000000000000001 / 0.5
+Sector/counting/spin/contact tolerances: 9.9999999999999994e-12 / 2e-12 / 3.0000000000000001e-06 / 3.9999999999999998e-06
+Peak MP2 buffer / bytes: 4917272
+Amplitude export threshold: 0
+Amplitude rows truncated: NO
+
+SPECIES AND BASES
+  ELECTRON[0] basis=REGRESSION-S mass=1 nalpha=1 nbeta=1 restricted=yes
+
+GEOMETRY (bohr)
+  0 H 0 0 -0.69919866992445023 zeff=1
+  1 H 0 0 0.69919866992445023 zeff=1
+
+SECTORS
+  ee model=ELECTRON_FERMIONIC energy=-0.023214012304559738 count=1 status=PERTURBATIVE_OK
+
+DENOMINATORS AND AMPLITUDES
+  ee min|Delta|=2.9271106450153637 max|t|=0.089054431505518394 ||t||_2=0.089054431505518394 below-warning=0 zero=0 status=PERTURBATIVE_OK excitation=ELECTRON[0]:ALPHA:0->1;ELECTRON[0]:BETA:0->1
+
+HF SPIN DIAGNOSTICS
+  ELECTRON[0] <S^2>=4.4408920985006262e-16 target=0 contamination=4.4408920985006262e-16 status=TESTED
+
+HF FINAL PRODUCT CONTACTS
+  E_ALPHA_E_BETA value=0.11129493276102687 error=1.9049424537787019e-10 status=TESTED
+  E_ALPHA_ALPHA value=3.4239087677060977e-18 error=4.2159424831940357e-18 status=TESTED
+  E_BETA_BETA value=3.4239087677060977e-18 error=4.2159424831940357e-18 status=TESTED
+
+PERMANENT WARNINGS
+  - The orbital gap is reported only as a proxy; the occupied-virtual HF Hessian is not implemented, so stability is not certified.
+
+FINAL STATUS: PARTIAL_STABILITY_NOT_AVAILABLE
+CERTIFICATION: NOT_CERTIFIED

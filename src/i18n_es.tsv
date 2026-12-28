@@ -1,0 +1,1015 @@
+Open file in %1 format	Abrir archivo en formato %1
+Write image file	Escribir archivo de imagen
+The selected path is too long for this version of Agave.	La ruta elegida es demasiado larga para esta versión de AGAVE.
+Read checkpoint	Leer checkpoint
+Write %1 file	Escribir archivo %1
+All Files (*.%1)	Todos los archivos (*.%1)
+Save SCF plot	Guardar gráfica del SCF
+PNG image (*.png);;JPEG image (*.jpg *.jpeg)	Imagen PNG (*.png);;Imagen JPEG (*.jpg *.jpeg)
+Differs from the default	Distinto del valor por defecto
+Restore the default	Restaurar el valor por defecto
+Advanced (fixed today)	Avanzado (fijo por ahora)
+%1 of %2: %3 determinants, not expanded.	%1 de %2: %3 determinantes, sin expandir.
+\nEquivalent to %1 by spin inversion; not computed again.	\nEquivalente a %1 por inversión de espín; no se calcula de nuevo.
+Choose an initial state that reaches this ket first.	Elige un estado inicial que llegue primero a este ket.
+Fock selection written; INITIAL_MS_COMPONENTS, PARTICLE_SPIN, FINAL_MULTIPLETS and ROUTE_MODE were set to ALL, BOTH, AUTO and AUTO.	Selección de Fock escrita; INITIAL_MS_COMPONENTS, PARTICLE_SPIN, FINAL_MULTIPLETS y ROUTE_MODE quedaron en ALL, BOTH, AUTO y AUTO.
+Fock selection written to the PROPAGATOR and PROPAGATOR_ROUTE blocks.	Selección de Fock escrita en los bloques PROPAGATOR y PROPAGATOR_ROUTE.
+Spatial orbitals	Orbitales espaciales
+Active proton orbitals (ACTIVE_PROTON_ORBITALS): the lowest ones of the reference. Each holds an alpha and a beta proton.	Orbitales de protón activos (ACTIVE_PROTON_ORBITALS): los más bajos de la referencia. Cada uno aloja un protón alfa y uno beta.
+Switches every route off.	Apaga todas las rutas.
+Input preview (.inp)	Vista previa del input (.inp)
+AGAVE input (*.inp)	Input de AGAVE (*.inp)
+%1 written to the PROPAGATOR block.	%1 escrito en el bloque PROPAGATOR.
+Switch G1PP ON first.	Primero activa G1PP.
+Nothing is selected in Fock space: choose an initial state.	No hay nada seleccionado en el espacio de Fock: elige un estado inicial.
+Converge a Hartree–Fock reference first.	Primero converge una referencia Hartree–Fock.
+Cannot create a scratch folder for the run.	No se puede crear una carpeta temporal para el cálculo.
+G1PP running: %1	G1PP en ejecución: %1
+Save G1PP results	Guardar resultados de G1PP
+Result base name (*)	Nombre base de los resultados (*)
+%1 of %2 G1PP files could not be written.	No se pudieron escribir %1 de %2 archivos de G1PP.
+%1 G1PP files saved as %2_propagator_*	%1 archivos de G1PP guardados como %2_propagator_*
+Proton propagator (G1PP). Runs after a converged Hartree–Fock reference.	Propagador de protones (G1PP). Corre después de una referencia Hartree–Fock convergida.
+Cancels between stages and between active-space sizes; nothing is kept from a cancelled run.	Cancela entre etapas y entre tamaños del espacio activo; un cálculo cancelado no guarda nada.
+Copies the .txt and .csv files of the last finished G1PP run. The .agvchk is saved with the global button.	Copia los .txt y .csv de la última corrida terminada de G1PP. El .agvchk se guarda con el botón global.
+Stop requested: the run ends when the current stage does.	Cancelación pedida: el cálculo termina cuando acabe la etapa actual.
+Run Angular or open an .agvchk	Corre Angular o abre un .agvchk
+ · the one-center grid does not integrate to N	 · la malla de un centro no integra a N
+Unit of what is drawn. The table batch writes stays in atomic units.	Unidad de lo que se dibuja. La tabla que escribe el batch queda en unidades atómicas.
+INPUT BUILDER	CONSTRUCTOR DE INPUT
+Fit workspace	Ajustar el área de trabajo
+Observatory layout · UI %1 · data %2	Disposición del Observatorio · UI %1 · datos %2
+point %1 · cycle %2 · E = %3 Eh · %4/%5	punto %1 · ciclo %2 · E = %3 Eh · %4/%5
+2S+1 at fixed N = Nα+Nβ (Ms = S)	2S+1 con N = Nα+Nβ fijo (Ms = S)
+Write an AGAVE batch input (.inp) and its geometry for the text-mode engine.	Escribe un input de AGAVE (.inp) y su geometría para el motor de texto.
+Show and edit the input as the text engine will read it.	Muestra y edita el input tal como lo leerá el motor de texto.
+Fit · Min–Max / tolerance	Ajuste · Min–Max / tolerancia
+Coulomb bounds / Eh	Cotas de Coulomb / Eh
+Lower / upper bound of the fitted Coulomb energy: with the fit of the previous cycle and with the current one.	Cota inferior / superior de la energía de Coulomb ajustada: con el ajuste del ciclo anterior y con el actual.
+SCF of the step	SCF del paso
+Drag to rotate	Arrastra para rotar
+Play the accepted geometries	Reproduce las geometrías aceptadas
+Play trajectory	Reproducir trayectoria
+Trajectory frame	Cuadro de la trayectoria
+ANGULAR GRID CHECK	REVISIÓN DE LA MALLA ANGULAR
+Terms passing	Términos que pasan
+E correlation	E de correlación
+POLE SPECTRUM	ESPECTRO DE POLOS
+Pole energy (eV) across, pole strength up, one colour per route	Energía del polo (eV) en horizontal, fuerza del polo en vertical, un color por ruta
+G1PP CERTIFICATION	CERTIFICACIÓN DE G1PP
+Routes certified	Rutas certificadas
+Active-space shift	Cambio por espacio activo
+log |Δω| per added orbital	log |Δω| por orbital agregado
+Largest pole shift between consecutive active spaces, logarithmic; dashed: tolerance	Mayor cambio de polo entre espacios activos consecutivos, en escala logarítmica; línea punteada: tolerancia
+Threshold key: %1	Clave del umbral: %1
+Residual / residual tolerance	Residuo / tolerancia del residuo
+Block residual / residual tolerance	Residuo por bloque / tolerancia del residuo
+Density change / density tolerance	Cambio de densidad / tolerancia de densidad
+DIIS commutator error / residual tolerance	Error del conmutador DIIS / tolerancia del residuo
+Value %1 %2 threshold %3.%4	Valor %1 %2 umbral %3.%4
+ The run halted without meeting it.	 El cálculo se detuvo sin cumplirlo.
+ Still iterating.	 Sigue iterando.
+SCF not converged (%1 cycles)	SCF sin converger (%1 ciclos)
+OPT not converged (geometry of step %1)	OPT sin converger (geometría del paso %1)
+Angular terms outside the grid (%1 pass)	Términos angulares fuera de la malla (%1 pasan)
+MP2 not certified	MP2 sin certificar
+G1PP not certified (routes %1)	G1PP sin certificar (rutas %1)
+Not evaluated: with MATRIX_DIAGNOSTICS FINAL the value appears when the run ends (idempotency does not apply to thermal electrons).	No evaluado: con MATRIX_DIAGNOSTICS FINAL el valor aparece al terminar (la idempotencia no aplica a electrones térmicos).
+%1 consecutive passing cycles of the %2 required.	%1 ciclos seguidos que pasan, de los %2 requeridos.
+Evaluated when the SCF converges.	Se evalúa cuando el SCF converge.
+Smallest |denominator| %1 Eh against the warning level %2 Eh.	Menor |denominador| %1 Eh frente al nivel de aviso %2 Eh.
+Largest |amplitude| %1: warning from %2, non-perturbative from %3.	Mayor |amplitud| %1: aviso desde %2, no perturbativa desde %3.
+%1 denominators under the warning level, %2 treated as zero.	%1 denominadores bajo el nivel de aviso, %2 tratados como cero.
+Largest sector-sum error %1 against %2. The internal audit (sector sum, pair sum, counting) %3.	Mayor error de suma por sectores %1 frente a %2. La auditoría interna (suma por sectores, suma de pares, conteo) %3.
+not available	no disponible
+not stored in this .agvchk	no guardado en este .agvchk
+%1 · %2 poles · %3 to %4 eV	%1 · %2 polos · %3 a %4 eV
+a pole energy is not finite	la energía de un polo no es finita
+Space just below the full one: %1. Largest pole shift %2 eV against %3 eV.	Espacio justo debajo del completo: %1. Mayor cambio de polo %2 eV frente a %3 eV.
+independent check grid	malla de verificación independiente
+%1 of %2 terms pass the independent grid at tolerance %3.	%1 de %2 términos pasan la malla independiente con tolerancia %3.
+Dark (navy) / light (peach) theme	Tema oscuro (azul marino) / claro (durazno)
+×%1 needs %2 × %3 pixels and the graphics card allows %4 × %5; ×%6 is the largest for this view	×%1 necesita %2 × %3 píxeles y la tarjeta gráfica permite %4 × %5; ×%6 es el mayor para esta vista
+the graphics card allows %1 × %2 pixels and the view is larger	la tarjeta gráfica permite %1 × %2 píxeles y la vista es más grande
+%1 could not be written	No se pudo escribir %1
+DFT conceptual	DFT conceptual
+Weizsäcker kinetic energy	Energía cinética de Weizsäcker
+Pauli/Fermi kinetic energy	Energía cinética de Pauli/Fermi
+One-centre grid norm residual	Residuo de la norma en la malla de un centro
+Kinetic energy on the grid	Energía cinética en la malla
+Quadrupole component	Componente cuadrupolar
+Dipole component	Componente dipolar
+Integral of ρ²	Integral de ρ²
+Y_lm weight beyond lmax	Peso de Y_lm más allá de lmax
+Radius of maximum density	Radio de densidad máxima
+Radius of maximum radial density	Radio de densidad radial máxima
+Total kinetic energy	Energía cinética total
+Angular kinetic energy	Energía cinética angular
+Independent radial kinetic estimate	Estimación radial independiente de la energía cinética
+Radial kinetic energy (total − angular)	Energía cinética radial (total − angular)
+Sum of individual ⟨lᵢ²⟩	Suma de ⟨lᵢ²⟩ individuales
+Mean radial distance	Distancia radial media
+Radial standard deviation	Desviación estándar radial
+99.9% density radius	Radio del 99.9 % de la densidad
+Quadrupolar anisotropy	Anisotropía cuadrupolar
+Opposite-spin fermionic contact	Contacto fermiónico de espín opuesto
+Independent radial/angular balance residual	Residuo del balance radial/angular independiente
+Observables of a converged SCF reference, computed on a molecular grid and checked on an independent grid. The last column gives the equation behind each value. Angular kinetic energy is reported as a physical component of the kinetic energy, not as a contamination.	Observables de una referencia SCF convergida, calculados en una malla molecular y verificados en una malla independiente. La última columna da la ecuación de cada valor. La energía cinética angular se reporta como componente física de la energía cinética, no como contaminación.
+Degeneracy tol: 	Tol. de degeneración: 
+Orbitals closer in energy than this are one degenerate subspace; their l weights are averaged.	Orbitales más cercanos en energía que esto forman un subespacio degenerado; sus pesos l se promedian.
+Evaluate angular and spatial observables	Evaluar observables angulares y espaciales
+Cancel safely	Cancelar con seguridad
+Independent check grid	Malla de verificación independiente
+Angular analysis is running in the background. The molecule can still be inspected and rotated.	El análisis angular corre en segundo plano. Puedes seguir inspeccionando y rotando la molécula.
+Cancellation requested. The current grid point will finish before the analysis stops.	Cancelación pedida. El punto de malla actual termina antes de detener el análisis.
+Angular analysis	Análisis angular
+Angular composition	Composición angular
+Kinetic decomposition	Descomposición cinética
+Angular momentum	Momento angular
+Radial distribution	Distribución radial
+Not converged: the independent grid changes this value by %1 (tolerance %2).	Sin converger: la malla independiente cambia este valor en %1 (tolerancia %2).
+Grid check, tolerance %1: %2 of %3 terms pass%4	Revisión de malla, tolerancia %1: %2 de %3 términos pasan%4
+ · %1 not converged (red)	 · %1 sin converger (rojo)
+Occupation (sum over the degenerate subspace)	Ocupación (suma sobre el subespacio degenerado)
+Not converged: the independent grid changes these weights by up to %1 (tolerance %2).	Sin converger: la malla independiente cambia estos pesos hasta en %1 (tolerancia %2).
+Computed from the SCF density. Red rows changed by more than %1 between the main and the independent grid.	Calculado con la densidad del SCF. Las filas rojas cambiaron más de %1 entre la malla principal y la independiente.
+A converged SCF result is required.	Se requiere un resultado SCF convergido.
+Checkpoint (*.agvchk)	Checkpoint (*.agvchk)
+Could not save all result files.	No se pudieron guardar todos los archivos de resultados.
+Insert / draw atom	Insertar / dibujar átomo
+Choose an element below, then click an empty point in the molecular view. Click an atom first to use it as the bond anchor.	Elige un elemento abajo y haz clic en un punto vacío de la vista molecular. Haz clic antes en un átomo para usarlo como ancla del enlace.
+Finish drawing	Terminar de dibujar
+RIS (alkane):	RIS (alcano):
+Atoms / bonds	Átomos / enlaces
+Undo geometry	Deshacer geometría
+Periodic table  ·  select an element, then click the molecular view	Tabla periódica  ·  elige un elemento y haz clic en la vista molecular
+Search Z, symbol or name	Buscar Z, símbolo o nombre
+Markers: none	Marcadores: ninguno
+Classical (geometry)	Clásico (geometría)
+Electronic basis	Base electrónica
+Build a geometry before exporting an input.	Construye una geometría antes de exportar un input.
+Export Bash input (R10.1)	Exportar input Bash (R10.1)
+Saved %1 and %2. Keep both files together for agave_batch.	Guardados %1 y %2. Mantén ambos archivos juntos para agave_batch.
+\nNot supported by AGAVE (Z>%1)	\nNo soportado por AGAVE (Z>%1)
+<br>Not supported by AGAVE	<br>No soportado por AGAVE
+Classical nuclei in the geometry: %1 element(s), %2 atom(s)	Núcleos clásicos en la geometría: %1 elemento(s), %2 átomo(s)
+ELECTRON basis %1 covers %2 element(s) in %3	La base ELECTRON %1 cubre %2 elemento(s) en %3
+PROTON: %1 quantum proton(s)	PROTON: %1 protón(es) cuántico(s)
+HYDROGEN: %1 selected quantum H (%2, %3)	HYDROGEN: %1 H cuántico(s) elegido(s) (%2, %3)
+References are collinear. Select three non-collinear atoms.	Las referencias son colineales. Elige tres átomos no colineales.
+Symmetry preview	Vista previa de simetría
+Generated %1 atoms for %2. Keep this geometry?	Se generaron %1 átomos para %2. ¿Conservar esta geometría?
+Gradients (planned)	Gradientes (planeado)
+The gradient interface belongs to OPT; its dedicated controls are deferred.	La interfaz de gradientes pertenece a OPT; sus controles propios quedan para después.
+Setup starts a new optimization; Stop pauses between cycles.	Setup inicia una optimización nueva; Stop pausa entre ciclos.
+Update molecular view	Actualizar la vista molecular
+Optimization energy / cycle (separate from SCF iterations)	Energía de la optimización / ciclo (separada de las iteraciones del SCF)
+OPT total energy	Energía total de OPT
+Optimization cycle	Ciclo de optimización
+Ready. Scan settings are retained; an empty scan performs ordinary OPT.	Listo. Los ajustes del scan se conservan; un scan vacío hace una OPT ordinaria.
+Converge SCF before optimizing.	Converge el SCF antes de optimizar.
+Result base name	Nombre base de los resultados
+Could not save all results.	No se pudieron guardar todos los resultados.
+Use Setup before changing an active scan.	Usa Setup antes de cambiar un scan activo.
+Relaxed scan: optimize all remaining coordinates	Scan relajado: optimiza todas las demás coordenadas
+Atoms: 1-based indices. Distance in Å; angles/dihedrals in degrees.\nChoose one or two coordinates. 'None' disables that axis.	Átomos: índices desde 1. Distancia en Å; ángulos y diedros en grados.\nElige una o dos coordenadas. 'None' desactiva ese eje.
+In Coloured Iso-Density the selected field supplies colour; PARTICLE DENSITY supplies geometry.	En Iso-densidad coloreada el campo elegido da el color; PARTICLE DENSITY da la geometría.
+Choose isovalues and a robust colour range for the selected field, without changing the box.	Elige isovalores y un rango de color robusto para el campo elegido, sin cambiar la caja.
+Final − initial	Final − inicial
+Build the signed difference of the selected field in the current box.	Construye la diferencia con signo del campo elegido en la caja actual.
+Final / current fields	Campos final / actual
+Initial fields	Campos iniciales
+Absolute isovalue for the negative (blue) part of signed fields.	Isovalor absoluto de la parte negativa (azul) de los campos con signo.
+Lower scalar value used by contours and the colour map.	Valor escalar inferior usado por los contornos y el mapa de color.
+Upper scalar value used by contours and the colour map.	Valor escalar superior usado por los contornos y el mapa de color.
+Spacing between contour levels; it must be positive.	Separación entre niveles de contorno; debe ser positiva.
+Colour of the upper end of the custom palette	Color del extremo superior de la paleta personalizada
+Colour of the lower end of the custom palette	Color del extremo inferior de la paleta personalizada
+Custom palette, upper colour	Paleta personalizada, color superior
+Custom palette, lower colour	Paleta personalizada, color inferior
+Specular gloss of every surface: 0 is matte, 100 shines like the atoms.	Brillo especular de cada superficie: 0 es mate, 100 brilla como los átomos.
+Light to the left (−90°) or right (+90°) of the line of sight; it turns with the camera.	Luz a la izquierda (−90°) o derecha (+90°) de la línea de visión; gira con la cámara.
+Light below (−90°) or above (+90°) the line of sight; it turns with the camera.	Luz abajo (−90°) o arriba (+90°) de la línea de visión; gira con la cámara.
+Field parameters	Parámetros del campo
+For densities: Total, Alpha, Beta or Spin difference = rho_alpha-rho_beta. For orbitals: Alpha or Beta.	Para densidades: Total, Alpha, Beta o diferencia de espín = rho_alfa − rho_beta. Para orbitales: Alpha o Beta.
+Fixes r1 at the selected atom for a conditional pair density or Fermi hole.	Fija r1 en el átomo elegido para una densidad de pares condicional o un hueco de Fermi.
+Orbital / function:	Orbital / función:
+Number, HOMO/LUMO, energy in hartree and occupation of each orbital of the chosen particle and channel.	Número, HOMO/LUMO, energía en hartree y ocupación de cada orbital de la partícula y el canal elegidos.
+Spacing of the field grid, in bohr.	Espaciado de la malla del campo, en bohr.
+Line width of meshes, contours and curves.	Grosor de línea de mallas, contornos y curvas.
+Point size of the Points style.	Tamaño de punto del estilo Puntos.
+Select a field to see its definition and valid controls.	Elige un campo para ver su definición y sus controles válidos.
+Remove every layer; the sampled fields stay cached.	Quita todas las capas; los campos muestreados quedan en caché.
+Update every 	Actualizar cada 
+Update at the end	Actualizar al final
+During an SCF the shown layers are computed again every this many cycles, while the SCF waits. 0: only when it ends.	Durante un SCF las capas visibles se recalculan cada tantos ciclos, mientras el SCF espera. 0: solo al terminar.
+Frames kept at each update of this run; the last one is the current state.	Cuadros que se guardan en cada actualización de esta corrida; el último es el estado actual.
+Plot Controls	Controles de la gráfica
+Nothing here can be computed yet: %1.	Aún no se puede calcular: %1.
+unknown field	campo desconocido
+the channel %1 does not exist for this field here	el canal %1 no existe para este campo aquí
+orbital %1 does not exist here	el orbital %1 no existe aquí
+basis function %1 does not exist here	la función de base %1 no existe aquí
+reference atom %1 does not exist here	el átomo de referencia %1 no existe aquí
+Local alpha-beta contact: rho_alpha(r) rho_beta(r). It requires both spin channels of one fermionic species.	Contacto local alfa-beta: rho_alfa(r) rho_beta(r). Requiere los dos canales de espín de una especie fermiónica.
+Weizsaecker kinetic density: the contribution determined by the density gradient.	Densidad cinética de Weizsäcker: la contribución que fija el gradiente de la densidad.
+Pauli kinetic density: total kinetic density minus the Weizsaecker contribution; it requires a fermionic determinant.	Densidad cinética de Pauli: densidad cinética total menos la de Weizsäcker; requiere un determinante fermiónico.
+Spatial kinetic-energy density tau(r). The integrated kinetic energy is reported in Properties.	Densidad de energía cinética espacial tau(r). La energía cinética integrada se reporta en Propiedades.
+Conditional two-particle probability: r1 is fixed at the selected atom and r2 is shown across the grid.	Probabilidad condicional de dos partículas: r1 queda fijo en el átomo elegido y r2 se muestra en toda la malla.
+Conditional same-spin exchange depletion around the selected reference; it requires a fermionic species.	Agotamiento de intercambio del mismo espín alrededor de la referencia elegida; requiere una especie fermiónica.
+Spin density is rho_alpha(r) minus rho_beta(r).	La densidad de espín es rho_alfa(r) menos rho_beta(r).
+Choose the orbital: the list gives its number, energy in hartree and occupation.	Elige el orbital: la lista da su número, energía en hartree y ocupación.
+Choose the number of the basis function to plot.	Elige el número de la función de base a graficar.
+Choose Total, Alpha, Beta or the spin difference for the selected particle species.	Elige Total, Alpha, Beta o la diferencia de espín para la especie de partícula elegida.
+The selected particle and channel are used when this field supports them.	La partícula y el canal elegidos se usan cuando este campo los admite.
+Molecule + margin	Molécula + margen
+From field: the smallest box holding 85 % of the weight of the field, plus 2 bohr, set by the first Plot. Molecule + margin: the atoms and this margin. Manual: the twelve numbers.	Desde el campo: la caja más pequeña con el 85 % del peso del campo, más 2 bohr, fijada por la primera capa. Molécula + margen: los átomos y este margen. Manual: los doce números.
+Fit box to field	Ajustar la caja al campo
+Set the box from the field of the selectors now; every layer is computed again in it.	Fija ahora la caja con el campo de los selectores; cada capa se recalcula en ella.
+The plane of Coloured Plane and Contours, normal to axis 3, 2 or 1 of the box. It moves the chosen layer and sets the next Plot.	El plano de Plano coloreado y Contornos, normal al eje 3, 2 o 1 de la caja. Mueve la capa elegida y fija la próxima.
+One grid layer per step; the outline of the plane shows in the viewer while the slider is held.	Una capa de malla por paso; el contorno del plano se muestra en el visor mientras se mantiene el control.
+From the origin of the frame along the normal; it goes to the nearest grid layer inside the box.	Desde el origen del marco a lo largo de la normal; va a la capa de malla más cercana dentro de la caja.
+Laboratory axes	Ejes del laboratorio
+Three atoms: the box turns so that its axes 1 and 2 lie in their plane, with the origin at their centroid; every layer is computed again.	Tres átomos: la caja gira para que sus ejes 1 y 2 queden en su plano, con el origen en su centroide; cada capa se recalcula.
+Final − initial: 	Final − inicial: 
+Field box: a nucleus is %1 bohr from the wall, the layers may be cut. Adjust the box and plot again.	Caja del campo: un núcleo está a %1 bohr de la pared, las capas pueden cortarse. Ajusta la caja y grafica de nuevo.
+Compute and show this layer	Calcular y mostrar esta capa
+Hide this layer	Ocultar esta capa
+Show this layer	Mostrar esta capa
+Cannot be computed now: %1.	No se puede calcular ahora: %1.
+Coloured by the scale (MIN, MAX, COLOUR SCALE, PALETTE): %1, %2	Coloreada por la escala (MIN, MAX, ESCALA DE COLOR, PALETA): %1, %2
+Colour of the negative part	Color de la parte negativa
+Colour of the layer	Color de la capa
+Negative colour	Color negativo
+ — not computed	 — sin calcular
+%1\nISO+ %2   ISO- %3   %4\nClick to load these settings into the selectors; click again to let the layer go.	%1\nISO+ %2   ISO- %3   %4\nHaz clic para cargar estos ajustes en los selectores; otro clic suelta la capa.
+Opacity of the layer	Opacidad de la capa
+Remove this layer	Quitar esta capa
+Field difference	Diferencia de campos
+Endpoint fields	Campos de los extremos
+the field is zero around the molecule	el campo es cero alrededor de la molécula
+Over 2 million points: each sampled field takes about %1 MB and is slow to compute.	Más de 2 millones de puntos: cada campo muestreado ocupa unos %1 MB y es lento de calcular.
+PNG image (*.png)	Imagen PNG (*.png)
+MP2 diagnostic criteria	Criterios de diagnóstico de MP2
+Zero denominator / Eh	Denominador cero / Eh
+Small denominator / Eh	Denominador pequeño / Eh
+Amplitude warning	Aviso de amplitud
+Nonperturbative amplitude	Amplitud no perturbativa
+Amplitude report threshold	Umbral para reportar amplitudes
+Sector-sum tolerance / Eh	Tolerancia de suma por sectores / Eh
+Counting tolerance / Eh	Tolerancia de conteo / Eh
+Spin-contamination tolerance	Tolerancia de contaminación de espín
+Memory limit / MiB	Límite de memoria / MiB
+Require zero denominator < warning denominator and amplitude warning < nonperturbative amplitude.	Exige denominador cero < denominador de aviso y aviso de amplitud < amplitud no perturbativa.
+Save MP2 results	Guardar resultados de MP2
+The total number of quantum particles is zero. Use Count or enter alpha/beta populations.	El número total de partículas cuánticas es cero. Usa Contar o escribe las poblaciones alfa/beta.
+Cancel the run. The cycle in progress finishes first, so the SCF state stays consistent.	Cancela el cálculo. El ciclo en curso termina antes, para que el estado del SCF sea consistente.
+Pause after the cycle in progress; press again to resume.	Pausa tras el ciclo en curso; presiona de nuevo para reanudar.
+Generate the common ADFT auxiliary basis internally from the primary orbital basis. This restores the original Agave generated-basis route and does not require a named entry in AUXIS.	Genera internamente la base auxiliar ADFT común a partir de la base orbital primaria. Restaura la ruta de base generada original de AGAVE y no requiere una entrada con nombre en AUXIS.
+G-Matrix Solver	Solucionador de la matriz G
+DIIS / damping	DIIS / amortiguamiento
+SCF total energy	Energía total del SCF
+SCF convergence	Convergencia del SCF
+log10(value / threshold)	log10(valor / umbral)
+Load a geometry and press Setup.	Carga una geometría y presiona Setup.
+Auxiliary basis:	Base auxiliar:
+G-Matrix Solver:	Solucionador de la matriz G:
+Checkpoint load failed.	Falló la carga del checkpoint.
+Last-cycle checkpoint loaded (%1). Density, orbitals and potentials are available for diagnosis.	Checkpoint del último ciclo cargado (%1). La densidad, los orbitales y los potenciales están disponibles para diagnóstico.
+Visualization checkpoint loaded. Density, orbital and potential fields are available.	Checkpoint de visualización cargado. Los campos de densidad, orbital y potencial están disponibles.
+Geometry changed. Press Setup before starting a new SCF.	La geometría cambió. Presiona Setup antes de iniciar un SCF nuevo.
+SCF setup failed: %1	Falló el setup del SCF: %1
+SCF setup failed while reading bases or constructing matrices. Check the terminal for the exact basis/library error.	Falló el setup del SCF al leer bases o construir matrices. Revisa la terminal para ver el error exacto de la base o la biblioteca.
+SCF prepared: %1 active quantum species. Press Start or Go.	SCF preparado: %1 especies cuánticas activas. Presiona Start o Go.
+ADFT fitting RMS / fitting tolerance	RMS del ajuste ADFT / tolerancia del ajuste
+ADFT Min–Max gap / Min–Max tolerance	Brecha Min–Max de ADFT / tolerancia Min–Max
+SCF cannot continue: %1	El SCF no puede continuar: %1
+Running one SCF cycle...	Corriendo un ciclo de SCF...
+SCF running in the background...	SCF corriendo en segundo plano...
+SCF running to convergence in the background...	SCF corriendo hasta la convergencia en segundo plano...
+Pausing: the cycle in progress finishes, then the SCF waits.	Pausando: el ciclo en curso termina y luego el SCF espera.
+Cancelling: waiting for the current SCF cycle to finish...	Cancelando: esperando a que termine el ciclo de SCF actual...
+Layers updated at cycle %1: %2 s	Capas actualizadas en el ciclo %1: %2 s
+SCF running: cycle %1, %2 s/cycle.	SCF corriendo: ciclo %1, %2 s/ciclo.
+SCF converged in %1 cycles. Results can be saved.	SCF convergido en %1 ciclos. Ya se pueden guardar los resultados.
+SCF stopped: %1	SCF detenido: %1
+Certified by an automatic retry with %1.	Certificado con un reintento automático: %1.
+Warning: non-aufbau solution; a lower state may exist.	Aviso: solución no aufbau; puede existir un estado más bajo.
+SMEAR left fractional occupations; see the output.	SMEAR dejó ocupaciones fraccionarias; ver la salida.
+SCF cancelled after cycle %1. Press Start or Go to continue from this state.	SCF cancelado tras el ciclo %1. Presiona Start o Go para continuar desde este estado.
+SCF cycle %1 completed.	Ciclo %1 del SCF completado.
+SCF cycle %1, final	Ciclo %1 del SCF, final
+Save SCF results	Guardar resultados del SCF
+SCF result base name (*)	Nombre base de los resultados del SCF (*)
+Results saved	Resultados guardados
+Saved the R10.1 .agvchk and the SCF, Angular, Properties, OPT, timers and conditions .tex reports.\nCompatibility CSV files are also retained; every result keeps its certification status.	Guardados el .agvchk de R10.1 y los reportes .tex de SCF, Angular, Propiedades, OPT, tiempos y condiciones.\nTambién se conservan los CSV de compatibilidad; cada resultado mantiene su estado de certificación.
+One or more result files could not be saved.	No se pudieron guardar uno o más archivos de resultados.
+SCF convergence criteria	Criterios de convergencia del SCF
+Global/block residual	Residuo global / por bloque
+Density-change guard	Guarda del cambio de densidad
+ADFT MinMax gap M	Brecha Min–Max de ADFT M
+Maximum cycles	Ciclos máximos
+Convergence criteria updated.	Criterios de convergencia actualizados.
+DIIS, mixing, damping and integrals	DIIS, mezcla, amortiguamiento e integrales
+Four-center screening	Cribado de cuatro centros
+Screening tolerance	Tolerancia del cribado
+Parallel integrals / OpenMP	Integrales en paralelo / OpenMP
+SCF acceleration parameters updated.	Parámetros de aceleración del SCF actualizados.
+Theory parameters	Parámetros de la teoría
+LDA_DIRAC and EXACT are alternatives. EXACT keeps OPT blocked until the four-center derivative is implemented.	LDA_DIRAC y EXACT son alternativas. EXACT mantiene bloqueada la OPT hasta que se implemente la derivada de cuatro centros.
+Only NONE is available: electronic VWN is not reused for proton-proton correlation.	Solo NONE está disponible: el VWN electrónico no se reutiliza para la correlación protón-protón.
+SCF / ADFT method	Método SCF / ADFT
+Auxiliary basis	Base auxiliar
+Electron-proton / electron-positron correlation	Correlación electrón-protón / electrón-positrón
+BN (positron, experimental)	BN (positrón, experimental)
+BN-GGA (positron, experimental)	BN-GGA (positrón, experimental)
+Grid block points	Puntos por bloque de la malla
+Proton exchange (PROTON_X)	Intercambio de protones (PROTON_X)
+Proton correlation (PROTON_C)	Correlación de protones (PROTON_C)
+Mermin finite-temperature DFT	DFT de Mermin a temperatura finita
+Temperature (K)	Temperatura (K)
+Magnetization constraint	Restricción de magnetización
+Chemical potential alpha	Potencial químico alfa
+Chemical potential beta	Potencial químico beta
+Mermin disabled: ordinary zero-temperature SCF convergence is used.	Mermin desactivado: se usa la convergencia ordinaria del SCF a temperatura cero.
+CANON_FD = pseudo-canonical Fermi-Dirac route. Chemical potentials are solved internally. Convergence uses Helmholtz A = E - T S.	CANON_FD = ruta pseudo-canónica de Fermi-Dirac. Los potenciales químicos se resuelven internamente. La convergencia usa Helmholtz A = E − T S.
+MACROCANON = fixed spin-resolved chemical potentials. N is an ensemble average; convergence uses Omega = E - T S - sum_sigma mu_sigma N_sigma. At low temperature, begin with mixing 0.05-0.10 and DIIS off until N and Omega are stable.	MACROCANON = potenciales químicos fijos por espín. N es un promedio del ensamble; la convergencia usa Omega = E − T S − Σσ μσ Nσ. A baja temperatura, empieza con mezcla 0.05–0.10 y DIIS apagado hasta que N y Omega sean estables.
+Strict canonical ensemble	Ensamble canónico estricto
+CANONICO is reserved for the exact fixed-N partition-function/recurrence implementation. Use CANON_FD for the present Fermi-Dirac pseudo-canonical route.	CANONICO está reservado para la implementación exacta de función de partición/recurrencia con N fijo. Usa CANON_FD para la ruta pseudo-canónica de Fermi-Dirac actual.
+Unsupported proton functional selection.	Selección de funcional de protón no soportada.
+Unsupported G-Matrix Solver.	Solucionador de la matriz G no soportado.
+Type to search the BASIS library	Escribe para buscar en la biblioteca BASIS
+Nuclear basis:	Base nuclear:
+Hartree product	Producto de Hartree
+Slater determinant (local centers)	Determinante de Slater (centros locales)
+Classical / Quantum	Clásico / Cuántico
+Select all H as quantum	Elegir todos los H como cuánticos
+Clear selection	Limpiar selección
+1 particle per selected quantum H	1 partícula por H cuántico elegido
+Selected H centres become quantum positive particles: their nuclear charge is represented by HYDROGEN and the nuclear PB basis is centred at the loaded geometry.	Los centros H elegidos pasan a ser partículas positivas cuánticas: su carga nuclear la representa HYDROGEN y la base nuclear PB se centra en la geometría cargada.
+Count particles	Contar partículas
+Load a valid geometry before counting electrons.	Carga una geometría válida antes de contar electrones.
+Write any basis name; suggestions come from the active BASIS file.	Escribe cualquier nombre de base; las sugerencias vienen del archivo BASIS activo.
+Library matches: %1	Coincidencias en la biblioteca: %1
+Alpha + beta must equal selected quantum H	Alfa + beta debe ser igual a los H cuánticos elegidos
+TD-DFT Energy	Energía TD-DFT
+Convergence	Convergencia
+Certification	Certificación
+Clear	Limpiar
+Apply	Aplicar
+Syntax OK	Sintaxis correcta
+Applied	Aplicado
+Saved %1	Guardado %1
+G1PP running	G1PP en ejecución
+Go	Ir
+Stop	Detener
+Save results	Guardar resultados
+RENDERING	VISUALIZACIÓN
+TELEMETRY	TELEMETRÍA
+&View	&Vista
+ENERGY	ENERGÍA
+CONVERGENCE	CONVERGENCIA
+CERTIFICATION	CERTIFICACIÓN
+PERFORMANCE	RENDIMIENTO
+Last cycle	Último ciclo
+Mean	Media
+Cycles	Ciclos
+PROOF STREAM	FLUJO DE PRUEBAS
+OPT ENERGY	ENERGÍA DE OPT
+OPT CRITERIA	CRITERIOS DE OPT
+TRAJECTORY	TRAYECTORIA
+Stage	Etapa
+Grid error	Error de malla
+MP2 ENERGY	ENERGÍA MP2
+POLES	POLOS
+Route	Ruta
+Pole	Polo
+Strength	Intensidad
+Character	Carácter
+Active space	Espacio activo
+Not run yet.	Aún no se ha corrido.
+fit RMS	RMS del ajuste
+Min–Max gap	Brecha Min–Max
+previous fit	ajuste previo
+current fit	ajuste actual
+main grid	malla principal
+Main grid	Malla principal
+Contact	Contacto
+Energy (Eh)	Energía (Eh)
+Save	Guardar
+Atom	Átomo
+Labels:	Etiquetas:
+Export input	Exportar input
+Symmetry	Simetría
+Show graphs	Mostrar gráficas
+Energy / Eh	Energía / Eh
+Ratio	Razón
+Settings	Ajustes
+Auto view	Vista automática
+Adjust	Ajustar
+Values	Valores
+Light	Luz
+Reset	Restablecer
+Particle:	Partícula:
+Channel:	Canal:
+Reference:	Referencia:
+Grid:	Malla:
+Line:	Línea:
+Point:	Punto:
+LAYERS	CAPAS
+Clear all	Limpiar todo
+ cycles	 ciclos
+Frame	Cuadro
+Coordinates	Coordenadas
+Box	Caja
+Three atoms	Tres átomos
+Hide layer	Ocultar capa
+Show layer	Mostrar capa
+Layer colour	Color de la capa
+Opacity	Opacidad
+Remove layer	Quitar capa
+Save image	Guardar imagen
+Theory	Teoría
+SCF Energy	Energía del SCF
+SCF cycle	Ciclo del SCF
+CONVERGED	CONVERGIDO
+SCF setup	Setup del SCF
+Resume	Reanudar
+Pause	Pausa
+SCF resumed.	SCF reanudado.
+SCF cycle %1	Ciclo %1 del SCF
+ADFT Fit RMS	RMS del ajuste ADFT
+DIIS start	Inicio de DIIS
+DIIS history	Historial de DIIS
+Fock damping	Amortiguamiento de Fock
+Mixing	Mezcla
+ADFT grid	Malla ADFT
+Radial grid	Malla radial
+EULER-MACLAURIN scales the radial nodes by element (H-Ar only).	EULER-MACLAURIN escala los nodos radiales por elemento (solo H-Ar).
+Basis:	Base:
+Pseudopotentials:	Pseudopotenciales:
+Label	Etiqueta
+Wavefunction:	Función de onda:
+Image scale	Escala de la imagen
+Read file	Leer archivo
+Read input	Leer input
+Write file	Escribir archivo
+Save .inp	Guardar .inp
+Preview .inp	Vista previa del .inp
+Bond ref	Ref. de enlace
+Bond (bohr)	Enlace (bohr)
+Bond (Å)	Enlace (Å)
+Angle ref	Ref. de ángulo
+Angle (°)	Ángulo (°)
+Dihedral ref	Ref. de diedro
+Dihedral (°)	Diedro (°)
+Index	Índice
+No convergence loop: this method has certification criteria only.	Sin ciclo de convergencia: este método solo tiene criterios de certificación.
+default %1	por defecto %1
+Another calculation is running.	Hay otro cálculo en ejecución.
+No trajectory yet	Aún no hay trayectoria
+Multiplet	Multiplete
+log10(value / tolerance). Below the dashed line this criterion is met; this alone does not certify the SCF.	log10(valor / tolerancia). Bajo la línea punteada el criterio se cumple; esto solo no certifica el SCF.
+log10(value / tolerance). Below the dashed line the criterion is met; this alone does not certify the SCF.	log10(valor / tolerancia). Bajo la línea punteada el criterio se cumple; esto solo no certifica el SCF.
+E total / Eh	E total / Eh
+ΔE step	ΔE del paso
+No propagator results loaded	No hay resultados del propagador cargados
+|dE| / energy tolerance	|dE| / tolerancia de energía
+HF stability: %1. A gap is not an orbital-Hessian eigenvalue; no stability certification is claimed.	Estabilidad HF: %1. Una brecha no es un valor propio del Hessiano orbital; no se afirma certificación de estabilidad.
+No pole table at %1	No hay tabla de polos en %1
+no run status, counted as Failed	sin estado de corrida, se cuenta como fallida
+the graphics card gave no %1 × %2 frame buffer	la tarjeta gráfica no dio un búfer de %1 × %2
+Save calculation results	Guardar resultados del cálculo
+Save calculation	Guardar cálculo
+Spatial/multipolar	Espacial/multipolar
+Grid control	Control de malla
+, degenerate	, degenerado
+Nanotube:	Nanotubo:
+No ELECTRON basis selected	No hay base ELECTRON elegida
+ELECTRON basis %1: no element found in %2	Base ELECTRON %1: no se encontró ningún elemento en %2
+PROTON: no quantum protons	PROTON: sin protones cuánticos
+HYDROGEN: no quantum H selected	HYDROGEN: sin H cuánticos elegidos
+OPT criterion / tolerance	Criterio de OPT / tolerancia
+Criterion ratio ≤ 1 meets its threshold. %1	Razón del criterio ≤ 1 cumple su umbral. %1
+OPT step %1	Paso %1 de OPT
+Colour normalization only; it never changes the calculated field values.	Solo normaliza el color; nunca cambia los valores calculados del campo.
+no system is loaded	no hay sistema cargado
+No layers yet. Add layer creates one.	Todavía no hay capas. Agregar capa crea una.
+This checkpoint has no initial field state.	Este checkpoint no tiene estado inicial de campos.
+no field selected	no hay campo elegido
+No valid geometry is loaded.	No hay una geometría válida cargada.
+An active species has no basis. Select a basis for species type %1.	Una especie activa no tiene base. Elige una base para la especie de tipo %1.
+log10(value / tolerance): values below 0 meet this criterion. This alone does not certify the calculation.	log10(valor / tolerancia): los valores bajo 0 cumplen este criterio. Esto solo no certifica el cálculo.
+Energy |dE|	Energía |dE|
+CANONICO = strict fixed-N partition function. It is reserved but intentionally not implemented yet; the calculation will not be started in this version.	CANONICO = función de partición estricta con N fijo. Está reservado y a propósito aún no se implementa; el cálculo no se inicia en esta versión.
+Theory parameters updated. Press Setup to rebuild the calculation.	Parámetros de la teoría actualizados. Presiona Setup para reconstruir el cálculo.
+No. alpha:	N.º alfa:
+No. beta:	N.º beta:
+Free name: it will be checked when the calculation is prepared.	Nombre libre: se revisará cuando se prepare el cálculo.
+Quantum	Cuántico
+Visible	Visible
+Gloss	Brillo
+Azimuth	Acimut
+Elevation	Elevación
+COLOUR SCALE	ESCALA DE COLOR
+PALETTE	PALETA
+Not judged at cycle 1: there is no previous step.	No se juzga en el ciclo 1: no hay paso previo.
+Threshold met, but the run halted without converging: %1.	Umbral cumplido, pero la corrida se detuvo sin converger: %1.
+The engine does not judge the energy change before cycle 3.	El motor no juzga el cambio de energía antes del ciclo 3.
+Negative Min–Max gap: the lower bound exceeds the upper one.	Brecha Min–Max negativa: la cota inferior supera a la superior.
+Needs a converged SCF.	Requiere un SCF convergido.
+SHAPE · which surface	FORMA · qué superficie
+COLOUR · does not change the shape	COLOR · no cambia la forma
+ISO+ = ISO−	ISO+ = ISO−
+Nothing shows: Auto view (85 percent of the weight of the field).	No aparece nada: Vista automática (85 % del peso del campo).
+min–max	mín–máx
+MIN and MAX from the 2nd and 98th percentiles of the field.	MIN y MAX con los percentiles 2 y 98 del campo.
+MIN and MAX from the smallest and largest values.	MIN y MAX con el valor menor y el mayor.
+Not available:	No disponibles:
+Margin	Margen
+Molecule + margin: the box holds the atoms and this margin on every side.	Molécula + margen: la caja contiene los átomos con este margen por cada lado.
+per unit perturbation	por unidad de perturbación
+Close the cut; choosing or adding a plane layer opens it again.	Cierra el corte; elegir o agregar una capa plana lo vuelve a abrir.
+Contour lines	Contornos
+Colour range from the 2nd and 98th percentiles of the values of this cut.	Rango de color con los percentiles 2 y 98 de los valores de este corte.
+phase +	fase +
+phase −	fase −
+positive	positivo
+negative	negativo
+opacity %1 %	opacidad %1 %
+colour is not charge	el color no es carga
+missing system	no hay sistema
+an active electronic species is required for Fukui fields	los campos de Fukui requieren una especie electrónica activa
+Fukui matrices are not available; calculate the corresponding property first	calcula primero la propiedad; no se guarda en el .agvchk
+response matrices are not available for any active species	sin matrices de respuesta: corre ADPT o respuesta lineal
+density matrices are not available for any active species	sin matrices de densidad: corre el SCF
+EPC potential requires active electron and proton species	requiere electrones, protones y EPC activo
+selected quantum species is not active	la especie elegida no está activa
+selected species has no prepared basis	la especie elegida no tiene base preparada
+requested molecular orbital is not available	el orbital pedido no está disponible
+response-density matrices are not available; run ADPT/linear response first	sin matrices: corre ADPT o respuesta lineal
+particle-density matrices are not available; prepare or run the SCF first	sin matrices de densidad: corre el SCF
+unable to evaluate the electrostatic potential of the fitted ADFT charge density	no se puede evaluar el potencial electrostático de la carga ajustada de ADFT
+ADFT auxiliary basis is required for local XC/EPC/KS/Coulomb potential fields	requiere ADFT y base auxiliar
+EPC17-2 is not active in the loaded calculation	EPC17-2 no está activo en el cálculo cargado
+XC potential visualization currently supports the electronic species	el potencial XC solo se dibuja para electrones
+the alpha channel of this species is empty	el canal alfa de esta especie está vacío
+the beta channel of this species is empty	el canal beta de esta especie está vacío
+both alpha and beta response matrices are required for spin response density	requiere matrices de respuesta alfa y beta
+both alpha and beta matrices are required for spin density	requiere matrices alfa y beta
+the spin density of a restricted species is zero	la densidad de espín de capa cerrada es cero
+Pauli/opposite-spin contact is not a same-species determinant property for a distinguishable Hartree block	no aplica a un bloque Hartree de partículas distinguibles
+opposite-spin contact requires particles in both spin channels	requiere partículas en ambos espines
+Pair density requires a fermionic species	requiere una especie fermiónica
+STEP	PASO
+Plane	Plano
+Quantity	Magnitud
+Value	Valor
+Threshold	Umbral
+Default	Defecto
+.inp key	Clave .inp
+State	Estado
+CERTIFIED	✓ Cumple
+PARTIAL	… Aún no
+NOT CERTIFIED	✕ No cumple
+NOT RUN	– Sin dato
+Residual	Residuo
+Block residual	Residuo (peor bloque)
+ΔP guard	Guardia ΔP (densidad)
+ADFT fit	Ajuste ADFT, RMS
+ADFT Min–Max	Min-Max / Eh, con signo
+Orthonormality	Ortonormalidad
+Idempotency	Idempotencia
+Streak	Racha de certificación
+|N−N₀| particles	|N−N₀| partículas
+Method settings	Ajustes del método
+Max force	Fuerza máx. / Eh·bohr⁻¹
+RMS force	Fuerza RMS / Eh·bohr⁻¹
+Max displacement	Desplazamiento máx. / bohr
+RMS displacement	Desplazamiento RMS / bohr
+Trust radius (max)	Radio de confianza (máx.) / bohr
+Trust radius (RMS)	Radio de confianza (RMS) / bohr
+Armijo constant	Constante de Armijo
+Scan constraint	Restricción del barrido
+Min |denominator|	Mín. |denominador|
+Max |amplitude|	Máx. |amplitud|
+Small / zero denominators	Denominadores pequeños / cero
+Sector-sum error	Error de suma por sectores
+HF stability	Estabilidad HF
+Denominator = 0	Denominador = 0
+Denominator warning	Aviso de denominador
+Amplitude non-perturbative	Amplitud no perturbativa
+Sector-sum audit	Auditoría de suma por sectores
+Counting audit	Auditoría de conteo
+Spin audit	Auditoría de espín
+Memory	Memoria (MB)
+Pole convergence	Convergencia de polos
+Hermiticity	Hermiticidad
+Sum rules	Reglas de suma
+Spin contamination	Contaminación de espín
+η independence	Independencia de η
+Max cycles	Ciclos máximos
+DIIS size	Vectores DIIS
+Integral screening	Cribado de integrales
+Parallel integrals	Integrales en paralelo
+Matrix errors	Errores de matrices
+G-matrix solver	Solver de la matriz G
+Certify solver	Certificar solver
+G⁺ threshold	Umbral G⁺
+Linear dependence	Dependencia lineal
+Energy change from the previous cycle (Eh); with Mermin, of A or Ω. Judged from cycle 3.	Mayor cambio de energía entre ciclos (Eh); con Mermin, de A u Ω. Se juzga desde el ciclo 3.
+RMS of the Fock–density commutator; the same limit applies to the RMS of each block.	Norma del conmutador Fock–densidad; el mismo límite vale para cada bloque.
+RMS change of the density matrix, worst species and spin.	Mayor cambio RMS de la matriz de densidad.
+RMS of the auxiliary fit (ADFT methods only).	RMS del ajuste auxiliar (solo ADFT).
+Min–Max gap (ADFT methods only).	Brecha Min-Max (solo ADFT).
+Largest |CᵀSC − 1| element.	Mayor elemento de |CᵀSC − 1|.
+Largest |PSP − P| element.	Mayor elemento de |PSP − P|.
+Largest asymmetry of the density and Fock matrices.	Mayor asimetría de densidad y Fock.
+Consecutive passing cycles needed.	Ciclos consecutivos que deben cumplir.
+Largest ⟨S²⟩ deviation from S(S+1).	Mayor desviación de ⟨S²⟩ respecto a S(S+1).
+Largest particle-number error of the density.	La densidad tiene el número correcto de partículas.
+Largest gradient component (Eh/bohr).	Mayor componente del gradiente (Eh/bohr).
+RMS gradient (Eh/bohr).	Gradiente RMS (Eh/bohr).
+Largest step component (bohr).	Mayor componente del paso (bohr).
+RMS step (bohr).	Paso RMS (bohr).
+Largest allowed step component (bohr).	Mayor componente de paso permitido (bohr).
+RMS of the allowed step (bohr).	RMS del paso permitido (bohr).
+Sufficient-decrease test of the line search, in (0,1).	Prueba de descenso suficiente de la búsqueda lineal, en (0,1).
+Residual of a fixed coordinate, in (0,1e-2].	Residuo de una coordenada fija, en (0,1e-2].
+! Thresholds changed: the state is not judged again without recomputing.	! Umbrales cambiados: el estado no se vuelve a juzgar sin recalcular.
+Recompute	▶ Volver a calcular
+judged with %1	juzgado con %1
+Φ (the converged one) / Eh	Φ (la que converge) / Eh
+CONVERGENCE · value / tolerance	CONVERGENCIA · valor / tolerancia
+log10(value / tolerance). Below the dashed line the criterion is met; all must be met at once. Amber: DIIS restarts.	log10(valor / tolerancia). Por debajo de la línea el criterio cumple; todos deben cumplir a la vez. Ámbar: reinicios DIIS.
+How the energy goes down. The minimum is that of this run, not the exact one.	Cómo baja la energía. El mínimo es el de esta corrida, no el exacto.
+COULOMB BOUNDS / Eh	COTAS DE COULOMB / Eh
+Lower / upper bound of the fitted Coulomb energy: with the fit of the previous cycle and with the current one. They should meet.	Cota inferior / superior de la energía de Coulomb ajustada: con el ajuste del ciclo anterior y con el actual. Deben juntarse.
+… Iterating	… Iterando
+– No run	– Sin corrida
+The thresholds set here are used in the next run.	Los umbrales que fijes aquí se usarán en la próxima corrida.
+Total system charge: %1	Carga total del sistema: %1
+✓ SCF certified	✓ SCF certificado
+Cycle %1 · every criterion met for %2 cycles in a row	Ciclo %1 · todos los criterios cumplen %2 ciclos seguidos
+✕ SCF failed	✕ El SCF falló
+… Iterating · cycle %1	… Iterando · ciclo %1
+Thresholds are locked until the task ends.	Umbrales bloqueados hasta que termine la tarea.
+■ Stopped	■ Detenido
+Halted at cycle %1 without meeting the criteria.	Parado en el ciclo %1 sin cumplir los criterios.
+CONVERGENCE · value / tolerance per step	CONVERGENCIA · valor / tolerancia por paso
+Below the line it is met. The state rules, not the chart alone.	Bajo la línea, cumple. Manda el estado, no la gráfica sola.
+E − Emin / kcal·mol⁻¹	E − Emín / kcal·mol⁻¹
+How far above the best point found.	Cuánto queda por encima del mejor punto encontrado.
+F max	F máx
+F RMS	F RMS
+Step max	Paso máx
+Step RMS	Paso RMS
+No data: there is no previous accepted step.	Sin dato: no hay paso aceptado anterior.
+Converged, incomplete gradient	Convergida, gradiente incompleto
+Small forces, but not the requested kind of point. Distort the geometry and run again.	Fuerzas pequeñas, pero no es el tipo de punto pedido. Distorsionar la geometría y relanzar.
+Forces under tolerance. Confirm with frequencies if a minimum matters.	Fuerzas bajo tolerancia. Confirmar con frecuencias si importa que sea mínimo.
+Step rejected	Paso rechazado
+The energy did not go down	La energía no bajó
+The SCF failed	El SCF falló
+The force could not be verified	No se pudo verificar la fuerza
+Step limit	Límite de pasos
+✓ Converged	✓ Convergida
+… Optimizing · step %1	… Optimizando · paso %1
+METHOD	MÉTODO
+Now	Ahora
+Worry if	Preocúpate si
+frequent restarts	reinicios frecuentes
+Screening	Cribado
+convergence or symmetry failures	fallos de convergencia o simetría
+large: the density jumps	grande: la densidad salta
+Time	Tiempo
+far above the mean	muy sobre la media
+ROKS level shift	Desplazamiento ROKS
+the state may stay excited	el estado puede quedar excitado
+MIXING	MEZCLA
+ΔP GUARD	GUARDIA ΔP
+log10(value / tolerance). Below the dashed line the guard is met. Its threshold is edited on the SCF tab.	log10(valor / tolerancia). Bajo la línea la guardia cumple. Su umbral se edita en la pestaña SCF.
+Algorithm	Algoritmo
+no restarts	sin reinicios
+%1 restarts · last cycle %2	%1 reinicios · último ciclo %2
+%1 (start %2)	%1 (inicial %2)
+threshold %1 · %2 % skipped	umbral %1 · omitido %2 %
+%1 · guard %2	%1 · guardia %2
+%1 s · mean %2 s	%1 s · media %2 s
+active since cycle %1 (0.2 Eh)	activo desde el ciclo %1 (0.2 Eh)
+not active	sin activar
+Molecular dynamics	Dinámica molecular
+For the saved .inp; Launch always runs it ON.	Para el .inp guardado; al lanzar siempre va en ON.
+Steps	Pasos
+Time step / fs	Paso de tiempo / fs
+Temperature / K	Temperatura / K
+Seed	Semilla
+Random initial velocities.	Velocidades iniciales aleatorias.
+Velocity file	Archivo de velocidades
+bohr / a.u. of time, 3 per atom.	bohr/u.a. de tiempo, 3 por átomo.
+Continue from	Continuar desde
+A <job>_md_restart.txt; not with a velocity file.	Un <job>_md_restart.txt; no junto con archivo de velocidades.
+Warm start	Arranque en caliente
+First averaged step	Primer paso promediado
+RDF, pair A-B	RDF, par A-B
+Elements of the molecule.	Elementos de la molécula.
+RDF, maximum radius / Å	RDF, radio máx. / Å
+RDF, width / Å	RDF, ancho / Å
+Thermostat	Termostato
+Chain length	Longitud de cadena
+1 to 20.	1 a 20.
+Frequency / cm⁻¹	Frecuencia / cm⁻¹
+Not smaller than the time step.	No menor que el paso de tiempo.
+Every how many steps	Cada cuántos pasos
+Dispersion	Dispersión
+D3BJ: required, no factory value.	D3BJ: obligatorio, sin valor de fábrica.
+LAUNCH MD · run	LANZAR MD · corrida
+THERMOSTAT AND DISPERSION	TERMOSTATO Y DISPERSIÓN
+▶ Launch MD	▶ Lanzar MD
+■ Stop	■ Detener
+View .inp	Ver .inp
+DRIFT	DERIVA
+meV/atom/ps · linear fit of the conserved energy. It should be almost zero; if it grows, shorten the time step or tighten the SCF.	meV/átomo/ps · ajuste lineal de la energía conservada. Debería ser casi cero; si sube, reducir el paso de tiempo o apretar el SCF.
+TEMPERATURE	TEMPERATURA
+The temperature fluctuates, a lot in small systems: judge the mean.	La temperatura fluctúa; en sistemas pequeños, mucho. Juzga la media.
+MOMENTA	MOMENTOS
+Motion / rotation of the whole system; it should stay constant. No numeric threshold.	Movimiento / rotación del conjunto. Debe mantenerse constante. Sin umbral numérico.
+MD CERTIFICATION	CERTIFICACIÓN DE MD
+Amber drift / meV·atom⁻¹·ps⁻¹	Deriva ámbar / meV·átomo⁻¹·ps⁻¹
+Red drift / meV·atom⁻¹·ps⁻¹	Deriva roja / meV·átomo⁻¹·ps⁻¹
+Minimum steps to judge	Mínimo de pasos para juzgar
+Minimum time / ps	Mínimo de tiempo / ps
+CONSERVED QUANTITY / meV·atom⁻¹	CANTIDAD CONSERVADA / meV·átomo⁻¹
+TEMPERATURE / K · mean	TEMPERATURA / K · media
+MOMENTA / a.u.	MOMENTOS / u.a.
+No data	– Sin dato
+one value without spaces	un valor sin espacios
+✕ Cannot launch. Missing: %1	✕ No se puede lanzar. Falta: %1
+✕ Cannot launch: there is no geometry.	✕ No se puede lanzar: no hay geometría.
+✕ Cannot launch: the amber drift must be below the red one.	✕ No se puede lanzar: la deriva ámbar debe ser menor que la roja.
+Cannot create %1	No se puede crear %1
+Files in %1	Archivos en %1
+… Running	… Corriendo
+SCF of the reference	SCF de la referencia
+The run ended without a status	La corrida terminó sin estado
+INFO, short run	INFO, corrida corta
+✕ High drift	✕ Deriva alta
+! Amber drift	! Deriva ámbar
+✓ Low drift	✓ Deriva baja
+%1 of %2 steps · the drift is judged only with ≥ %3 steps and ≥ %4 ps	%1 de %2 pasos · la deriva se juzga solo con ≥ %3 pasos y ≥ %4 ps
+mean %1 K · target %2 K. It fluctuates, a lot in small systems: judge the mean.	media %1 K · objetivo %2 K. Fluctúa; en sistemas pequeños, mucho: juzga la media.
+conserved − initial	conservada − inicial
+Fix selection	Fijar selección
+Scan…	Escanear…
+Select 2, 3 or 4 atoms first (Ctrl+click).	Selecciona antes 2, 3 o 4 átomos (Ctrl+clic).
+A scan is running: stop it before changing its coordinates.	Hay un scan en curso: detenlo antes de cambiar sus coordenadas.
+Those atoms do not define that coordinate.	Esos átomos no definen esa coordenada.
+%1 fixed at %2	%1 fijado en %2
+At most two fixed or scanned coordinates.	Máximo dos coordenadas fijas o de scan.
+GEOMETRY	GEOMETRÍA
+Insert atom: periodic table; click again to finish	Insertar átomo: tabla periódica; otro clic termina
+Delete the selected atoms, or the last one	Borrar los átomos seleccionados, o el último
+Redo geometry	Rehacer geometría
+Measurement	Medición
+Show / hide atoms and bonds	Mostrar / ocultar átomos y enlaces
+Coordinates: Cartesian / Z-matrix	Coordenadas: cartesianas / matriz Z
+A calculation is running: apply when it ends.	Hay un cálculo en curso: aplica cuando termine.
+Removed with the deleted atom: %1. Undo restores it.	Se quitó con el átomo borrado: %1. Deshacer lo restaura.
+fixed/scan coordinate	coordenada fija o de scan
+Quantum H (HYDROGEN) and PROTON particles cannot run together: set PROTON to 0 0 or clear the quantum H.	H cuánticos (HYDROGEN) y partículas PROTON no corren juntos: pon PROTON en 0 0 o quita los H cuánticos.
+%1 has particles but its basis is NONE.	%1 tiene partículas pero su base es NONE.
+No ELECTRON basis and occupations written: the engine would count neutral electrons and use TZVP. Press Count and choose a basis.	El .inp no lleva base ni ocupaciones ELECTRON: el motor contaría electrones neutros y usaría TZVP. Pulsa Contar y elige una base.
+Ref	Ref
+Fixed / scan coordinates (the .inp runs OPT ON):	Coordenadas fijas / de scan (el .inp corre OPT ON):
+Remove	Quitar
+Coordinate	Coordenada
+Atoms	Átomos
+From	Desde
+To	Hasta
+Points	Puntos
+None	Ninguno
+Distance	Distancia
+Angle	Ángulo
+Dihedral	Diedro
+Clean	Limpiar
+Count	Contar
+singlet	singlete
+doublet	doblete
+triplet	triplete
+quartet	cuartete
+quintet	quintete
+sextet	sextete
+septet	septete
+octet	octete
+Global protons. To treat H atoms of the geometry as quantum, use the HYDROGEN tab.	Protones globales. Para tratar como cuánticos los H de la geometría usa la pestaña HYDROGEN.
+Bohrs	Bohr
+Symbols	Símbolos
+Numbers	Números
+Sym+Num	Símb.+núm.
+Mulliken Charge	Carga de Mulliken
+Mulliken Electrons	Electrones de Mulliken
+Mulliken Protons	Protones de Mulliken
+Mulliken Charge Response	Respuesta de carga de Mulliken
+Hirshfeld Charge	Carga de Hirshfeld
+Hirshfeld Charge Response	Respuesta de carga de Hirshfeld
+Warning:	Aviso:
+Energy |ΔE|	Energía |ΔE|
+Density guard	Guarda de densidad
+Certification streak	Racha de certificación
+Symmetry of P and F	Simetría de P y F
+Close	Cerrar
+Mermin: μ tolerance	Mermin: tolerancia de μ
+Accuracy of the chemical potential solved at fixed N.	Exactitud del potencial químico resuelto a N fijo.
+Generated from the orbital basis; no named AUXIS entry needed.	Se genera desde la base orbital; no necesita una entrada AUXIS con nombre.
+SCF certification	Certificación del SCF
+SCF CERTIFICATION CRITERIA	CRITERIOS DE CERTIFICACIÓN DEL SCF
+G MATRIX AND AUXILIARY BASIS	MATRIZ G Y BASE AUXILIAR
+DIIS / DAMPING	DIIS / AMORTIGUAMIENTO
+1 · Mermin?	1 · ¿Mermin?
+Yes	Sí
+2 · Method	2 · Método
+Not implemented	No implementado
+Ensemble	Ensamble
+Fractional occupations off: their fields are not shown.	Sin ocupaciones fraccionarias: sus campos no se muestran.
+It decides which criteria appear in Convergence and Certification.	Decide qué criterios aparecen en Convergencia y Certificación.
+Chosen on the SCF tab.	Se elige en la pestaña SCF.
+Method	Método
+Step algorithm; a run in progress takes it at the next Setup.	Algoritmo del paso; una corrida en curso lo toma en el siguiente Setup.
+Initial Hessian	Hessiano inicial
+Hessian update	Actualización del Hessiano
+AUTO: the one of the method.	AUTO: el propio del método.
+Line search	Búsqueda lineal
+Only ARMIJO is available.	Solo ARMIJO está disponible.
+Initial step	Paso inicial
+First step length (bohr²/Eh).	Longitud del primer paso (bohr²/Eh).
+Mode to follow	Modo a seguir
+PRFO: Hessian mode climbed, from 1.	PRFO: modo del Hessiano que se sube, desde 1.
+Scan to TS	Barrido a TS
+Batch runs only: the maximum of the scan starts a PRFO search.	Solo en corridas batch: el máximo del barrido inicia una búsqueda PRFO.
+Steps before the optimization gives up.	Pasos antes de que la optimización se rinda.
+The SCF of every step uses the criteria of the SCF tab. Progress and graphs are in Telemetry.	El SCF de cada paso usa los criterios de la pestaña SCF. El avance y las gráficas están en Telemetría.
+The thresholds of the MD tab are used in the next run.	Los umbrales de la pestaña MD se usarán en la próxima corrida.
+Time step / as	Paso de tiempo / as
+Step of the propagation (attoseconds).	Paso de la propagación (attosegundos).
+Steps per Start	Pasos por Start
+Start stops after them. In an .inp this key also turns RTADFT ON.	Start se detiene al cumplirlos. En un .inp esta clave también activa RTADFT.
+Inner max	Máximo interno
+Iterations of the midpoint corrector.	Iteraciones del corrector de punto medio.
+Fmid RMS tolerance	Tolerancia RMS de Fmid
+RMS change of the midpoint Fock matrix.	Cambio RMS de la matriz de Fock del punto medio.
+Inner energy tolerance / Eh	Tolerancia interna de energía / Eh
+Energy change between inner iterations.	Cambio de energía entre iteraciones internas.
+Propagator: MAGNUS2 midpoint predictor-corrector	Propagador: MAGNUS2, predictor-corrector de punto medio
+PROPAGATION	PROPAGACIÓN
+CONVERGENCE (inner loop)	CONVERGENCIA (bucle interno)
+FIELD	CAMPO
+Field	Campo
+Gaussian center	Centro de la gaussiana
+Gaussian sigma	Sigma de la gaussiana
+Gaussian omega	Omega de la gaussiana
+Current RT scope: electronic ADFT only. A certified stationary reference is required (SCF tab).	Alcance actual de RT: solo ADFT electrónico. Se exige una referencia estacionaria certificada (pestaña SCF).
+Graphical RT	RT gráfico
+Plot observable	Observable de la gráfica
+Contact audit	Auditoría de contacto
+Contact density against its audit.	Densidad de contacto contra su auditoría.
+Amplitude export threshold	Umbral para exportar amplitudes
+Smaller amplitudes are not exported; 0 exports all.	Las amplitudes menores no se exportan; 0 exporta todas.
+Maximum export rows	Máximo de filas exportadas
+Rows of each exported table.	Filas de cada tabla exportada.
+Ylm lmax	lmax de Ylm
+From 0 to 4.	De 0 a 4.
+Grid tolerance	Tolerancia de rejilla
+Largest change allowed between the main and the check grid.	Mayor cambio permitido entre la malla principal y la de control.
+Degeneracy tolerance / Eh	Tolerancia de degeneración / Eh
+Distance tolerance / bohr	Tolerancia de distancias / bohr
+Largest change of a cluster distance between meshes.	Mayor cambio de una distancia del cúmulo entre mallas.
+Mesh / bohr	Malla / bohr
+From 0.04 to 1.	De 0.04 a 1.
+Sum rules, absolute	Reglas de suma, absoluta
+Sum rules, relative	Reglas de suma, relativa
+Relative tolerance of the spectral sum rules.	Tolerancia relativa de las reglas de suma espectrales.
+Residue cutoff	Corte de residuo
+Smallest residue reported.	Menor residuo que se reporta.
+Metric threshold	Umbral de la métrica
+Smallest eigenvalue of the proton metric kept.	Menor autovalor de la métrica protónica que se conserva.
+HF reference: %1. It is set in Theory (SCF tab), before the SCF.	Referencia HF: %1. Se fija en Teoría (pestaña SCF), antes del SCF.
+Refused when zero is not below warning, or amplitude warning not below non-perturbative.	Se rechaza si el denominador cero no es menor que su aviso, o el aviso de amplitud no es menor que la no perturbativa.
+LIMITS AND OUTPUT	LÍMITES Y SALIDA
+CALCULATION	CÁLCULO
+PROTON CLUSTERS	CÚMULOS DE PROTONES
+Clusters: used only with ANGULAR_CLUSTERS ON in the .inp.	Cúmulos: solo se usan con ANGULAR_CLUSTERS ON en el .inp.
+PROPAGATOR	PROPAGADOR
+The calculations and their results are in Angular and Properties.	Los cálculos y sus resultados están en Angular y Properties.
+Grid check failed: change %1, tolerance %2; the value or its sign may also be out of bounds.	No pasa la comprobación de malla: cambio %1, tolerancia %2; también puede estar fuera de rango el valor o su signo.
+The one-center grid cannot resolve this density (particle away from the nucleus).	La malla de un centro no resuelve esta densidad (partícula fuera del núcleo).
+Observables loaded from the checkpoint. Evaluate again to get the orbital table.	Observables cargados del checkpoint. Evalúe de nuevo para obtener la tabla de orbitales.
+3 · SCF algorithm	3 · Algoritmo SCF
+Diagonalization	Diagonalización
+Diagonalization and check stability	Diagonalización y comprobar estabilidad
+Second order with orbital Hessian	Segundo orden con Hessiano orbital
+Use it if your system usually converges well and you do not need to know whether another solution exists.	Úsala si tu sistema suele converger bien y no necesitas saber si hay otra solución.
+Use it to know whether a lower solution exists, without changing the calculation.	Úsala si quieres saber si hay una solución más baja, sin cambiar el cálculo.
+Use it if the result is unstable, the SCF oscillates or you want the lowest solution.	Úsala si sale inestable, el SCF oscila o quieres que busque la solución más baja.
+! There are protons: diagonalization can stay in a solution that is not the lowest one.	! Hay PROTÓN: la diagonalización puede quedarse en una solución que no es la de menor energía.
+Review every	Revisar cada
+cycles	ciclos
+SCF_STABILITY_EVERY: 0 = only at convergence	SCF_STABILITY_EVERY: 0 = solo al converger
+Stability	Estabilidad
+✓ STABLE	✓ ESTABLE
+No lower solution found nearby; this does not prove the global minimum.	No se halló una solución más baja cercana; no asegura el mínimo global.
+✕ UNSTABLE	✕ INESTABLE
+There is a solution with lower energy.	Hay una solución de menor energía.
+! INCONCLUSIVE	! NO CONCLUYENTE
+The lowest eigenvalue did not converge.	El autovalor menor no convergió.
+– Not evaluated	– No evaluada
+Choose a stability option in METHOD. It is never read as stable.	Elige una opción de estabilidad en MÉTODO. Nunca se lee como estable.
+Lowest eigenvalues / Eh	Autovalores menores / Eh
+Particle and spin	Partícula y espín
+Main rotation	Rotación principal
+Negative	Negativos
+Step	Paso
+Radius	Radio
+Result	Resultado
+Copy ADPT keys	Copiar claves ADPT
+– not computed	– no calculado
+? no record	? sin dato
+✓ certified	✓ certificado
+✕ NOT CERTIFIED	✕ SIN CERTIFICAR
+Softness S	Blandura S
+Response density	Densidad de respuesta
+Response fields	Campos de respuesta
+Perturbation: 	Perturbación: 
+this file does not record whether the field converged	este archivo no registra si el campo convergió
+not certified: the linear response of this field did not converge	sin certificar: la respuesta lineal de este campo no convergió
+not certified: the linear response did not converge	sin certificar: la respuesta lineal no convergió
+Cycle	Ciclo
+Gradient	Gradiente
+Where does it react?	¿Dónde reacciona?
+Where are the particles?	¿Dónde están las partículas?
+What shape is each orbital?	¿Qué forma tiene cada orbital?
+How do they move?	¿Cómo se mueven?
+How do they respond to a perturbation?	¿Cómo responden a una perturbación?
+What potential do they feel?	¿Qué potencial sienten?
+1 · WHAT DO I WANT TO SEE?	1 · ¿QUÉ QUIERO VER?
+2 · HOW DO I SEE IT?	2 · ¿CÓMO LO VEO?
+3 · ISOSURFACE · how big?	3 · ISOSUPERFICIE · ¿qué tan grande?
+4 · COLOUR · only colour on density, plane or contours	4 · COLOR · solo color sobre densidad, plano o contornos
+Compute Fukui (ADPT) first.	Calcula primero Fukui (ADPT).
+Surface	Superficie
+Colour on density	Color sobre densidad
+Coloured plane	Plano coloreado
+Contours	Contornos
+Add layer	Agregar capa
+keep the others	mantener
+Appearance	Apariencia
+Image	Imagen
+Style:	Estilo:
+State:	Estado:
+Final	Final
+Initial	Inicial
+No layer: choose Particle %1 and Add layer.	Sin capa: elige Partícula %1 y Agregar capa.
+Isovalue of %1	Isovalor de %1
+Electron	Electrón
+Proton	Protón
+Hydrogen	Hidrógeno
+Positron	Positrón
+Update layers every 	Actualizar capas cada 
+Update layers at the end	Actualizar capas al terminar
+1 frame: %1	1 cuadro: %1
+No frames: add a visible layer before running the SCF.	Sin cuadros: agrega una capa visible antes de correr el SCF.
+GTO WAVEFUNCTION	Función de onda GTO
+GTO DENSITY	Densidad GTO
+ORBITAL WAVEFUNCTION	Función de onda orbital
+ORBITAL DENSITY	Densidad orbital
+PARTICLE DENSITY	Densidad de partículas
+SPIN DENSITY	Densidad de espín
+QUANTUM CHARGE DENSITY	Densidad de carga cuántica
+OPPOSITE SPIN CONTACT	Contacto de espines opuestos (α-β)
+PAIR DENSITY	Densidad de pares
+FERMI HOLE	Hueco de Fermi
+WEIZSAECKER KINETIC DENSITY	Densidad cinética de Weizsäcker
+PAULI KINETIC DENSITY	Densidad cinética de Pauli
+KINETIC ENERGY DENSITY	Densidad de energía cinética
+RESPONSE DENSITY	Densidad de respuesta
+SPIN RESPONSE DENSITY	Densidad de respuesta de espín
+RESPONSE CHARGE DENSITY	Densidad de carga de respuesta
+FUKUI REMOVAL	Fukui de remoción
+FUKUI ADDITION	Fukui de adición
+FUKUI AVERAGE	Fukui promedio
+FUKUI DUAL	Dual de Fukui
+SOFTNESS REMOVAL	Blandura de remoción
+SOFTNESS ADDITION	Blandura de adición
+SOFTNESS AVERAGE	Blandura promedio
+XC POTENTIAL	Potencial XC
+EPC POTENTIAL ELECTRON	Potencial EPC del electrón
+EPC POTENTIAL PROTON	Potencial EPC del protón
+EXTERNAL POTENTIAL	Potencial externo
+COULOMB POTENTIAL	Potencial de Coulomb
+LOCAL KS POTENTIAL	Potencial KS local
+Range:	Rango:
+Palette:	Paleta:
+Step:	Paso:
+initial	inicial
+This checkpoint has no initial state.	Este checkpoint no tiene estado inicial.
+choose its State first	elige primero su Estado
+One ± isovalue: 85 percent of the weight of both phases; also the colour range and the framing.	Un isovalor ±: 85 % del peso de las dos fases; también el rango de color y el encuadre.

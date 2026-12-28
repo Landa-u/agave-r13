@@ -1,0 +1,4 @@
+schema_version,calculation_id,species,model,nalpha,nbeta,ms,target_s,target_s_times_s_plus_one,s2_hf,contamination,status
+AGAVE_MP2_V1,MP2V1-water_hartree_pb4_mp2-cycle28,ELECTRON[0],ELECTRONIC_DETERMINANT,5,5,0,0,0,0,0,TESTED
+AGAVE_MP2_V1,MP2V1-water_hartree_pb4_mp2-cycle28,HYDROGEN[1]:H_BLOCK_0:H1,HYDROGEN_HARTREE_DISTINGUISHABLE,1,0,0.5,0.5,0.75,nan,nan,MODEL_UNDEFINED
+AGAVE_MP2_V1,MP2V1-water_hartree_pb4_mp2-cycle28,HYDROGEN[2]:H_BLOCK_1:H2,HYDROGEN_HARTREE_DISTINGUISHABLE,1,0,0.5,0.5,0.75,nan,nan,MODEL_UNDEFINED

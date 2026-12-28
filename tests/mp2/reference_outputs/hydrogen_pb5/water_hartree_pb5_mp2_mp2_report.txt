@@ -1,0 +1,58 @@
+AGAVE MULTICOMPONENT MP2 V1 REPORT
+Baseline: R9_PROTON_GRID_PARTIAL commit 05035ad4fd62d41e635bb69dc0d94f7851b05471
+Calculation ID: MP2V1-water_hartree_pb5_mp2-cycle30
+Output base: /workspace/scratch/990285aecc88/validation/multicomponent_release_final_v2/hydrogen_pb5/water_hartree_pb5_mp2
+Method: Hartree-Fock
+Reference requested: R
+Reference used: R
+MP2 route: RMP2
+Core policy: ALL_ELECTRONS
+Frozen electronic spatial orbitals: 0
+Frozen electronic spatial indices:
+HF energy / Eh: -58.670101390938122
+E_corr^(2) / Eh: -0.048642992276497564
+MP2 energy / Eh: -58.71874438321462
+|E_corr^(2)/E_HF|: 0.00082909337334144623
+HF stability: STABILITY_NOT_AVAILABLE
+Minimum orbital gap proxy / Eh: 0.83116638986210467
+Perturbative diagnostic: PERTURBATIVE_OK
+Counting/sector audit: PASS
+Denominator zero/warning / Eh: 9.9999999999999998e-13 / 0.001
+Amplitude warning/nonperturbative: 0.20000000000000001 / 0.5
+Sector/counting/spin/contact tolerances: 1e-10 / 9.9999999999999998e-13 / 9.9999999999999995e-07 / 1.0000000000000001e-05
+Peak MP2 buffer / bytes: 4925432
+Amplitude export threshold: 0
+Amplitude rows truncated: NO
+
+SPECIES AND BASES
+  ELECTRON[0] basis=MINIMAL-MC-MP2 mass=1 nalpha=5 nbeta=5 restricted=yes
+  HYDROGEN[1]:H_BLOCK_0:H1 basis=PB5-D mass=1836.2 nalpha=1 nbeta=0 restricted=no
+  HYDROGEN[2]:H_BLOCK_1:H2 basis=PB5-D mass=1836.2 nalpha=1 nbeta=0 restricted=no
+
+GEOMETRY (bohr)
+  0 O 0 0 -0.73825301004635646 zeff=8
+  1 H1 0 1.4305226841427265 0.36912650502317823 zeff=0
+  2 H2 0 -1.4305226841427265 0.36912650502317823 zeff=0
+
+SECTORS
+  ee model=ELECTRON_FERMIONIC energy=-0.045044481245637528 count=520 status=PERTURBATIVE_OK
+  pp model=HYDROGEN_HARTREE_DISTINGUISHABLE energy=-1.2935122759423917e-05 count=961 status=PERTURBATIVE_OK
+  ep model=ELECTRON_HYDROGEN_HARTREE_DISTINGUISHABLE energy=-0.0035855759081006074 count=2480 status=PERTURBATIVE_OK
+
+DENOMINATORS AND AMPLITUDES
+  ee min|Delta|=1.6623327797242093 max|t|=0.044406000049426415 ||t||_2=0.11976799077209249 below-warning=0 zero=0 status=PERTURBATIVE_OK excitation=ELECTRON[0]:ALPHA:4->5;ELECTRON[0]:BETA:4->5
+  ep min|Delta|=0.86005221456276537 max|t|=0.0093682624566573079 ||t||_2=0.044823713223551921 below-warning=0 zero=0 status=PERTURBATIVE_OK excitation=ELECTRON[0]:ALPHA:4->5;HYDROGEN[1]:H_BLOCK_0:H1:ALPHA:0->1
+  pp min|Delta|=0.05777164940140822 max|t|=0.0061896205415992549 ||t||_2=0.010538657948984604 below-warning=0 zero=0 status=PERTURBATIVE_OK excitation=HYDROGEN[1]:H_BLOCK_0:H1:ALPHA:0->1;HYDROGEN[2]:H_BLOCK_1:H2:ALPHA:0->1
+
+HF SPIN DIAGNOSTICS
+  ELECTRON[0] <S^2>=6.2172489379008766e-15 target=0 contamination=6.2172489379008766e-15 status=TESTED
+  HYDROGEN[1]:H_BLOCK_0:H1 <S^2>=nan target=0.75 contamination=nan status=MODEL_UNDEFINED
+  HYDROGEN[2]:H_BLOCK_1:H2 <S^2>=nan target=0.75 contamination=nan status=MODEL_UNDEFINED
+
+HF FINAL PRODUCT CONTACTS
+
+PERMANENT WARNINGS
+  - The orbital gap is reported only as a proxy; the occupied-virtual HF Hessian is not implemented, so stability is not certified.
+
+FINAL STATUS: PARTIAL_STABILITY_NOT_AVAILABLE
+CERTIFICATION: NOT_CERTIFIED

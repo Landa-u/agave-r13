@@ -1,0 +1,2 @@
+schema_version,calculation_id,species,model,nalpha,nbeta,ms,target_s,target_s_times_s_plus_one,s2_hf,contamination,status
+AGAVE_MP2_V1,MP2V1-h2_r_mp2-cycle4,ELECTRON[0],ELECTRONIC_DETERMINANT,1,1,0,0,0,4.4408920985006262e-16,4.4408920985006262e-16,TESTED

@@ -1,0 +1,2 @@
+schema_version,calculation_id,sector,minimum_absolute_denominator_hartree,minimum_excitation,maximum_absolute_amplitude,amplitude_l2_norm,count_total,count_below_warning,count_below_ten_times_warning,count_zero,status
+AGAVE_MP2_V1,MP2V1-h2_r_mp2-cycle4,ee,2.9271106450153637,ELECTRON[0]:ALPHA:0->1;ELECTRON[0]:BETA:0->1,0.089054431505518394,0.089054431505518394,1,0,0,0,PERTURBATIVE_OK

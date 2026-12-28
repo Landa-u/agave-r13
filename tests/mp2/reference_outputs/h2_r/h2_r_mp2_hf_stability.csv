@@ -1,0 +1,2 @@
+schema_version,calculation_id,mode,eigenvalue_hartree,tolerance_hartree,classification,note
+AGAVE_MP2_V1,MP2V1-h2_r_mp2-cycle4,ORBITAL_GAP_PROXY_NOT_HESSIAN,1.4635553225076818,nan,STABILITY_NOT_AVAILABLE,A gap is not an orbital-Hessian eigenvalue; no stability certification is claimed

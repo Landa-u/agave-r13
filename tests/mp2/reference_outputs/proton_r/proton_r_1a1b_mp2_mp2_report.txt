@@ -1,0 +1,60 @@
+AGAVE MULTICOMPONENT MP2 V1 REPORT
+Baseline: R9_PROTON_GRID_PARTIAL commit 05035ad4fd62d41e635bb69dc0d94f7851b05471
+Calculation ID: MP2V1-proton_r_1a1b_mp2-cycle6
+Output base: /workspace/scratch/990285aecc88/validation/multicomponent_release_final_v2/proton_r/proton_r_1a1b_mp2
+Method: Hartree-Fock
+Reference requested: R
+Reference used: R
+MP2 route: RMP2
+Core policy: ALL_ELECTRONS
+Frozen electronic spatial orbitals: 0
+Frozen electronic spatial indices:
+HF energy / Eh: -53.738581939991938
+E_corr^(2) / Eh: -0.045039959104443958
+MP2 energy / Eh: -53.783621899096381
+|E_corr^(2)/E_HF|: 0.0008381307708256716
+HF stability: STABILITY_NOT_AVAILABLE
+Minimum orbital gap proxy / Eh: 0.90426916823931325
+Perturbative diagnostic: PERTURBATIVE_OK
+Counting/sector audit: PASS
+Denominator zero/warning / Eh: 9.9999999999999998e-13 / 0.001
+Amplitude warning/nonperturbative: 0.20000000000000001 / 0.5
+Sector/counting/spin/contact tolerances: 1e-10 / 9.9999999999999998e-13 / 9.9999999999999995e-07 / 1.0000000000000001e-05
+Peak MP2 buffer / bytes: 4917440
+Amplitude export threshold: 0
+Amplitude rows truncated: NO
+
+SPECIES AND BASES
+  ELECTRON[0] basis=MINIMAL-MC-MP2 mass=1 nalpha=4 nbeta=4 restricted=yes
+  PROTON[1] basis=MINIMAL-MC-MP2 mass=1836.2 nalpha=1 nbeta=1 restricted=yes
+
+GEOMETRY (bohr)
+  0 O 0 0 0 zeff=8
+
+SECTORS
+  ee model=ELECTRON_FERMIONIC energy=-0.012566648810956767 count=16 status=PERTURBATIVE_OK
+  pp model=PROTON_FERMIONIC energy=-0.013732975681300328 count=16 status=PERTURBATIVE_OK
+  ep model=ELECTRON_PROTON_DISTINGUISHABLE energy=-0.018740334612186865 count=64 status=PERTURBATIVE_OK
+
+DENOMINATORS AND AMPLITUDES
+  ee min|Delta|=1.8085383364786267 max|t|=0.044117647091540931 ||t||_2=0.072123540284075485 below-warning=0 zero=0 status=PERTURBATIVE_OK excitation=ELECTRON[0]:ALPHA:3->4;ELECTRON[0]:BETA:3->4
+  ep min|Delta|=3.4421520065170124 max|t|=0.030251337282408891 ||t||_2=0.061151219949694136 below-warning=0 zero=0 status=PERTURBATIVE_OK excitation=ELECTRON[0]:ALPHA:3->4;PROTON[1]:ALPHA:0->1
+  pp min|Delta|=5.075765676555398 max|t|=0.030602857973658481 ||t||_2=0.051108932110989276 below-warning=0 zero=0 status=PERTURBATIVE_OK excitation=PROTON[1]:ALPHA:0->1;PROTON[1]:BETA:0->1
+
+HF SPIN DIAGNOSTICS
+  ELECTRON[0] <S^2>=1.7763568394002505e-15 target=0 contamination=1.7763568394002505e-15 status=TESTED
+  PROTON[1] <S^2>=4.4408920985006262e-16 target=0 contamination=4.4408920985006262e-16 status=TESTED
+
+HF FINAL PRODUCT CONTACTS
+  E_ALPHA_E_BETA value=6.4911015798173644 error=1.3322676295501878e-13 status=TESTED
+  E_ALPHA_ALPHA value=1.3454983727151576e-15 error=2.6178723450253797e-16 status=TESTED
+  E_BETA_BETA value=1.3454983727151576e-15 error=2.6178723450253797e-16 status=TESTED
+  P_ALPHA_P_BETA value=0.05533709752825796 error=2.0816681711721685e-15 status=TESTED
+  P_ALPHA_ALPHA value=4.467780061489918e-18 error=6.242402114644441e-18 status=TESTED
+  P_BETA_BETA value=4.467780061489918e-18 error=6.242402114644441e-18 status=TESTED
+
+PERMANENT WARNINGS
+  - The orbital gap is reported only as a proxy; the occupied-virtual HF Hessian is not implemented, so stability is not certified.
+
+FINAL STATUS: PARTIAL_STABILITY_NOT_AVAILABLE
+CERTIFICATION: NOT_CERTIFIED
