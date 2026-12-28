@@ -25,6 +25,8 @@ R. Flores-Moreno, Agave 2, Guadalajara Jal. (2026)
 #include <QThread>
 
 #include <QM.h>
+#include <System.h>
+#include <Species.h>
 #include <SCF.h>
 #include <ADFT.h>
 #include <SCFWorker.h>
@@ -76,6 +78,15 @@ void SCFWorker::Run(int run_id,int max_steps)
     if (qm->scf->ScreeningEnabled()) { snap->screened=qm->scf->ScreenedPercent(); snap->screening_tolerance=qm->scf->ScreeningTolerance(); }
     snap->roks_shift_cycle=qm->scf->ROKSShiftCycle();
     snap->phi=qm->scf->ThermodynamicPotential(); snap->phi_kind=qm->scf->PotentialKind();
+    for (size_t is=0;is<qm->sys->species.size();is++)
+    {
+      Species *sp=qm->sys->species[is];
+      if (!sp || !sp->basis) continue;
+      const int n=sp->ActiveSpinBlocks();
+      for (int spin=0;spin<n;spin++)
+        snap->blocks.push_back({int(is),QString(qm->scf->SpeciesLabel(sp->type))+(n>1?QString::fromUtf8(spin?" β":" α"):QString()),
+                                sp->CommutatorRMSError(spin),sp->density_change[spin]});
+    }
     snap->particle_error=qm->scf->ParticleError(); snap->particle_tolerance=qm->scf->ParticleTolerance();
     snap->energy_error=qm->scf->ThermodynamicError();   // el que juzga el motor (ΔΦ; ΔE sin mermin)
     snap->residual_error=qm->scf->ResidualError();

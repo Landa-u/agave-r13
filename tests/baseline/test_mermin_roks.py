@@ -25,7 +25,7 @@ ec=energy(cold)
 assert abs(ec-e0)<1e-7,(e0,ec)
 print(f'O2 triplete: ROKS={e0:.9f} Mermin-ROKS(20K)={ec:.9f} dif={ec-e0:.2e}: PASS',flush=True)
 # T finita: pi* degenerado fraccionario => roks = uks (phi a 1e-6), phi < e
-def phi(out): return float(re.findall(r'^Energy: \d+ \S+ .*?Phi=(\S+)',out,re.M)[-1])
+def phi(out): return float(re.findall(r'^Energy: \d+ \S+ .*?\s(?:A|Omega)=(\S+)',out,re.M)[-1])
 hot=run('hot',5,3,'ROKS','MERMIN ON\nTEMPERATURE 3000\n');hu=run('hot_u',5,3,'U','MERMIN ON\nTEMPERATURE 3000\n')
 eh=energy(hot);assert phi(hot)<eh-1e-3,(phi(hot),eh)
 assert abs(phi(hot)-phi(hu))<1e-6,(phi(hot),phi(hu))

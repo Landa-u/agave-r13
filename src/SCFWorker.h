@@ -55,6 +55,8 @@ struct SCFSnapshot
   bool failed=false;
   QString failure_reason;
   double cycle_seconds=0.0;
+  struct Block { int species; QString name; double residual,dp; };
+  std::vector<Block> blocks;                           // error de cada particula y espin
   int phi_kind=0;                                      // SCF::PotentialKind
   double phi=0.0;                                      // la que converge: energia, A u omega
   double particle_error=-1.0,particle_tolerance=0.0;

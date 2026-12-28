@@ -109,6 +109,7 @@ SCF::~SCF()
 void SCF::Setup(bool iprint)
 {
   ++qm->results.scf_run;
+  propagated=false;
   print=iprint;
   cycle=0;
   error=99999.0;
@@ -412,7 +413,7 @@ void SCF::Retry()
   if (retry_next>=0)
   {
     cout << "SCF RETRY: " << (retry_config?RetryName():"user options")
-         << (certified?" certified, Phi=":" not certified, Phi=")
+         << (certified?" certified, ":" not certified, ") << PotentialSymbol() << "="
          << fixed << setprecision(12) << phi << endl;
     certified=failed=false;
     convergence_streak=0;
@@ -426,7 +427,7 @@ void SCF::Retry()
   }
   if (retry_config)
     cout << "SCF RETRY: " << (certified?"certified with ":"not certified with ")
-         << RetryName() << ", Phi=" << fixed << setprecision(12) << phi
+         << RetryName() << ", " << PotentialSymbol() << "=" << fixed << setprecision(12) << phi
          << " (user options unchanged)" << endl;
   else if (retry_rerun)
     cout << "SCF RETRY: no configuration certified; final state is that of the user options" << endl;
@@ -850,10 +851,11 @@ void SCF::Step()
   if (print)
   {
     cout << "Energy: " << cycle << " " << fixed << setprecision(12) << energy
-         << " dE=" << scientific << error
-         << " Phi=" << thermodynamic_potential
-         << " dPhi=" << thermodynamic_error
-         << " Rglobal=" << residual_error
+         << " dE=" << scientific << error;
+    if (PotentialKind())
+      cout << " " << PotentialSymbol() << "=" << thermodynamic_potential
+           << " d" << PotentialSymbol() << "=" << thermodynamic_error;
+    cout << " Rglobal=" << residual_error
          << " Rblock_rms_max=" << residual_error_max
          << " R_element_max=" << residual_element_max
          << " dP_rms=" << density_error
@@ -2078,7 +2080,7 @@ bool SCF::SaveResults(const char* base_name)
   out << "Cycles: " << cycle << " / " << max_cycles << "\n";
   out << setprecision(16) << "Final energy: " << energy << "\n";
   out << "Final delta E (diagnostic, Eh): " << error << "\n";
-  out << "Final delta thermodynamic potential Phi (Eh): " << thermodynamic_error
+  out << "Final delta " << PotentialSymbol() << " (Eh): " << thermodynamic_error
       << " (convergence tolerance " << tolerance << ")\n";
   out << "Final global residual RMS: " << residual_error << " (tolerance " << residual_tolerance << ")\n";
   out << "Final maximum block residual RMS: " << residual_error_max
@@ -2117,8 +2119,8 @@ bool SCF::SaveResults(const char* base_name)
     out << "Entropy (Eh/K): " << entropy << "\n";
     out << "Helmholtz free energy A (Eh): " << free_energy << "\n";
     out << "Grand potential Omega (Eh): " << grand_potential << "\n";
-    out << "Thermodynamic convergence scalar Phi (Eh): " << thermodynamic_potential
-        << "  deltaPhi=" << thermodynamic_error << "\n";
+    out << "Convergence potential " << PotentialSymbol() << " (Eh): " << thermodynamic_potential
+        << "  d" << PotentialSymbol() << "=" << thermodynamic_error << "\n";
     out << "Chemical-potential solver tolerance: " << thermal->ChemicalPotentialTolerance() << "\n";
     out << "CANON_FD particle tolerance: " << mermin_particle_tolerance << "\n";
     out << "Thermal XC model: ZERO-T XC APPROXIMATION (Dirac-VWN evaluated on thermal density)\n";

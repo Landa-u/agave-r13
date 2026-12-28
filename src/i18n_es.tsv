@@ -636,9 +636,9 @@ Residual of a fixed coordinate, in (0,1e-2].	Residuo de una coordenada fija, en 
 ! Thresholds changed: the state is not judged again without recomputing.	! Umbrales cambiados: el estado no se vuelve a juzgar sin recalcular.
 Recompute	▶ Volver a calcular
 judged with %1	juzgado con %1
-Φ = E, energy	Φ = E, energía
-Φ = A = E − TS, free energy	Φ = A = E − TS, energía libre
-Φ = Ω = A − μN, grand potential	Φ = Ω = A − μN, gran potencial
+E, SCF energy	E, energía SCF
+A = E − TS, free energy	A = E − TS, energía libre
+Ω = A − μN, grand potential	Ω = A − μN, gran potencial
 CONVERGENCE · value / tolerance	CONVERGENCIA · valor / tolerancia
 log10(value / tolerance). Below the dashed line the criterion is met; all must be met at once. Amber: DIIS restarts.	log10(valor / tolerancia). Por debajo de la línea el criterio cumple; todos deben cumplir a la vez. Ámbar: reinicios DIIS.
 How the energy goes down. The minimum is that of this run, not the exact one.	Cómo baja la energía. El mínimo es el de esta corrida, no el exacto.
@@ -1013,7 +1013,7 @@ This checkpoint has no initial state.	Este checkpoint no tiene estado inicial.
 choose its State first	elige primero su Estado
 One ± isovalue: 85 percent of the weight of both phases; also the colour range and the framing.	Un isovalor ±: 85 % del peso de las dos fases; también el rango de color y el encuadre.
 cycles %1 · last %2 s · mean %3 s	ciclos %1 · último %2 s · media %3 s
-Potential Φ per cycle.	Potencial Φ por ciclo.
+Energy per cycle; the free energy with thermal occupation.	Energía por ciclo; la energía libre con ocupación térmica.
 Energy of each OPT step (Eh).	Energía de cada paso de OPT (Eh).
 Conservación: Σf es lo que gana o pierde cada especie; 1 en la perturbada y 0 en las demás.	Conservación: Σf es lo que gana o pierde cada especie; 1 en la perturbada y 0 en las demás.
 Model	Modelo
@@ -1026,3 +1026,28 @@ Parameters	Parámetros
 Shape	Forma
 Colour	Color
 Draws the chosen field with these values.	Dibuja el campo elegido con estos valores.
+ABOVE THE MINIMUM / Eh	SOBRE EL MÍNIMO / Eh
+ERROR PER PARTICLE · value / tolerance	ERROR POR PARTÍCULA · valor / tolerancia
+log10 of the larger of residual and ΔP, each over its tolerance. The highest curve is what limits the convergence.	log10 del mayor entre residuo y ΔP, cada uno sobre su tolerancia. La curva más alta es la que limita la convergencia.
+Particle	Partícula
+Global	Global
+%1 limits: %2 times its tolerance.	Limita %1: %2 veces su tolerancia.
+ENERGY vs COORDINATE	ENERGÍA vs COORDENADA
+Choose the atoms and run OPT or Scan.	Elige los átomos y corre OPT o Scan.
+E − Emin: 0 (blue) to %1 kcal/mol (red)	E − Emin: de 0 (azul) a %1 kcal/mol (rojo)
+E − Emin / kcal mol⁻¹	E − Emin / kcal mol⁻¹
+Second coordinate (map), optional	Segunda coordenada (mapa), opcional
+Atoms: 1 2 distance · 1 2 3 angle · 4 dihedral	Átomos: 1 2 distancia · 1 2 3 ángulo · 4 diedro
+Atom numbers as in the geometry table: two give a distance (Å), three an angle, four a dihedral (degrees).	Números de átomo de la tabla de geometría: dos dan distancia (Å), tres ángulo, cuatro diedro (grados).
+Dipole and polarizability	Dipolo y polarizabilidad
+Dipole moment (arrow from − to +)	Momento dipolar (flecha de − a +)
+Polarizability (ellipsoid)	Polarizabilidad (elipsoide)
+Compute it first in ADPT, tab Polarizability.	Calcúlala primero en ADPT, pestaña Polarizabilidad.
+|μ| = %1 D  (x %2, y %3, z %4)	|μ| = %1 D  (x %2, y %3, z %4)
+μ measures how far the centres of positive and negative charge are apart; the arrow points to the positive side.	μ mide cuánto se separan los centros de carga positiva y negativa; la flecha apunta al lado positivo.
+Charged system: μ depends on the origin, here the centre of the nuclear charges.	Sistema cargado: μ depende del origen, aquí el centro de las cargas nucleares.
+α mean = %1 a.u.  (xx %2, yy %3, zz %4)	α media = %1 u.a.  (xx %2, yy %3, zz %4)
+α says how easily an electric field deforms the charge: μ(E) = μ + αE. The ellipsoid is longer along the easier direction.	α dice cuánto deforma la carga un campo eléctrico: μ(E) = μ + αE. El elipsoide es más largo en la dirección más fácil.
+Not combined with MD, left out of its input: %1.	No se combina con MD y queda fuera de su input: %1.
+RT-ADFT needs a converged ADFT SCF (DFT / ADFT). Run it first.	RT-ADFT necesita un SCF ADFT convergido (DFT / ADFT). Córrelo primero.
+RT setup failed. It needs a certified electronic ADFT state; after a propagation, run the SCF again.	Falló el Setup de RT. Requiere un estado ADFT electrónico certificado; tras propagar, corre de nuevo el SCF.

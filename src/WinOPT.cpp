@@ -124,6 +124,11 @@ void WinOPT::Step()
   s.max_force=opt->CurrentMaxForce(); s.rms_force=opt->CurrentRMSForce(); s.max_disp=opt->JudgedMaxDisplacement(); s.rms_disp=opt->JudgedRMSDisplacement();
   s.tol_max_force=opt->MaxForceTolerance(); s.tol_rms_force=opt->RMSForceTolerance();
   s.tol_max_disp=opt->MaxDisplacementTolerance(); s.tol_rms_disp=opt->RMSDisplacementTolerance();
+  for(const Atom* atom:qm->sys->mol->atom) { s.xyz.push_back(atom->x); s.xyz.push_back(atom->y); s.xyz.push_back(atom->z); }
+  for(const ScanAxis& axis:qm->scan->axes) {
+    QStringList n; for(int k:axis.atoms) n<<QString::number(k+1);
+    s.axes<<n.join(' ');
+  }
   s.done=done; s.converged=opt->Converged(); s.reason=QString::fromStdString(opt->LastReason());
   if(!qm->results.trajectory.empty())   // nothing captured in this run: the file on disk belongs to an older job
     s.trajectory=QString::fromStdString(opt->OutputBase()+"_opt_trajectory.xyz");

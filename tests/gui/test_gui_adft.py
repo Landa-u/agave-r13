@@ -61,5 +61,5 @@ print('At 1366x768 the card shows both charts with no horizontal bar: PASS',flus
 
 R,T=run('Hartree-Fock')
 assert R['idle']['shown']=='0' and R['run']['shown']=='0' and not T,R
-assert set(curves(R['run']['criteria']))=={'ΔΦ','Residual'},R['run']['criteria']
-print('Hartree-Fock: no bounds card, only ΔΦ and residual, no batch table: PASS',flush=True)
+assert set(curves(R['run']['criteria']))=={'ΔE','Residual'},R['run']['criteria']
+print('Hartree-Fock: no bounds card, only ΔE and residual, no batch table: PASS',flush=True)

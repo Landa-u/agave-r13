@@ -30,11 +30,11 @@ for page in ("KKR", "SSQ", "RSGF", "LFT", "RMN", "XPS", "IR"):
 # SCF graphs only in Telemetry; run lock must not disable Stop/Pause.
 assert "ShowGraphs" not in (ROOT / "src" / "WinSCF.cpp").read_text(encoding="utf-8")
 # ... and every SCF criterion has its row, with the value/tolerance chart (no option lost).
-for metric in ('"ΔΦ / Eh"', '"Residual"', '"Block residual"', '"ΔP guard"', '"ADFT fit"'):
+for metric in ('"ΔE / Eh"', '"Residual"', '"Block residual"', '"ΔP guard"', '"ADFT fit"'):
     assert metric in obs, f"Telemetry lacks metric: {metric}"
 assert '"ConvergenceChart"' in obs and 'relative(errors[1],tolR)' in obs, "convergence chart lost"
 # The two ADFT metrics have their rows (dimmed without ADFT) and the bounds card (gate ADFT in Telemetry).
-assert '"ADFT Min–Max"' in obs and "setEnabled(adft)" in obs and '"AdftBounds"' in obs and "adftCard->setVisible(adft)" in obs
+assert 'ShowCrit(rows[4],"FIT_TOLERANCE",adft)' in obs and "adftCard->setVisible(adft)" in obs
 assert "builder->setEnabled(!on)" not in obs and "builder->SetRunning(on)" in obs
 # Lock follows every task (SCF, MP2, Angular) through WinQM::SetTaskMode.
 assert "&WinQM::taskModeChanged" in obs and "emit taskModeChanged(running)" in qm

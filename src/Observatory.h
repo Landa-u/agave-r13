@@ -112,6 +112,7 @@ class Sparkline : public QWidget
 
 // Curves against the SCF cycle with minimal axes: first and last cycle below, the range (and the reference) at the left.
 // Tones are Theme tokens, resolved at paint so a theme switch repaints them.
+class CoordPlot;
 class CycleChart : public QWidget
 {
   public:
@@ -254,6 +255,10 @@ class TelemetryPanel : public QWidget
     void SetCert(const SCFSnapshot&,bool halted);
     void ShowCrit(CritRow&,const char *input,bool on);
     QLabel *usedLabel;
+    CoordPlot *coordPlot;
+    void ShowSpecies(const SCFSnapshot&);
+    CycleChart *speciesChart; QFrame *speciesCard; QLabel *speciesText;
+    std::vector<std::vector<double>> speciesHistory;
     void ResetRow(CritRow&);
     CycleChart *convergenceChart,*phiChart,*adftBounds,*energyChart;
     CycleChart *optRatios,*optGap;

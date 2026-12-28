@@ -18,6 +18,7 @@ Cite as follows:
 R. Flores-Moreno, Agave 2, Guadalajara Jal. (2026)
 */
 #if not defined(BATCH)
+#include <GuiCoordPlot.h>
 #include <GuiInput.h>
 #include <GuiCriteria.h>
 #include <GuiMD.h>
@@ -801,10 +802,11 @@ QLabel *ErrorLine(QGridLayout *g,int line,QWidget *parent)
 
 static const char *PhiName(int kind)
 {
-  const char *name[3]={QT_TRANSLATE_NOOP("TelemetryPanel","Φ = E, energy"),QT_TRANSLATE_NOOP("TelemetryPanel","Φ = A = E − TS, free energy"),
-                       QT_TRANSLATE_NOOP("TelemetryPanel","Φ = Ω = A − μN, grand potential")};
+  const char *name[3]={QT_TRANSLATE_NOOP("TelemetryPanel","E, SCF energy"),QT_TRANSLATE_NOOP("TelemetryPanel","A = E − TS, free energy"),
+                       QT_TRANSLATE_NOOP("TelemetryPanel","Ω = A − μN, grand potential")};
   return name[kind];
 }
+static const char *PhiSymbol(int kind) { const char *s[3]={"E","A","Ω"}; return s[kind]; }
 
 TelemetryPanel::TelemetryPanel(Agave *agv,std::function<void()> changed,QWidget *parent) : QWidget(parent)
 {
@@ -862,7 +864,7 @@ TelemetryPanel::TelemetryPanel(Agave *agv,std::function<void()> changed,QWidget 
   energyPhi=Metric(energy);
   eg->addWidget(energyPhi,3,1,Qt::AlignRight);
   energyChart=new CycleChart(energy); energyChart->setObjectName("EnergyChart"); energyChart->setMinimumHeight(110);
-  energyChart->setToolTip(tr("Potential Φ per cycle."));
+  energyChart->setToolTip(tr("Energy per cycle; the free energy with thermal occupation."));
   eg->addWidget(energyChart,4,0,1,2); eg->setRowStretch(4,1);
   row->addWidget(energy,3);
 
@@ -872,7 +874,7 @@ TelemetryPanel::TelemetryPanel(Agave *agv,std::function<void()> changed,QWidget 
   cg->setContentsMargins(12,10,12,10);
   cg->addWidget(SectionHeader(tr("CONVERGENCE"),conv),0,0,1,5);
   Head(cg,1,conv);
-  const struct { const char *label,*key; } crit[6]={{"ΔΦ / Eh","thermodynamic_change"},{"Residual","global_residual"},{"Block residual","block_residual"},{"ΔP guard","density_guard"},{"ADFT fit","adft_fit"},{"ADFT Min–Max","adft_minmax"}};
+  const struct { const char *label,*key; } crit[6]={{"ΔE / Eh","thermodynamic_change"},{"Residual","global_residual"},{"Block residual","block_residual"},{"ΔP guard","density_guard"},{"ADFT fit","adft_fit"},{"ADFT Min–Max","adft_minmax"}};
   const char *cin[6]={"TOLERANCE","RESIDUAL_TOLERANCE",0,"DENSITY_TOLERANCE","FIT_TOLERANCE","MINMAX_TOLERANCE"};
   QLabel *cerr1=ErrorLine(cg,11,conv);
   for (int i=0;i<6;++i)
@@ -892,13 +894,18 @@ TelemetryPanel::TelemetryPanel(Agave *agv,std::function<void()> changed,QWidget 
     row->addWidget(card,stretch); return c; };
   convergenceChart=plot(tr("CONVERGENCE · value / tolerance"),"ConvergenceChart",tr("log10(value / tolerance). Below the dashed line the criterion is met; all must be met at once. Amber: DIIS restarts."),5);
   convergenceChart->SetReference(0.0); convergenceChart->SetDecades(true);
-  phiChart=plot(tr("Φ − Φmin / Eh"),"PhiChart",tr("How the energy goes down. The minimum is that of this run, not the exact one."),3);
+  phiChart=plot(tr("ABOVE THE MINIMUM / Eh"),"PhiChart",tr("How the energy goes down. The minimum is that of this run, not the exact one."),3);
   phiChart->SetDecades(true);
   adftBounds=plot(tr("COULOMB BOUNDS / Eh"),"AdftBounds",tr("Lower / upper bound of the fitted Coulomb energy: with the fit of the previous cycle and with the current one. They should meet."),3);
   adftBounds->SetBand(true);
   adftCard=qobject_cast<QFrame*>(adftBounds->parentWidget());
   dpChart=plot(tr("ΔP GUARD"),"DpChart",tr("log10(value / tolerance). Below the dashed line the guard is met. Its threshold is set in METHOD."),3);
   dpChart->SetReference(0.0); dpChart->SetDecades(true);
+  speciesChart=plot(tr("ERROR PER PARTICLE · value / tolerance"),"SpeciesChart",tr("log10 of the larger of residual and ΔP, each over its tolerance. The highest curve is what limits the convergence."),5);
+  speciesChart->SetReference(0.0); speciesChart->SetDecades(true);
+  speciesCard=qobject_cast<QFrame*>(speciesChart->parentWidget());
+  speciesText=new QLabel(speciesCard); speciesText->setObjectName("SpeciesErrors"); speciesText->setTextFormat(Qt::RichText); speciesText->setWordWrap(true);
+  speciesCard->layout()->addWidget(speciesText); speciesCard->hide();
   SetTolerances(1.0,1.0,1.0,1.0,1.0,false,1.0,1.0,1.0);   // hides what is ADFT only
 
   // CERTIFICATION: matrix criteria (values only when MATRIX_DIAGNOSTICS CYCLE, or once the run ends) and the streak
@@ -951,6 +958,11 @@ TelemetryPanel::TelemetryPanel(Agave *agv,std::function<void()> changed,QWidget 
   optChart->setToolTip(tr("Energy of each OPT step (Eh)."));
   og->addWidget(optChart,5,0,1,2); og->setRowStretch(5,1);
   orow->addWidget(oe,3);
+  QFrame *cc=Card(optPage);
+  QVBoxLayout *ccol=new QVBoxLayout(cc); ccol->setContentsMargins(12,10,12,10);
+  ccol->addWidget(SectionHeader(tr("ENERGY vs COORDINATE"),cc));
+  coordPlot=new CoordPlot(cc); ccol->addWidget(coordPlot,1);
+  orow->addWidget(cc,5);
   QFrame *oc=Card(optPage);
   QGridLayout *ocg=new QGridLayout(oc);
   ocg->setContentsMargins(12,10,12,10);
@@ -1185,11 +1197,39 @@ void TelemetryPanel::ShowCrit(CritRow& r,const char *input,bool on)
   for (QWidget *w:{(QWidget*)r.name,(QWidget*)r.value,(QWidget*)r.badge}) w->setVisible(on);
 }
 
+// el error de cada particula, frente al global: cual limita
+void TelemetryPanel::ShowSpecies(const SCFSnapshot& s)
+{
+  bool several=false;
+  for (const SCFSnapshot::Block& b:s.blocks) if (b.species!=s.blocks[0].species) several=true;
+  speciesCard->setVisible(several);
+  if (!several) return;
+  if (speciesHistory.size()!=s.blocks.size()) speciesHistory.assign(s.blocks.size(),std::vector<double>());
+  const auto ratio=[this](const SCFSnapshot::Block& b){ return std::max(b.residual/tolR,b.dp/tolD); };
+  size_t worst=0;
+  for (size_t i=1;i<s.blocks.size();i++) if (ratio(s.blocks[i])>ratio(s.blocks[worst])) worst=i;
+  const char *color[4]={"accent","proton","green","amber"};
+  std::vector<CycleChart::Series> series;
+  QString html="<table cellspacing=6><tr><th align=left>"+tr("Particle")+"</th><th>"+tr("Residual")+"</th><th>ΔP RMS</th></tr>";
+  const auto line=[](const QString& name,double r,double p){
+    return QString("<tr><td>%1</td><td>%2</td><td>%3</td></tr>").arg(name).arg(r,0,'e',2).arg(p,0,'e',2); };
+  for (size_t i=0;i<s.blocks.size();i++)
+  {
+    const SCFSnapshot::Block& b=s.blocks[i];
+    speciesHistory[i].push_back(std::log10(std::max(1e-16,ratio(b))));
+    series.push_back({color[i%4],b.name,speciesHistory[i]});
+    html+=line(i==worst?"<b>"+b.name+" ◄</b>":b.name,b.residual,b.dp);
+  }
+  html+=line(tr("Global"),s.residual_error,s.density_error)+"</table>";
+  html+=tr("%1 limits: %2 times its tolerance.").arg(s.blocks[worst].name).arg(ratio(s.blocks[worst]),0,'g',2);
+  speciesText->setText(html);
+  speciesChart->Set(series);
+}
+
 // lo que se uso decide que criterios hay
 void TelemetryPanel::SetUsed(int kind,bool stability,const QString& used)
 {
-  const char *delta[3]={"ΔΦ = ΔE / Eh","ΔΦ = ΔA / Eh","ΔΦ = ΔΩ / Eh"};
-  rows[0].name->setText(QString::fromUtf8(delta[kind]));
+  rows[0].name->setText(QString::fromUtf8("Δ%1 / Eh").arg(QString::fromUtf8(PhiSymbol(kind))));
   ShowCrit(certRows[1],"IDEMPOTENCY_TOLERANCE",kind==0);   // no aplica con ocupacion termica
   ShowCrit(certRows[6],0,stability);
   usedLabel->setText(used);
@@ -1253,6 +1293,7 @@ void TelemetryPanel::OnSnapshot(SCFSnapshotPtr s)
   energyPhi->setText(QString::number(s->phi,'f',10));
   SetScfRows(*s,false);
   SetCert(*s,false);
+  ShowSpecies(*s);
   ScfBand(true);
   RedrawConvergence();
   ShowAlgorithm(*s);
@@ -1271,14 +1312,16 @@ void TelemetryPanel::RedrawConvergence()
     std::vector<double> y; for (double v:e) y.push_back(std::log10(std::max(1e-16,std::fabs(v)/tol))); return y; };
   std::vector<double> dphi=relative(errors[0],tolE);
   if (!dphi.empty()) dphi[0]=std::numeric_limits<double>::quiet_NaN();   // cycle 1 has no previous energy
-  std::vector<CycleChart::Series> all={{"accent","ΔΦ",dphi},{"proton",tr("Residual"),relative(errors[1],tolR)}};
+  std::vector<CycleChart::Series> all={{"accent",QString::fromUtf8("Δ")+QString::fromUtf8(PhiSymbol(last?last->phi_kind:0)),dphi},{"proton",tr("Residual"),relative(errors[1],tolR)}};
   if (adftRun) { all.push_back({"green",tr("fit RMS"),relative(errors[3],tolF)}); all.push_back({"amber",tr("Min–Max gap"),relative(errors[4],tolM)}); }
   convergenceChart->Set(all);
   double lowest=0.0; for (size_t i=0;i<phis.size();++i) lowest=i?std::min(lowest,phis[i]):phis[i];
   std::vector<double> gap; for (double v:phis) gap.push_back(std::log10(std::max(1e-10,v-lowest)));   // el minimo se dibuja en el piso
   const int kind=last?last->phi_kind:0;
   phiCaption->setText(tr(PhiName(kind))+" / Eh");
-  phiChart->Set({{"accent",tr(PhiName(kind))+QString::fromUtf8(" · Φ − Φmin"),gap}});
+  phiCaption->setVisible(kind); energyPhi->setVisible(kind);   // sin mermin repetiria E
+  const QString x=QString::fromUtf8(PhiSymbol(kind));
+  phiChart->Set({{"accent",x+QString::fromUtf8(" − ")+x+"min",gap}});
   energyChart->Set({{"accent",tr(PhiName(kind)),phis}});
   adftBounds->Set({{"proton",tr("previous fit"),boundLow},{"green",tr("current fit"),boundHigh}});
 }
@@ -1318,6 +1361,7 @@ void TelemetryPanel::Clear()
   resets.clear(); convergenceChart->SetMarks(resets); dpChart->SetMarks(resets); dpChart->Set({});
   for (auto& e:errors) e.clear();
   boundLow.clear(); boundHigh.clear(); RedrawConvergence();
+  speciesHistory.clear(); speciesChart->Set({}); speciesCard->hide();
   for (CritRow& r:rows) ResetRow(r);
   for (CritRow& r:certRows) ResetRow(r);
   for (QLabel *l:{energyValue,energyPhi})
@@ -1588,6 +1632,7 @@ void TelemetryPanel::ResetMethods()
 void TelemetryPanel::OnOptReset()
 {
   optEnergies.clear(); for (auto& v:optRatio) v.clear();
+  coordPlot->Clear();
   optRatios->Set({}); optGap->Set({}); optChart->Set({});
   SetBand(optBand,CRIT_NOT_RUN,tr("– No run"),QString());
   for (CritRow& r:optRows) { r.value->setText(QString::fromUtf8("—")); r.badge->setText(tr(StateText(CRIT_NOT_RUN))); r.badge->setProperty("state",int(CRIT_NOT_RUN)); r.badge->setProperty("reason",tr("Not run yet.")); Repolish(r.badge); }
@@ -1603,6 +1648,7 @@ void TelemetryPanel::OnOptStep(const OptSnapshot& s)
 {
   const double previous=optEnergies.empty()?s.energy:optEnergies.back();
   optEnergies.push_back(s.energy);
+  coordPlot->Add(s);
   optChart->Set({{"accent","E",optEnergies}});
   optEnergyValue->setText(QString::number(s.energy,'f',10));
   optDelta->setText(QString::number(s.energy-previous,'e',2));

@@ -9,6 +9,9 @@ This file is part of Agave software.
 
 // Immutable copies handed to Telemetry after each OPT step / Angular progress tick (like SCFSnapshot);
 // the panel never reads qm->opt or the analysis while they run.
+#include <QStringList>
+#include <vector>
+
 struct OptSnapshot
 {
   int point=0,cycle=0,scf_cycle=0,scf_max=0;
@@ -17,6 +20,8 @@ struct OptSnapshot
   double tol_max_force=1.0,tol_rms_force=1.0,tol_max_disp=1.0,tol_rms_disp=1.0;
   bool done=false,converged=false;
   QString reason;
+  std::vector<double> xyz;  // bohr
+  QStringList axes;         // coordenadas del scan, "1 2"
   QString trajectory;       // <job>_opt_trajectory.xyz, rewritten by OPT after every accepted step
 };
 
