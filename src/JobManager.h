@@ -20,6 +20,7 @@ R. Flores-Moreno, Agave 2, Guadalajara Jal. (2026)
 #ifndef AGV_JOBMANAGER_H
 #define AGV_JOBMANAGER_H
 
+#include <TDDFT.h>
 #include <ProtonClusters.h>
 #include <string>
 #include <MDRun.h>
@@ -78,6 +79,8 @@ class JobManager
     int adpt_type=0,adpt_spin=0;
     std::string adpt_orbitals="HOMO,LUMO";
     bool adpt_polar=false;
+    bool tddft_requested=false;   // TDDFT ON: excitaciones por respuesta lineal
+    TDOptions tddft_options;
     bool RunADPT(const char* base);   // orbital 1-based, 0 = highest occupied
     int angular_lmax=4;
     double angular_degeneracy_tol=1e-5;
