@@ -106,6 +106,11 @@ bool RTADFT::Setup()
     cerr << "RT-ADFT SETUP ERROR: a certified stationary ADFT state is required." << endl;
     return false;
   }
+  if (qm->scf->propagated)
+  {
+    cerr << "RT-ADFT SETUP ERROR: the density was already propagated; run SCF Setup again." << endl;
+    return false;
+  }
   if (!sys->OnlyElectrons())
   {
     cerr << "RT-ADFT SETUP ERROR: this version implements electronic RT-ADFT only. "
@@ -219,6 +224,7 @@ double RTADFT::MaximumImaginaryTraceError(void) const
 bool RTADFT::Step()
 {
   if (!ready) return false;
+  qm->scf->propagated=true;
 
   const double t0=rtt;
   const double t1=rtt+rtstep;

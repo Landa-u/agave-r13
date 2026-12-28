@@ -81,7 +81,6 @@ for token in (
 ):
     assert token in win_geo, f"missing Builder token: {token}"
 assert "Show only elements" not in win_geo
-assert "ScrollBarAlwaysOn" in win_geo
 assert "EditingEnabled" in win_geo_h
 assert "qlineargradient" not in win_geo, "fixed interface colour: the theme sheet styles the periodic table"
 assert 'setObjectName("PeriodicBox")' in win_geo

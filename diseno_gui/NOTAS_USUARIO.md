@@ -67,8 +67,6 @@ Properties y Angular:
 
 ## Prueba de la GUI de hessiano (2026-12-27)
 
-12. OPT: gráfica de energía frente a coordenadas elegidas en un selector: una (distancia o ángulo) para curva, dos para superficie. Decidido: ambas en un panel (camino durante OPT; curva o superficie con Scan).
-13. Momento dipolar y polarizabilidad: representación didáctica (flecha del dipolo; elipsoide de α; densidad inducida por el campo). Hoy: el dipolo por especie solo se imprime en batch (`JobManager.cpp:1570`) y α es una tabla en ADPT; no hay visualización en el visor.
 
 ### Segunda tanda (2026-12-28; entre paréntesis, el número que dio el usuario)
 

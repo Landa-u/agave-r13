@@ -9,19 +9,11 @@ informe de métodos quedan en `R10_1` (`INFORME_METODOS.pdf`). Contratos de R13:
 - [ ] Portar `REPORTE_OPT` / `informe_metodos` solo si se van a mantener aquí.
 
 ## 1. Resultados que pueden engañar (hallados al hacer el informe, verificar antes de corregir)
-- [ ] RT: un segundo Setup sin repetir SCF arranca de la densidad ya propagada (`Species.cpp` InitRT).
-- [ ] Frecuencias: `E0+H` y `E0+G` del log sin ZPE; columnas H y G de la GUI solo térmicas, sin decirlo.
-- [ ] Frecuencias con átomos fijos: modos espurios (`Vibrations.cpp`).
-- [ ] G1PP-1 (por defecto) no tiene autoenergía: igual a Koopmans; con Kohn-Sham no avisa.
-- [ ] OPT con MP2: energía MP2 con gradiente HF.
-- [ ] Batch imprime eta = I - A; la GUI define (I - A)/2.
-- [ ] MD con Detener pierde estadísticas y RDF; Lanzar quita OPT/frecuencias/RT del .inp sin avisar.
-- [ ] RT falla en silencio sin SCF ADFT; el .inp guardado por la GUI no propaga.
+- [ ] RT: comprobar que el .inp guardado por la GUI propaga (cambio hecho, sin probar).
 
 ## 2. Notas del usuario sobre la GUI (`diseno_gui/NOTAS_USUARIO.md`)
 Comparar primero con lo que ya trae la unión de `visualizacion`.
-- [ ] OPT: 12 (energía contra coordenadas, camino y barrido).
-- [ ] Properties/ADPT: 13 (dipolo y alfa didácticos).
+- [ ] OPT: probar la gráfica de coordenadas con un Scan.
 
 ## 3. Hojas aprobadas (2026-12-28)
 - [ ] `rt-adft-sheet`: primero.

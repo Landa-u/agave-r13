@@ -265,6 +265,13 @@ void GuiMD::Launch()
   if (!QDir().mkpath(dir)) { where->setText(tr("Cannot create %1").arg(dir)); return; }
   base=(dir+"/"+job).toStdString();
   InputModel m=GuiInput::Current(agv,"geometry.xyz","job");
+  QStringList dropped;
+  if (m.opt>0) dropped<<"OPT";
+  if (m.values.count("FREQUENCY")) dropped<<"FREQUENCY";
+  if (m.rt>0 || m.values.count("RT_STEPS") || m.values.count("RTADFT")) dropped<<"RT-ADFT";
+  if (!m.scans.empty()) dropped<<"SCAN";
+  if (!m.propagator.empty()) dropped<<"PROPAGATOR";
+  m.values.erase("RTADFT");
   m.values["MD"]="ON"; m.values["OUTPUT"]=base; m.values.erase("OUTPUT_DIRECTORY");
   m.values.erase("FREQUENCY"); m.values.erase("THERMO"); m.opt=0; m.rt=-1; m.values.erase("RT_STEPS"); m.scans.clear(); m.propagator.clear();   // MD no se combina con ellos
   for (const char* k:{"MD_VELOCITIES","MD_RESTART"})
@@ -283,7 +290,7 @@ void GuiMD::Launch()
   process->setStandardOutputFile(QString::fromStdString(base+"_md.log"));
   connect(process,QOverload<int,QProcess::ExitStatus>::of(&QProcess::finished),this,[this](int,QProcess::ExitStatus){ Finished(); });
   conserved->Set({}); temperature->Set({}); momenta->Set({});
-  where->setText(tr("Files in %1").arg(dir));
+  where->setText(tr("Files in %1").arg(dir)+(dropped.isEmpty()?QString():"\n"+tr("Not combined with MD, left out of its input: %1.").arg(dropped.join(", "))));
   process->start(QCoreApplication::applicationFilePath(),QStringList());
   State(bandState,1,tr("… Running")); bandWhy->setText(tr("SCF of the reference"));
   for (Drift& x:drift) { x.value->setText(QString::fromUtf8("—")); State(x.state,3,tr("No data")); }

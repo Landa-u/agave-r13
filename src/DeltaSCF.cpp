@@ -227,7 +227,8 @@ bool DeltaSCF::WriteAffinity(QM* qm,const char* base,bool delta,bool propagator,
     const int is=ps&&ps->IsRestrictedSpin()?ALPHA:diag_spin;
     int homo=-1;if(ps)for(int i=0;i<ps->nmo[is];i++)if(ps->oo[is][i]>0.5)homo=i;
     const int orb=diag_orbital>0?diag_orbital-1:homo;
-    const string note="diagonal approximation, no certification: one orbital, no sum rule or spin check";
+    string note="diagonal approximation, no certification: one orbital, no sum rule or spin check";
+    if(string(diag_method)=="G1PP-1") note+="; G1PP-1 has no self-energy: it equals Koopmans";
     const bool smear=qm->setup&&qm->scf->Fractional();
     if(!ps||smear||orb<0||orb>=ps->nmo[is])row("G1PP_DIAGONAL",name,"","","","NOT_RUN","NOT RUN","","",!ps?"needs a converged SCF with one quantum proton species":smear?"needs integer occupations; SMEAR left fractional ones":"orbital out of range");
     else{

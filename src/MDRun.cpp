@@ -99,7 +99,12 @@ bool RunMD(QM* qm,System* sys,const MDSettings& set,const char* base,string& err
   MD::WriteHeader(table); md.WriteRow(table,md.rows.back()); md.WriteFrame(xyz,labels);
   cout<<"MD: steps="<<set.steps<<" dt_fs="<<set.timestep_fs<<" T_K="<<md.Temperature()<<" dof="<<md.DegreesOfFreedom()
       <<" thermostat="<<set.thermostat<<" dispersion="<<set.dispersion<<endl;
-  bool ok=true;
+  bool ok=true,stats_ok=true;
+  const auto report=[&]   // en cada paso: detener la corrida no pierde estadisticas ni rdf
+  {
+    ofstream stats((name+"_md_statistics.csv").c_str()); an.WriteStatistics(stats); stats_ok=bool(stats);
+    if (!set.rdf.empty()) { ofstream g((name+"_md_rdf.csv").c_str()); an.WriteRDF(g); }
+  };
   for (int s=0;s<set.steps && ok;s++)
   {
     const size_t kept=qm->results.blocks.size();
@@ -116,11 +121,10 @@ bool RunMD(QM* qm,System* sys,const MDSettings& set,const char* base,string& err
     saved=save() && saved;
     md.WriteRow(table,r); md.WriteFrame(xyz,labels); table.flush(); xyz.flush();
     an.Add(r.step,r.temperature,r.kinetic,r.potential,r.total,r.conserved,md.x);
+    report();
     cout<<"MD: step="<<r.step<<" t_fs="<<r.time_fs<<" T="<<r.temperature<<" E="<<r.potential<<" conserved="<<r.conserved<<endl;
   }
-  ofstream stats((name+"_md_statistics.csv").c_str());
-  an.WriteStatistics(stats);
-  if (!set.rdf.empty()) { ofstream g((name+"_md_rdf.csv").c_str()); an.WriteRDF(g); }
-  if (!table || !xyz || !stats || !saved) { error="could not write the MD files"; return false; }
+  report();
+  if (!table || !xyz || !stats_ok || !saved) { error="could not write the MD files"; return false; }
   return ok;
 }

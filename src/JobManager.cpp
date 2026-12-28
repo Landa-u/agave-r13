@@ -1844,8 +1844,8 @@ void JobManager::Run()
                    << "THERMO RRHO: ZPE=" << setprecision(3) << p.zpe << " kJ/mol H=" << p.h << " kJ/mol S=" << p.s << " J/(K mol) G=" << p.g
                    << " kJ/mol Cp=" << p.cp << " J/(K mol)" << endl
                    << "THERMO QRRHO: omega0=" << setprecision(1) << thermo_omega0 << " cm-1 S=" << setprecision(3) << p.sq << " J/(K mol) H=" << p.hq << " kJ/mol G=" << p.gq << " kJ/mol" << endl
-                   << "THERMO ENERGIES (Eh): E0=" << setprecision(8) << hessian.e0 << " E0+ZPE=" << hessian.e0+p.zpe*kj << " E0+H=" << hessian.e0+p.h*kj
-                   << " E0+G=" << hessian.e0+p.g*kj << " E0+Gq=" << hessian.e0+p.gq*kj << endl;
+                   << "THERMO ENERGIES (Eh): E0=" << setprecision(8) << hessian.e0 << " E0+ZPE=" << hessian.e0+p.zpe*kj << " E0+ZPE+H=" << hessian.e0+(p.zpe+p.h)*kj
+                   << " E0+ZPE+G=" << hessian.e0+(p.zpe+p.g)*kj << " E0+ZPE+Gq=" << hessian.e0+(p.zpe+p.gq)*kj << endl;
               if (th.WriteScan((string(result_base)+"_thermo.csv").c_str(),thermo_tmin,thermo_tmax,thermo_tstep,thermo_p,thermo_omega0))
                 cout << "THERMO: scan file=" << result_base << "_thermo.csv" << endl;
             }
@@ -2010,7 +2010,7 @@ bool JobManager::RunADPT(const char* base)
          << "  (Koopmans " << -HartreeToeV(eps) << " eV)" << endl;
   }
   if (have_homo && have_lumo)
-    cout << "ADPT hardness eta = I - A = " << HartreeToeV(homo_e-lumo_e) << " eV  (I=" << HartreeToeV(homo_e)
+    cout << "ADPT hardness eta = (I - A)/2 = " << HartreeToeV(0.5*(homo_e-lumo_e)) << " eV  (I=" << HartreeToeV(homo_e)
          << ", A=" << HartreeToeV(lumo_e) << ")" << endl;
   out.close();
   if (sys->adpt_kernel_rho_min>0.0) cout << "ADPT kernel: f_xc smoothed below ADPT_KERNEL_RHO_MIN " << sys->adpt_kernel_rho_min << endl;

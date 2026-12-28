@@ -158,7 +158,11 @@ void WinRT::Setup()
 {
   Stop();
   qm->PrepareForRT();
-  if (!qm->rtadft) return;
+  if (!qm->rtadft)
+  {
+    QMessageBox::warning(this,"RT-ADFT",tr("RT-ADFT needs a converged ADFT SCF (DFT / ADFT). Run it first."));
+    return;
+  }
   SyncField();
   qm->rtadft->SetTimeStepAttoseconds(Number("RT_TIMESTEP_AS",0.1));
   qm->rtadft->SetInnerMaxIterations(int(Number("RT_INNER_MAX",50)));
@@ -172,9 +176,10 @@ void WinRT::Setup()
   else qm->rtadft->SetFieldNone();
   if (!qm->rtadft->Setup())
   {
-    QMessageBox::warning(this,"RT-ADFT","RT setup failed. A certified electronic ADFT state is required.");
+    QMessageBox::warning(this,"RT-ADFT",tr("RT setup failed. It needs a certified electronic ADFT state; after a propagation, run the SCF again."));
     return;
   }
+  GuiInput::Remember("RTADFT","ON");   // el .inp guardado tambien propaga
   times.clear(); energies.clear(); dipolex.clear(); dipoley.clear(); dipolez.clear();
   fieldx.clear(); fieldy.clear(); fieldz.clear(); particles.clear(); innerIterations.clear();
   completedSteps=0;

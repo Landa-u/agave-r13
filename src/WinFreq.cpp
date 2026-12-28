@@ -124,7 +124,8 @@ WinFreq::WinFreq( Agave *ix , QM *iqm ) : QWidget( 0 )
   table->setEditTriggers(QAbstractItemView::NoEditTriggers);table->setMaximumHeight(170);
   lay->addWidget(table);
   thermo=new QTableWidget(2,3,this);thermo->setObjectName("FreqThermo");
-  thermo->setHorizontalHeaderLabels({"S\nJ/K/mol","H\nkJ/mol","G\nkJ/mol"});thermo->setVerticalHeaderLabels({"RRHO","qRRHO"});
+  thermo->setHorizontalHeaderLabels({"S\nJ/K/mol",tr("H térmica\nkJ/mol"),tr("G térmica\nkJ/mol")});
+  thermo->setToolTip(tr("Solo la parte térmica: sin la energía electrónica ni el ZPE. H total = E + ZPE + H térmica."));thermo->setVerticalHeaderLabels({"RRHO","qRRHO"});
   thermo->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);thermo->setEditTriggers(QAbstractItemView::NoEditTriggers);thermo->setMaximumHeight(110);
   lay->addWidget(thermo);
   view=new SpectrumView(this);lay->addWidget(view,1);
