@@ -1040,6 +1040,7 @@ TelemetryPanel::TelemetryPanel(Agave *agv,std::function<void()> changed,QWidget 
   QVBoxLayout *sl=new QVBoxLayout(stream);
   sl->setContentsMargins(12,10,12,10);
   sl->addWidget(SectionHeader(tr("PROOF STREAM"),stream));
+  stream->setMinimumWidth(320);
   proof=new QPlainTextEdit(stream);
   proof->setObjectName("ProofStream");
   proof->setReadOnly(true);
