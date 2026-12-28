@@ -37,6 +37,24 @@ R. Flores-Moreno, Agave 2, Guadalajara Jal. (2026)
 #include <WinTDDFT.h>
 #include <GuiCriteria.h>
 #include <GuiMD.h>
+#include <QTabBar>
+#include <QTabWidget>
+
+namespace {
+// la altura sigue a la pagina visible, no a la mas alta
+class FitTabs : public QTabWidget
+{
+public:
+  bool hasHeightForWidth() const override { return true; }
+  int heightForWidth(int w) const override {
+    QWidget *p=currentWidget();
+    if (!p) return QTabWidget::heightForWidth(w);
+    const int h=p->hasHeightForWidth()?p->heightForWidth(w):p->sizeHint().height();
+    return h+tabBar()->sizeHint().height()+4; }
+  QSize sizeHint() const override { return QSize(QTabWidget::sizeHint().width(),heightForWidth(width())); }
+  QSize minimumSizeHint() const override { return QSize(QTabWidget::minimumSizeHint().width(),heightForWidth(width())); }
+};
+}
 
 using namespace std;
 
@@ -51,7 +69,7 @@ WinQM::WinQM(Agave* ix,System* isys)
   QGridLayout *mainLayout = new QGridLayout;
 
   tabSpecies = new QTabWidget;
-  tabWidget = new QTabWidget;
+  tabWidget = new FitTabs;
 
   pbc = false;
   pbcbox = new QCheckBox( this );
@@ -100,6 +118,8 @@ WinQM::WinQM(Agave* ix,System* isys)
   tabWidget->addTab( winrt , QString("RT-ADFT") );
   wintddft = new WinTDDFT( agv , qm );
   tabWidget->addTab( wintddft , QString("TD-DFT") );
+
+  connect(tabWidget,&QTabWidget::currentChanged,this,[this](){ tabWidget->updateGeometry(); });
 
   setWindowTitle( "Run calculation" );
   hide();
