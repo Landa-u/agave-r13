@@ -52,6 +52,7 @@ class WinOPT : public QWidget
     QM *qm;
     QLabel* status;
     bool running;
+    bool busy=false;   // un paso corre en otro hilo
 
   signals:
     void stepDone(const OptSnapshot&);
@@ -72,6 +73,8 @@ class WinOPT : public QWidget
   protected:
 
     bool graphical;
+    bool locked=false;
+    void Lock(bool on);
 
     GuiCriteria::Cells* cells;
     QTimer* timer;

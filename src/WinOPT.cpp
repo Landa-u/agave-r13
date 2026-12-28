@@ -17,6 +17,10 @@
 #include <WinOPT.h>
 #include <GuiReflow.h>
 #include <GuiInput.h>
+#include <QEventLoop>
+#include <QThread>
+#include <memory>
+
 using namespace std;
 
 WinOPT::WinOPT(Agave* a,QM* q):QWidget(0),agv(a),qm(q)
@@ -58,6 +62,13 @@ WinOPT::WinOPT(Agave* a,QM* q):QWidget(0),agv(a),qm(q)
 // step/start con scf convergido y algo pendiente; stop solo en marcha
 void WinOPT::Refresh()
 {
+  for(const char* name:{"OptSetup","OptScan","OptSaveresults"}) if(QToolButton* b=findChild<QToolButton*>(name)) b->setEnabled(!busy);
+  if(busy) {   // el motor es del otro hilo: no leerlo
+    findChild<QToolButton*>("OptStep")->setEnabled(false);
+    findChild<QToolButton*>("OptStart")->setEnabled(false);
+    findChild<QToolButton*>("OptStop")->setEnabled(running);
+    return;
+  }
   if(!isEnabled()) return;   // otra tarea: scf puede estar en otro hilo
   const bool more=qm->scan->axes.empty() ? !(qm->opt->Converged() || qm->opt->Stopped()) : !qm->scan->Completed();
   const bool can=!running && more && qm->setup && qm->scf->Converged();
@@ -67,6 +78,7 @@ void WinOPT::Refresh()
 }
 void WinOPT::Setup()
 {
+  if(busy) return;
   Stop(); qm->scan->Reset(); qm->opt->Setup(); GuiInput::ApplyOpt(agv);
   qm->results.Clear(); qm->results.optimizing=true;
   if(qm->setup) { qm->scf->WriteEnergyReport(true); qm->results.UpdateModel(qm); }
@@ -75,6 +87,7 @@ void WinOPT::Setup()
 }
 void WinOPT::Step()
 {
+  if(busy) return;
   if(!qm->setup || !qm->scf->Converged()) { Stop(); status->setText(tr("Converge SCF before optimizing.")); return; }
   if(!qm->scan->axes.empty()) {
     if(!qm->scan->Active() && !qm->scan->Completed() && qm->scan->Point()==0) {
@@ -82,11 +95,16 @@ void WinOPT::Step()
       if(!qm->scan->Start(error)) { Stop(); status->setText(QString::fromStdString(error)); return; }
     }
     if(!qm->scan->Active()) { Stop(); return; }
-    qm->scan->Step();
-  } else {
-    if(qm->opt->Stopped() || qm->opt->Converged()) { Stop(); return; }
-    qm->opt->Step();
+  } else if(qm->opt->Stopped() || qm->opt->Converged()) { Stop(); return; }
+  // el paso corre en otro hilo y la gui sigue atendiendo eventos
+  Lock(true); busy=true; Refresh();
+  {
+    const bool scan=!qm->scan->axes.empty();
+    std::unique_ptr<QThread> worker(QThread::create([this,scan](){ if(scan) qm->scan->Step(); else qm->opt->Step(); }));
+    QEventLoop loop; connect(worker.get(),&QThread::finished,&loop,&QEventLoop::quit);
+    worker->start(); loop.exec(); worker->wait();
   }
+  busy=false;
   OPT* opt=qm->opt;
   double e=qm->results.trajectory.empty()?qm->scf->OptimizationEnergy():qm->results.trajectory.back().energy;
   status->setText(tr("Criterion ratio ≤ 1 meets its threshold. %1").arg(
@@ -110,12 +128,26 @@ void WinOPT::Step()
   agv->viewer->Redraw();
   if((qm->scan->axes.empty() && (opt->Converged() || opt->Stopped())) ||
      (!qm->scan->axes.empty() && !qm->scan->Active())) Stop();
+  if(!running) Lock(false);
+  Refresh();
 }
-void WinOPT::Start() { if(!running) { running=true; emit runStateChanged(true); timer->start(40); if(agv&&agv->winqm) agv->winqm->SetTaskMode(this,true); Refresh(); } }
-void WinOPT::Stop() { bool was=running; running=false; timer->stop(); if(was) emit runStateChanged(false); if(was&&agv&&agv->winqm) agv->winqm->SetTaskMode(this,false); Refresh(); }
+void WinOPT::Start() { if(!running && !busy) { running=true; Lock(true); timer->start(40); Refresh(); } }
+// con un paso en curso solo se anota: Step libera al terminar
+void WinOPT::Stop() { running=false; timer->stop(); if(!busy) Lock(false); Refresh(); }
+void WinOPT::Lock(bool on)
+{
+  if(on==locked) return;
+  locked=on;
+  emit runStateChanged(on);
+  if(!agv) return;
+  if(agv->winqm) agv->winqm->SetTaskMode(this,on);
+  if(agv->wingeo) agv->wingeo->setEnabled(!on);
+  if(agv->winplot) agv->winplot->setEnabled(!on);
+}
 void WinOPT::SetGraphical() { graphical=gbox->isChecked(); }
 void WinOPT::SaveResults()
 {
+  if(busy) return;
   Stop();
   QString base=QFileDialog::getSaveFileName(this,tr("Result base name"),QString::fromStdString(qm->opt->OutputBase()));
   if(base.isEmpty())return;
@@ -125,6 +157,7 @@ void WinOPT::SaveResults()
 }
 void WinOPT::ConfigureScan(const std::vector<size_t>& pick)
 {
+  if(busy) return;
   Stop();
   if(qm->scan->Active()) { status->setText(tr("Use Setup before changing an active scan.")); return; }
   QDialog dialog(this); dialog.setObjectName("RelaxedScanDialog"); dialog.setWindowTitle(tr("Relaxed scan: optimize all remaining coordinates"));

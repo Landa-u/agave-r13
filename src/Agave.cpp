@@ -51,6 +51,7 @@ R. Flores-Moreno, Agave 2, Guadalajara Jal. (2026)
 #include <Plotter.h>
 #include <WinGeo.h>
 #include <WinPlot.h>
+#include <WinOPT.h>
 #include <WinQM.h>
 #include <WinSpecies.h>
 #include <WinProp.h>
@@ -229,6 +230,7 @@ void Agave::About()
 
 void Agave::ReadFile()
 {
+  if (winqm && winqm->winopt && winqm->winopt->busy) return;
   char fileformat[MAXSTR];
   size_t i;
 
@@ -324,6 +326,7 @@ void Agave::ReadFile()
 
 bool Agave::OpenInputFile(const QString& fn,std::string& error)
 {
+  if (winqm && winqm->winopt && winqm->winopt->busy) { error="OPT is running: stop it first."; return false; }
   if (!GuiInput::Check(QFile::encodeName(fn).constData(),error)) return false;   // before any window is reset
   if (winqm && winqm->winscf) winqm->winscf->ResetForNewGeometry();
   if (viewer && viewer->plotter) viewer->plotter->Clear();

@@ -411,9 +411,9 @@ void Observatory::Install(Agave *a)
   QObject::connect(idle,&QTimer::timeout,header,&ObservatoryHeader::RefreshIdle);
   QObject::connect(idle,&QTimer::timeout,builder,[a,builder,scf](){
     QWidget *focus=QApplication::focusWidget();
-    if (!scf->Running() && !(focus && builder->isAncestorOf(focus))) builder->SyncFromModel();
+    if (!scf->Running() && !a->winqm->TaskRunning() && !(focus && builder->isAncestorOf(focus))) builder->SyncFromModel();
     a->wingeo->RefreshAxes();
-    if (!scf->Running()) a->wingeo->RefreshMarkers();   // basis/PROTON/HYDROGEN changes elsewhere
+    if (!scf->Running() && !a->winqm->TaskRunning()) a->wingeo->RefreshMarkers();   // basis/PROTON/HYDROGEN changes elsewhere
   });
   idle->start(1000);
   header->RefreshIdle();
