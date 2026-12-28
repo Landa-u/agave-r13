@@ -158,14 +158,9 @@ WinSCF::WinSCF( Agave *ix , QM *iqm)
   // 1: mermin
   const auto caption=[this](const QString& text,const char *name="MetricCaption"){
     QLabel *l=new QLabel(text,this); l->setObjectName(name); l->setWordWrap(!strcmp(name,"MetricCaption")); return l; };
-  Reflow *first=new Reflow; first->addWidget(caption(tr("1 · Mermin?"),"SectionHeader"),0);
-  QButtonGroup *choice=new QButtonGroup(this);
-  for (int i=0;i<2;++i)
-  {
-    merminButton[i]=new QToolButton(this); merminButton[i]->setText(i?tr("Yes"):tr("No")); merminButton[i]->setCheckable(true);
-    merminButton[i]->setObjectName(i?"MerminYes":"MerminNo"); merminButton[i]->setToolTip("MERMIN");
-    choice->addButton(merminButton[i]); first->addWidget(merminButton[i],0);
-  }
+  Reflow *first=new Reflow;
+  merminCheck=new QCheckBox(tr("Thermal occupation"),this);
+  merminCheck->setObjectName("MerminYes"); merminCheck->setToolTip("MERMIN"); first->addWidget(merminCheck,0);
   first->addWidget(new QWidget(this)); main->addLayout(first);
   main->addWidget(merminNote=caption(QString()));
   merminBox=new QWidget(this); QFormLayout *form=new QFormLayout(merminBox); form->setContentsMargins(0,0,0,0); form->setRowWrapPolicy(QFormLayout::WrapLongRows);
@@ -186,7 +181,7 @@ WinSCF::WinSCF( Agave *ix , QM *iqm)
   form->addRow(tr("Magnetization constraint"),spinConstraint);
   form->addRow(tr("Chemical potential alpha"),mu[0]); form->addRow(tr("Chemical potential beta"),mu[1]);
   main->addWidget(merminBox);
-  connect(merminButton[1],&QToolButton::toggled,this,&WinSCF::ApplyMermin);
+  connect(merminCheck,&QCheckBox::toggled,this,&WinSCF::ApplyMermin);
   // 2: metodo
   methodBox=new QComboBox(this); methodBox->setObjectName("ScfMethod"); methodBox->setToolTip("SCF");
   methodBox->addItems(QStringList() << "Hartree-Fock" << "Hartree-None" << "Dirac-VWN" << "Dirac-None" << "None-None");
@@ -285,7 +280,7 @@ void WinSCF::Sync()
   const QString method=qm->scf->method,ens=qm->scf->MerminEnsembleName();
   const bool adft=!method.startsWith("Hartree-",Qt::CaseInsensitive),macro=on && ens=="MACROCANON";
   const bool free=QString(qm->scf->MerminSpinConstraintName())=="FREE";
-  for (int i=0;i<2;++i) { QSignalBlocker b(merminButton[i]); merminButton[i]->setChecked(on==(i==1)); }
+  { QSignalBlocker b(merminCheck); merminCheck->setChecked(on); }
   const auto put=[](QDoubleSpinBox *w,double v){ QSignalBlocker b(w); if (!w->hasFocus()) w->setValue(v); };
   put(temperature,qm->scf->MerminTemperature()); put(mu[0],qm->scf->MerminChemicalPotential(ALPHA)); put(mu[1],qm->scf->MerminChemicalPotential(BETA));
   { QSignalBlocker b(ensemble); const int k=ensemble->findData(ens); if (k>=0) ensemble->setCurrentIndex(k); }
@@ -315,7 +310,7 @@ void WinSCF::ApplyMermin()
   qm->scf->SetMerminEnsemble(ensemble->currentData().toString().toLatin1().constData());
   qm->scf->SetMerminSpinConstraint(spinConstraint->currentText().toLatin1().constData());
   qm->scf->SetMerminChemicalPotential(mu[0]->value(),spinConstraint->currentText()=="FREE"?mu[0]->value():mu[1]->value());
-  qm->scf->SetMermin(merminButton[1]->isChecked());
+  qm->scf->SetMermin(merminCheck->isChecked());
   qm->setup=false;
   statusLabel->setText(tr("Theory parameters updated. Press Setup to rebuild the calculation."));
   Sync();
@@ -514,7 +509,7 @@ void WinSCF::SetRunningUI(bool on)
     pauseButton->setText(tr("Pause"));
   }
   pauseButton->setEnabled(on);
-  for (QWidget *w:{(QWidget*)merminButton[0],(QWidget*)merminButton[1],merminBox,(QWidget*)methodBox}) w->setEnabled(!on);
+  for (QWidget *w:{(QWidget*)merminCheck,merminBox,(QWidget*)methodBox}) w->setEnabled(!on);
   for (QAbstractButton *b:stability->buttons()) b->setEnabled(!on);
   stabilityEvery->setEnabled(!on && qm->scf->stability);
   convergenceButton->setEnabled(!on);

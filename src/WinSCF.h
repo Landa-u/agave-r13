@@ -106,7 +106,7 @@ class WinSCF : public QWidget
 
     vector<double> energies;
     GuiCriteria::Cells *cells;
-    QToolButton *merminButton[2];   // no, si
+    QCheckBox *merminCheck;
     QWidget *merminBox;
     QLabel *merminNote;
     QButtonGroup *stability;

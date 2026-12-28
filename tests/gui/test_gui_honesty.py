@@ -36,7 +36,7 @@ check('opening an input without MERMIN leaves Mermin off',not re.search(r'(?m)^M
 run('radial',[OPEN,{'do':'click','target':'text:Theory','modal':'accept','modal_set':{'TheoryGridRadial':'EULER-MACLAURIN'}},{'do':'save','file':str(W/'r.inp')}])
 check('radial grid set in Theory is saved',bool(re.search(r'(?m)^GRID_RADIAL EULER-MACLAURIN$',(W/'r.inp').read_text())),(W/'r.inp').read_text())
 
-run('off',[{'do':'open','file':str(W/'a.inp')},{'do':'set','target':'MerminNo','value':'true'},{'do':'save','file':str(W/'d.inp')}])
+run('off',[{'do':'open','file':str(W/'a.inp')},{'do':'set','target':'MerminYes','value':'false'},{'do':'save','file':str(W/'d.inp')}])
 d=(W/'d.inp').read_text()
 check('switching Mermin off leaves no key that turns it back on',not re.search(r'(?m)^(MERMIN ON|MERMIN_ENSEMBLE|SPIN_CONSTRAINT)',d),d)
 
