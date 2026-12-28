@@ -1021,3 +1021,8 @@ SCF algorithm	Algoritmo SCF
 Orbital stability	Estabilidad orbital
 Lowest eigenvalue of the orbital Hessian. STABLE does not prove the global minimum.	Autovalor más bajo del hessiano orbital. STABLE no demuestra el mínimo global.
 Not evaluated: the orbital Hessian needs a converged run with integer occupations.	No evaluada: el hessiano orbital requiere una corrida convergida con ocupaciones enteras.
+Fields	Campos
+Parameters	Parámetros
+Shape	Forma
+Colour	Color
+Draws the chosen field with these values.	Dibuja el campo elegido con estos valores.

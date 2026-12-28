@@ -219,7 +219,7 @@ WinPlot::WinPlot( Agave *iagv , Viewer* view)
   range->addWidget(pctB); range->addWidget(cminS); range->addWidget(cmaxS);
 
   // Light (contract 5.4): a view setting, never in the .agvchk; one gloss for every layer, the light follows the camera.
-  QGroupBox *lightBox = new QGroupBox(tr("Light"),this);
+  QWidget *lightBox = new QWidget(this);
   QGridLayout *lightLayout = new QGridLayout(lightBox);
   struct Knob { const char *name,*label,*unit; int lo,hi,start; };
   static const Knob knob[3]={{"LightGloss","Gloss","%",0,100,0},{"LightAzimuth","Azimuth","°",-90,90,45},{"LightElevation","Elevation","°",-90,90,35}};
@@ -378,9 +378,8 @@ WinPlot::WinPlot( Agave *iagv , Viewer* view)
 
   QVBoxLayout *mainLayout = new QVBoxLayout;
   mainLayout->addWidget( layerBox );
-  const auto heading=[this,mainLayout](const QString &text){
-    QLabel *l=new QLabel(text,this); l->setObjectName("SectionHeader"); l->setWordWrap(true); mainLayout->addWidget(l); };
-  heading(tr("1 · WHAT DO I WANT TO SEE?"));
+  const auto section=[this,mainLayout](const QString &title,bool open){
+    GuiSection *q=new GuiSection(title,open,this); q->col->setContentsMargins(0,4,0,4); mainLayout->addWidget(q); return q; };
   // The names are the keys Surface::FieldKind reads.
   NewList({"FUKUI REMOVAL","FUKUI ADDITION","FUKUI AVERAGE","FUKUI DUAL",
            "SOFTNESS REMOVAL","SOFTNESS ADDITION","SOFTNESS AVERAGE"},tr("Where does it react?"));
@@ -390,21 +389,22 @@ WinPlot::WinPlot( Agave *iagv , Viewer* view)
   NewList({"RESPONSE DENSITY","SPIN RESPONSE DENSITY","RESPONSE CHARGE DENSITY"},tr("How do they respond to a perturbation?"));
   NewList({"XC POTENTIAL","EPC POTENTIAL ELECTRON","EPC POTENTIAL PROTON",
            "EXTERNAL POTENTIAL","COULOMB POTENTIAL","LOCAL KS POTENTIAL"},tr("What potential do they feel?"));
-  for (GuiSection *q:questions) mainLayout->addWidget(q);
+  GuiSection *fields=section(tr("Fields"),true);
+  for (GuiSection *q:questions) fields->col->addWidget(q);
   fukuiNote=new QLabel(tr("Compute Fukui (ADPT) first."),questions[0]->body); fukuiNote->setObjectName("CritMod");
   fukuiNote->setWordWrap(true); questions[0]->col->insertWidget(0,fukuiNote);
   fieldReasons=new QLabel(this); fieldReasons->setObjectName("FieldReasons"); fieldReasons->setWordWrap(true); fieldReasons->setEnabled(false);
   reasonsSlot=new QWidget(this); (new QVBoxLayout(reasonsSlot))->setContentsMargins(0,0,0,0);
-  reasonsSlot->layout()->addWidget(fieldReasons); mainLayout->addWidget( reasonsSlot );
+  reasonsSlot->layout()->addWidget(fieldReasons); fields->col->addWidget( reasonsSlot );
   responseSummary=new QLabel(this); responseSummary->setObjectName("ResponseSummary"); responseSummary->setWordWrap(true);
-  mainLayout->addWidget( responseSummary );
+  fields->col->addWidget( responseSummary );
   copyKeys=new QPushButton(tr("Copy ADPT keys"),this); copyKeys->setObjectName("ResponseCopyKeys");
   connect(copyKeys,&QPushButton::clicked,this,[]{ QApplication::clipboard()->setText("ADPT ON\nADPT_SPECIES ELECTRON\nADPT_SPIN ALPHA\nADPT_ORBITALS HOMO,LUMO\n"); });
-  mainLayout->addWidget( copyKeys );
+  fields->col->addWidget( copyKeys );
   responseSummary->hide(); copyKeys->hide();
-  mainLayout->addWidget( orbBox );
+  section(tr("Parameters"),true)->col->addWidget( orbBox );
 
-  heading(tr("2 · HOW DO I SEE IT?"));
+  GuiSection *shape=section(tr("Shape"),true);
   QWidget *viewBox=new QWidget(this);
   Reflow *viewRow=new Reflow(viewBox); viewRow->setContentsMargins(0,0,0,0); viewRow->setSpacing(4);
   QButtonGroup *views=new QButtonGroup(this);
@@ -422,24 +422,31 @@ WinPlot::WinPlot( Agave *iagv , Viewer* view)
     connect(b,&QPushButton::clicked,this,[this,s](){
       typeSelector->setCurrentIndex(typeSelector->findText(typenames[s.type])); plotter->ChangeType(typenames[s.type]); });
   }
-  mainLayout->addWidget(viewBox);
+  shape->col->addWidget(viewBox);
   QWidget *addBox=new QWidget(this);
   Reflow *addRow=new Reflow(addBox); addRow->setContentsMargins(0,0,0,0);
-  QPushButton *plotB = new QPushButton(tr("Add layer"),addBox);
+  const QIcon apply=style()->standardIcon(QStyle::SP_DialogApplyButton);
+  QPushButton *plotB = new QPushButton(apply,tr("Add layer"),addBox);
   plotB->setObjectName("PlotBuild");
   plotB->setToolTip(tr("Draws the chosen field. It takes the place of the surface (or plane) of that particle."));
   connect( plotB, &QPushButton::clicked, this, &WinPlot::AddLayer);
   keepLayers=new QCheckBox(tr("keep the others"),addBox); keepLayers->setObjectName("PlotKeep");
   keepLayers->setToolTip(tr("Add without replacing the layer of that particle."));
   addRow->addWidget(plotB,0); addRow->addWidget(keepLayers);
-  mainLayout->addWidget(addBox);
+  SetupIso(shape->col);
+  QWidget *planeSlot=new QWidget(shape->body);   // the plane selectors, only for plane views
+  QVBoxLayout *planeCol=new QVBoxLayout(planeSlot); planeCol->setContentsMargins(0,0,0,0);
+  shape->col->addWidget(planeSlot); shape->col->addWidget(addBox);
 
-  heading(tr("3 · ISOSURFACE · how big?"));
-  SetupIso(mainLayout);
+  GuiSection *colour=section(tr("Colour"),true);
+  colour->col->addWidget( valBox );
+  QPushButton *colourB=new QPushButton(apply,tr("Apply"),colour->body); colourB->setObjectName("PlotApplyColour");
+  colourB->setToolTip(tr("Draws the chosen field with these values."));
+  connect(colourB,&QPushButton::clicked,this,&WinPlot::AddLayer);
+  colour->col->addWidget(colourB,0,Qt::AlignLeft);
 
-  heading(tr("4 · COLOUR · only colour on density, plane or contours"));
-  mainLayout->addWidget( valBox );
-
+  GuiSection *light=section(tr("Light"),false);
+  light->col->addWidget(lightBox);
   GuiSection *look=new GuiSection(tr("Appearance"),false,this);
   QWidget *drawBox=new QWidget(look->body);
   Reflow *draw=new Reflow(drawBox); draw->setContentsMargins(0,0,0,0);
@@ -447,15 +454,15 @@ WinPlot::WinPlot( Agave *iagv , Viewer* view)
     QWidget *cell=new QWidget(drawBox); QHBoxLayout *h=new QHBoxLayout(cell); h->setContentsMargins(0,0,0,0);
     h->addWidget(new QLabel(label,cell)); h->addWidget(w,1); draw->addWidget(cell); };
   pair(tr("Style:"),styleSelector); pair(tr("Line:"),lineS); pair(tr("Point:"),psS);
-  look->col->addWidget(drawBox); look->col->addWidget(lightBox);
+  look->col->addWidget(drawBox);
   GuiSection *image=new GuiSection(tr("Image"),false,this);
   image->col->addWidget(imageBox);
   mainLayout->addWidget(look); mainLayout->addWidget(image);
 
   // una isosuperficie de un solo color no usa MIN/MAX
-  const auto dim=[this,valBox,views](int){
+  const auto dim=[this,valBox,views,colourB](int){
     const QString type=typeSelector->currentText();
-    valBox->setEnabled(type!=typenames[ISO]);
+    valBox->setEnabled(type!=typenames[ISO]); colourB->setEnabled(type!=typenames[ISO]);
     cstepS->setEnabled(type==typenames[CONTOUR]);
     stepRow->setVisible(type==typenames[CONTOUR]);
     if (QAbstractButton *b=views->button(typeSelector->currentIndex())) b->setChecked(true);
@@ -464,7 +471,7 @@ WinPlot::WinPlot( Agave *iagv , Viewer* view)
   stepRow->setVisible(typeSelector->currentText()==typenames[CONTOUR]);
 
   for (QWidget *box:{imageBox,orbBox,valBox}) GuiReflow::Rewrap(box);   // gate 1366×768: two columns only when they fit
-  SetupBox( mainLayout );
+  SetupBox( mainLayout , planeCol );
   setLayout( mainLayout );
   setWindowTitle(tr( "Plot Controls" ));
 
@@ -893,7 +900,7 @@ void WinPlot::ChangeLineWidth( int lw )
 void WinPlot::ChangePointSize( int ps ) 
 { point_size = ps; }
 
-void WinPlot::SetupBox( QVBoxLayout *mainLayout )
+void WinPlot::SetupBox( QVBoxLayout *mainLayout , QVBoxLayout *planeCol )
 {
   GuiSection *boxFold=new GuiSection(tr("Box"),false,this);
   QWidget *cube = new QWidget( boxFold->body );
@@ -922,8 +929,7 @@ void WinPlot::SetupBox( QVBoxLayout *mainLayout )
   std::copy(start,start+12,lattice);
 
   // Plane (gate U3c-4b): XY, XZ or YZ of the frame of the box at one of its grid layers; the frame is the laboratory or three atoms.
-  GuiSection *planeFold=new GuiSection(tr("Plane"),false,this);
-  QWidget *plane = new QWidget( planeFold->body );
+  QWidget *plane = new QWidget( planeCol->parentWidget() );
   QGridLayout *planeLayout = new QGridLayout( plane );
   planeC = new QComboBox( plane ); planeC->setObjectName("PlaneAxis");
   for (const char *name:planenames) planeC->addItem( name );
@@ -945,10 +951,10 @@ void WinPlot::SetupBox( QVBoxLayout *mainLayout )
   }
   atomsRow->addStretch(1);
   planeLayout->addWidget( new QLabel(tr("Plane")) , 0 , 0 ); planeLayout->addWidget( planeC , 0 , 1 );
-  planeLayout->addWidget( planeSlider , 0 , 2 ); planeLayout->addWidget( planePosS , 0 , 3 );
-  planeLayout->addWidget( new QLabel(tr("Frame")) , 1 , 0 ); planeLayout->addWidget( frameC , 1 , 1 );
-  planeLayout->addLayout( atomsRow , 1 , 2 , 1 , 2 );
-  planeLayout->setColumnStretch( 2 , 1 ); planeLayout->setRowStretch( 2 , 1 );
+  planeLayout->addWidget( planePosS , 0 , 2 , 1 , 2 ); planeLayout->addWidget( planeSlider , 1 , 0 , 1 , 4 );
+  planeLayout->addWidget( new QLabel(tr("Frame")) , 2 , 0 ); planeLayout->addWidget( frameC , 2 , 1 );
+  planeLayout->addLayout( atomsRow , 2 , 2 , 1 , 2 );
+  planeLayout->setColumnStretch( 2 , 1 ); planeLayout->setRowStretch( 3 , 1 );
   GuiReflow::Rewrap( plane );
   connect(planeC,QOverload<int>::of(&QComboBox::activated),this,[this](int p){ MovePlane(PlaneDefault(PlaneNormal(p))); });
   connect(planeSlider,&QSlider::valueChanged,this,[this](int k){
@@ -957,11 +963,11 @@ void WinPlot::SetupBox( QVBoxLayout *mainLayout )
   connect(planeSlider,&QSlider::sliderReleased,this,[this](){ plotter->plane_preview=false; viewer->Redraw(); });
   connect(planePosS,QOverload<double>::of(&QDoubleSpinBox::valueChanged),this,&WinPlot::MovePlane);
   connect(frameC,QOverload<int>::of(&QComboBox::activated),this,[this](int){ FrameChanged(); });
-  planeFold->col->addWidget( plane );
-  mainLayout->addWidget( boxFold ); mainLayout->addWidget( planeFold );
-  const auto planar=[this,planeFold](int){
+  planeCol->addWidget( plane );
+  mainLayout->addWidget( boxFold );
+  const auto planar=[this,planeCol](int){
     const QString type=typeSelector->currentText();
-    planeFold->setVisible(type==typenames[CONTOUR] || type==typenames[COLOURED_PLANE]); };
+    planeCol->parentWidget()->setVisible(type==typenames[CONTOUR] || type==typenames[COLOURED_PLANE]); };
   connect(typeSelector,QOverload<int>::of(&QComboBox::currentIndexChanged),this,planar); planar(0);
 
   plotter->grid->SetLattice(lattice,meshS->value());

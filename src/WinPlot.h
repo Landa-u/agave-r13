@@ -166,7 +166,7 @@ class WinPlot : public QWidget
   protected:
 
     void NewList( const QStringList& , const QString& );
-    void SetupBox( QVBoxLayout* );
+    void SetupBox( QVBoxLayout* , QVBoxLayout* );
     bool event( QEvent* ) override;
 
     QStringList Channels(const QString&,int,QString *why=0) const;   // of a field for a species type, as the selector names them
