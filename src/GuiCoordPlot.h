@@ -36,7 +36,7 @@ protected:
     const auto pad=[](double& a,double& b){ if (b-a<1e-6) { a-=0.01; b+=0.01; } };
     const double emin=e0,span=(e1-e0)*627.5095;
     pad(x0,x1);
-    const QRectF box(64,34,width()-78,height()-68);
+    const QRectF box(64,44,width()-78,height()-78);
     const double low=two?y0:0.0;
     double high=two?y1:span;
     double a=low; pad(a,high);
@@ -47,7 +47,7 @@ protected:
     p.drawText(QRectF(box.left(),box.bottom()+16,box.width(),14),Qt::AlignHCenter,xName);
     p.drawText(QRectF(0,box.top()-4,60,14),Qt::AlignRight,QString::number(high,'f',two?3:2));
     p.drawText(QRectF(0,box.bottom()-10,60,14),Qt::AlignRight,QString::number(a,'f',two?3:2));
-    p.drawText(QRectF(2,0,width()-4,30),Qt::AlignLeft,two?yName+"\n"+tr("E − Emin: 0 (blue) to %1 kcal/mol (red)").arg(span,0,'f',2)
+    p.drawText(QRectF(2,0,width()-4,38),Qt::AlignLeft,two?yName+"\n"+tr("E − Emin: 0 (blue) to %1 kcal/mol (red)").arg(span,0,'f',2)
                                                      :tr("E − Emin / kcal mol⁻¹"));
     const auto value=[&](const Point& q){ return at(q.x,two?q.y:(q.e-emin)*627.5095); };
     if (!grid || !two)
@@ -92,7 +92,8 @@ public:
   void Add(const OptSnapshot& s)
   {
     scanning=s.point>0;
-    for (int i=0;i<2 && i<s.axes.size();++i) if (edit[i]->text().isEmpty()) edit[i]->setText(s.axes[i]);   // los ejes del scan
+    if (!steps.empty() && (s.point<steps.back().point || s.axes!=steps.back().axes)) steps.clear();   // otro barrido
+    if (scanning && s.axes!=filled) { filled=s.axes; for (int i=0;i<2;++i) edit[i]->setText(s.axes.value(i)); }   // los ejes del scan
     if (scanning && !steps.empty() && steps.back().point==s.point) steps.back()=s; else steps.push_back(s);
     Draw();
   }
@@ -100,6 +101,7 @@ public:
 private:
   std::vector<OptSnapshot> steps;
   bool scanning=false;
+  QStringList filled;
   static bool Axis(const QString& text,ScanAxis& a,int natoms)
   {
     const QStringList parts=text.simplified().split(' ',Qt::SkipEmptyParts);
