@@ -945,6 +945,24 @@ void JobManager::Load()
       if(!ok){cerr<<"INPUT ERROR: ADPT_ORBITALS takes HOMO, LUMO or one-based orbital numbers, comma separated."<<endl;input_valid=false;break;}
       adpt_orbitals=v;
     }
+    else if(strncasecmp(key,"TD_",3)==0 || strcasecmp(key,"TDDFT")==0) {
+      string v;if(!(f>>v)){input_valid=false;break;}
+      TDOptions &td=tddft_options;
+      auto is=[&](const char* w){ return strcasecmp(v.c_str(),w)==0; };
+      auto real=[&](double &x){ char* e;x=strtod(v.c_str(),&e);return !*e && x>0.0; };
+      auto whole=[&](int &x){ char* e;long n=strtol(v.c_str(),&e,10);x=n;return !*e && n>0 && n<1000000; };
+      bool ok=true;
+      if(strcasecmp(key,"TDDFT")==0) tddft_requested=is("ON")||is("TRUE")||is("YES")||is("1");
+      else if(strcasecmp(key,"TD_APPROX")==0) { td.tda=is("TDA"); ok=td.tda||is("CASIDA"); }
+      else if(strcasecmp(key,"TD_SPIN")==0) { td.triplet=is("TRIPLET"); ok=td.triplet||is("SINGLET"); }
+      else if(strcasecmp(key,"TD_NSTATES")==0) ok=whole(td.nstates);
+      else if(strcasecmp(key,"TD_MAX_ITER")==0) ok=whole(td.max_iter);
+      else if(strcasecmp(key,"TD_TOLERANCE")==0) ok=real(td.tolerance);
+      else if(strcasecmp(key,"TD_ORTHO_TOL")==0) ok=real(td.ortho_tol);
+      else if(strcasecmp(key,"TD_ALPHA_TOL")==0) ok=real(td.alpha_tol);
+      else ok=false;
+      if(!ok){cerr<<"INPUT ERROR: invalid TD-DFT setting "<<key<<" "<<v<<endl;input_valid=false;break;}
+    }
     else if(strcasecmp(key,"DIAGONAL_G1PP")==0) {
       string v;if(!(f>>v)||(strcasecmp(v.c_str(),"ON")!=0&&strcasecmp(v.c_str(),"OFF")!=0)){input_valid=false;break;}
       diagonal_g1pp=strcasecmp(v.c_str(),"ON")==0;
@@ -1324,6 +1342,9 @@ void JobManager::DumpState(ostream& out) const
       << "angular_cluster_fractions =" << [&]{string s;for(double x:cluster_options.fractions)s+=" "+to_string(x);return s;}() << "\n"
       << "delta_scf = " << B(delta_scf) << " " << (delta_add?"ADD":"REMOVE") << " " << delta_spin << "\n"
       << "save_all = " << B(save_all) << " " << B(save_all_zip) << "\n"
+      << "tddft = " << B(tddft_requested) << " " << tddft_options.tda << " " << tddft_options.triplet << " "
+      << tddft_options.nstates << " " << tddft_options.max_iter << " " << tddft_options.tolerance << " "
+      << tddft_options.ortho_tol << " " << tddft_options.alpha_tol << "\n"
       << "adpt = " << B(adpt_requested) << " " << adpt_type << " " << adpt_spin << " " << adpt_orbitals << " " << B(adpt_polar) << " " << sys->adpt_kernel_rho_min << "\n"
       << "diagonal_g1pp = " << B(diagonal_g1pp) << " " << diagonal_method << " " << diagonal_spin << " " << diagonal_orbital << "\n"
       << "angular_lmax = " << angular_lmax << "\n"
@@ -1559,6 +1580,17 @@ void JobManager::Run()
          << " certification=" << (qm->mppt->LastRunCertified()?"CERTIFIED":"NOT_CERTIFIED")
          << " status=" << qm->mppt->LastStatus() << endl;
     qm->scf->SaveResults(result_base);
+  }
+
+  if (tddft_requested)
+  {
+    if (opt_requested || md.requested || irc.requested)
+      cout << "TDDFT: NOT STARTED: fixed nuclei only; remove OPT, MD and IRC." << endl;
+    else
+    {
+      const bool done=qm->tddft->Run(tddft_options,result_base);
+      cout << "TDDFT POSTPROCESS: " << (done?"COMPLETED":"FAILED") << endl;
+    }
   }
 
   if (adpt_requested)

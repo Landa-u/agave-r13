@@ -37,6 +37,14 @@ class Shell;
 class SQC;
 class System;
 
+// opciones de la respuesta lineal (claves TD_*)
+struct TDOptions
+{
+  bool tda=false,triplet=false;
+  int nstates=10,max_iter=100;
+  double tolerance=1.0e-5,ortho_tol=1.0e-8,alpha_tol=1.0e-4;
+};
+
 class TDDFT
 {
   public:
@@ -56,6 +64,9 @@ class TDDFT
     void Initialize(void);
     void States(void);
     void Step(void);
+
+    // casida o tda sobre el scf actual; false: rechazado o sin certificar
+    bool Run(const TDOptions&,const char*);
 
   protected:
 
