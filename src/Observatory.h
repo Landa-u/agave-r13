@@ -180,6 +180,7 @@ class TelemetryPanel : public QWidget
     void AddFrames(QWidget*);   // 3D frames of the SCF, shown only
     void SetLocked(bool);   // a task runs: thresholds cannot be edited
     // Also rebuilds the metric choices like WinSCF::UpdateMetricChoices.
+    void SetUsed(int potential,bool stability,const QString& used);
     void SetTolerances(double energy,double residual,double density,
                        double fit,double minmax,bool adft,
                        double orth,double idem,double sym,int charge=0);
@@ -227,7 +228,7 @@ class TelemetryPanel : public QWidget
     CritRow MakeRow(QGridLayout*,int line,const QString& label,const char *key,QWidget *parent,const char *input=0,QLabel *error=0);
     GuiCriteria::Cells *cells;
     CritRow rows[6];   // |dE|, residual, block residual, density, ADFT fit, Min-Max
-    CritRow certRows[6];   // orthonormality, idempotency, symmetry, streak, spin contamination, particles
+    CritRow certRows[7];   // orthonormality, idempotency, symmetry, streak, spin contamination, particles, stability
     CritRow optRows[4];   // max force, RMS force, max displacement, RMS displacement
     CritRow angRows[2];   // grid error, terms passing
     CritRow mp2Rows[6];   // min |denominator|, max |amplitude|, small denominators, spin contamination, sector sum, HF stability
@@ -251,6 +252,8 @@ class TelemetryPanel : public QWidget
     void SetRow(CritRow&,double value,double tolerance,bool halted);
     void SetScfRows(const SCFSnapshot&,bool halted);
     void SetCert(const SCFSnapshot&,bool halted);
+    void ShowCrit(CritRow&,const char *input,bool on);
+    QLabel *usedLabel;
     void ResetRow(CritRow&);
     CycleChart *convergenceChart,*phiChart,*adftBounds,*energyChart;
     CycleChart *optRatios,*optGap;

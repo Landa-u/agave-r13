@@ -1018,3 +1018,6 @@ Energy of each OPT step (Eh).	Energía de cada paso de OPT (Eh).
 Conservación: Σf es lo que gana o pierde cada especie; 1 en la perturbada y 0 en las demás.	Conservación: Σf es lo que gana o pierde cada especie; 1 en la perturbada y 0 en las demás.
 Model	Modelo
 SCF algorithm	Algoritmo SCF
+Orbital stability	Estabilidad orbital
+Lowest eigenvalue of the orbital Hessian. STABLE does not prove the global minimum.	Autovalor más bajo del hessiano orbital. STABLE no demuestra el mínimo global.
+Not evaluated: the orbital Hessian needs a converged run with integer occupations.	No evaluada: el hessiano orbital requiere una corrida convergida con ocupaciones enteras.

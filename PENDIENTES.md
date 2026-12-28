@@ -20,7 +20,6 @@ informe de métodos quedan en `R10_1` (`INFORME_METODOS.pdf`). Contratos de R13:
 
 ## 2. Notas del usuario sobre la GUI (`diseno_gui/NOTAS_USUARIO.md`)
 Comparar primero con lo que ya trae la unión de `visualizacion`.
-- [ ] Telemetry: 16.
 - [ ] OPT: 12 (energía contra coordenadas, camino y barrido).
 - [ ] Properties/ADPT: 13 (dipolo y alfa didácticos).
 - [ ] Visualización: 21 (ya sin Ajustes, Ajustar, Calcular campo, Vista automática ni mín–máx; Estado final/inicial se queda; faltan secciones plegables, iconos de aplicar en Forma y Color, y quitar Plano junto a Caja).

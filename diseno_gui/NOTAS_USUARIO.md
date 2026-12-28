@@ -71,7 +71,6 @@ Properties y Angular:
 13. Momento dipolar y polarizabilidad: representación didáctica (flecha del dipolo; elipsoide de α; densidad inducida por el campo). Hoy: el dipolo por especie solo se imprime en batch (`JobManager.cpp:1570`) y α es una tabla en ADPT; no hay visualización en el visor.
 
 ### Segunda tanda (2026-12-28; entre paréntesis, el número que dio el usuario)
-16 (10). Telemetry SCF, «Convergencia y certificación»: los datos dependen de lo usado (HF/DFT/ADFT, potencial, algoritmo de G⁻¹, algoritmo SCF, grid); certificar también los criterios que dependan de ello.
 21 (15). Visualización: como Input Builder, secciones desplegables que se puedan cerrar (campos, parámetros, forma, color). Quitar «qué superficie» y «no cambia la forma»; min-max sirve poco. Luz, Imagen, Ajustes y Caja; desaparece «Plano» junto a Caja. Forma y Color con icono propio de aplicar que genera la superficie con los valores actuales. En Ajustes quitar: Vista automática, final-inicial, campos final/actual, Ajustar y Calcular campo.
 
 

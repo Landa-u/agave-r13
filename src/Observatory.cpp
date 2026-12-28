@@ -359,6 +359,22 @@ void Observatory::Install(Agave *a)
                                a->qm->adft!=0,a->qm->scf->orthonormality_tolerance,
                                a->qm->scf->idempotency_tolerance,a->qm->scf->symmetry_tolerance,
                                int(std::lround(a->qm->sys->TotalSystemCharge())));
+    if (on && a->qm && a->qm->scf)
+    {
+      QM *q=a->qm; const bool adft=q->adft!=0; const int algorithm=q->scf->stability;
+      const char *names[3]={QT_TRANSLATE_NOOP("TelemetryPanel","Diagonalization"),QT_TRANSLATE_NOOP("TelemetryPanel","Diagonalization and check stability"),
+                            QT_TRANSLATE_NOOP("TelemetryPanel","Second order with orbital Hessian")};
+      QStringList used(q->scf->method);
+      if (adft)
+      {
+        used << QString("grid %1x%2 %3").arg(q->grid_radial).arg(q->grid_angular).arg(q->GridRadialName());
+        QString solver=QString("G⁻¹ %1").arg(q->sys->GMatrixSolverName());
+        if (q->sys->CertifyGSolver()) solver+=QString(" (|G G⁻¹ G − G| = %1)").arg(q->sys->g_reconstruction_error,0,'e',1);
+        used << solver;
+      }
+      used << TelemetryPanel::tr(names[algorithm]);
+      telemetry->SetUsed(q->scf->PotentialKind(),algorithm>0,used.join(QString::fromUtf8(" · ")));
+    }
     telemetry->OnRunState(on);
   });
   WinOPT *opt=a->winqm->winopt;
@@ -893,9 +909,11 @@ TelemetryPanel::TelemetryPanel(Agave *agv,std::function<void()> changed,QWidget 
   Head(kg,1,cert);
   const struct { const char *label,*key,*in; } kc[6]={{"Orthonormality","orthonormality","ORTHONORMALITY_TOLERANCE"},{"Idempotency","idempotency","IDEMPOTENCY_TOLERANCE"},
     {"Symmetry","symmetry","SYMMETRY_TOLERANCE"},{"Streak","SCF_STREAK","SCF_STREAK"},{"Contaminación de espín","spin_contamination","SPIN_CONTAMINATION_TOLERANCE"},{"|N−N₀| particles","particles","PARTICLE_TOLERANCE"}};
-  QLabel *cerr2=ErrorLine(kg,8,cert);
+  QLabel *cerr2=ErrorLine(kg,9,cert);
   for (int i=0;i<6;++i) certRows[i]=MakeRow(kg,i+2,tr(kc[i].label),kc[i].key,cert,kc[i].in,cerr2);
-  kg->setRowStretch(18,1);
+  certRows[6]=MakeRow(kg,8,tr("Orbital stability"),"SCF_STABILITY",cert);
+  usedLabel=Caption(QString(),cert); usedLabel->setObjectName("MetricCaption"); usedLabel->setWordWrap(true); kg->addWidget(usedLabel,20,0,1,5);
+  kg->setRowStretch(21,1);
   row->addWidget(cert,3);
 
   // PROOF STREAM
@@ -1156,9 +1174,25 @@ void TelemetryPanel::SetTolerances(double e,double r,double d,double fit,double 
   tolO=std::max(1e-300,orth); tolI=std::max(1e-300,idem); tolS=std::max(1e-300,sym);
   tolE=std::max(1e-300,e); tolR=std::max(1e-300,r); tolD=std::max(1e-300,d);
   tolF=std::max(1e-300,fit); tolM=std::max(1e-300,minmax);
-  for (int i=4;i<6;++i) for (QWidget *w:{(QWidget*)rows[i].name,(QWidget*)rows[i].value,(QWidget*)rows[i].badge}) w->setEnabled(adft);   // dimmed when the run is not ADFT
+  ShowCrit(rows[4],"FIT_TOLERANCE",adft); ShowCrit(rows[5],"MINMAX_TOLERANCE",adft);
   adftCard->setVisible(adft);
   RedrawConvergence();
+}
+
+void TelemetryPanel::ShowCrit(CritRow& r,const char *input,bool on)
+{
+  if (input) cells->ShowRow(input,on);
+  for (QWidget *w:{(QWidget*)r.name,(QWidget*)r.value,(QWidget*)r.badge}) w->setVisible(on);
+}
+
+// lo que se uso decide que criterios hay
+void TelemetryPanel::SetUsed(int kind,bool stability,const QString& used)
+{
+  const char *delta[3]={"ΔΦ = ΔE / Eh","ΔΦ = ΔA / Eh","ΔΦ = ΔΩ / Eh"};
+  rows[0].name->setText(QString::fromUtf8(delta[kind]));
+  ShowCrit(certRows[1],"IDEMPOTENCY_TOLERANCE",kind==0);   // no aplica con ocupacion termica
+  ShowCrit(certRows[6],0,stability);
+  usedLabel->setText(used);
 }
 
 // Mid-run an unmet criterion is PARTIAL (still iterating); once the run halts it is NOT CERTIFIED.
@@ -1342,6 +1376,10 @@ void TelemetryPanel::SetCert(const SCFSnapshot& s,bool halted)
   k.badge->setProperty("reason",tr("%1 consecutive passing cycles of the %2 required.").arg(s.streak).arg(s.streak_required));
   Repolish(k.value); Repolish(k.badge);
   if (s.particle_error>=0.0) SetRow(certRows[5],s.particle_error,s.particle_tolerance,halted);
+  CritRow& h=certRows[6];
+  if (s.stability_state.isEmpty()) { ResetRow(h); h.badge->setProperty("reason",tr("Not evaluated: the orbital Hessian needs a converged run with integer occupations.")); }
+  else SetState(h,s.stability_state,s.stability_state=="STABLE"?CRIT_CERTIFIED:s.stability_state=="UNSTABLE"?CRIT_NOT_CERTIFIED:CRIT_PARTIAL,
+    tr("Lowest eigenvalue of the orbital Hessian. STABLE does not prove the global minimum."));
   CritRow& c=certRows[4];   // informative like the scf_criteria row: contamination warns (PARTIAL), it never fails
   if (s.spin_contamination<0.0) { ResetRow(c); c.badge->setProperty("reason",tr("Evaluated when the SCF converges.")); }
   else SetState(c,QString::number(s.spin_contamination,'e',2),s.spin_contamination<=s.spin_tolerance?CRIT_INFO:CRIT_PARTIAL,
