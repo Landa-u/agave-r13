@@ -12,9 +12,12 @@
 </qresource>
 <qresource prefix="/eq">
   <file alias="cdft_potencial.png">equations/cdft_potencial.png</file>
+  <file alias="cdft_koopmans.png">equations/cdft_koopmans.png</file>
+  <file alias="cdft_adpt_ia.png">equations/cdft_adpt_ia.png</file>
   <file alias="cdft_dureza.png">equations/cdft_dureza.png</file>
   <file alias="cdft_locales.png">equations/cdft_locales.png</file>
   <file alias="cdft_electro.png">equations/cdft_electro.png</file>
+  <file alias="cdft_gran.png">equations/cdft_gran.png</file>
   <file alias="adpt_respuesta.png">equations/adpt_respuesta.png</file>
   <file alias="adpt_nucleo.png">equations/adpt_nucleo.png</file>
   <file alias="adpt_acople.png">equations/adpt_acople.png</file>

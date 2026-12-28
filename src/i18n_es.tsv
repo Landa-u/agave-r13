@@ -1016,3 +1016,4 @@ One ± isovalue: 85 percent of the weight of both phases; also the colour range 
 cycles %1 · last %2 s · mean %3 s	ciclos %1 · último %2 s · media %3 s
 Energy per cycle: E, or Φ with thermal occupation.	Energía por ciclo: E, o Φ con ocupación térmica.
 Energy of each OPT step (Eh).	Energía de cada paso de OPT (Eh).
+Conservación: Σf es lo que gana o pierde cada especie; 1 en la perturbada y 0 en las demás.	Conservación: Σf es lo que gana o pierde cada especie; 1 en la perturbada y 0 en las demás.

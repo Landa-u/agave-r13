@@ -1,4 +1,5 @@
 #if not defined(BATCH)
+#include <GuiFitTabs.h>
 #include <cmath>
 #include <QtWidgets>
 #include <ADPT.h>
@@ -44,7 +45,8 @@ WinADPT::WinADPT( Agave *ix , QM *iqm ) : QWidget( 0 )
   status=new QLabel(tr("Elige la especie y el espín cuyo HOMO y LUMO se perturban."),this);
   status->setObjectName("ConceptualStatus");status->setWordWrap(true);lay->addWidget(status);
 
-  QTabWidget *tabs=new QTabWidget(this);
+  QTabWidget *tabs=new FitTabs;
+  connect(tabs,&QTabWidget::currentChanged,this,[tabs](){ tabs->updateGeometry(); });
   QWidget *cd=new QWidget(this);QVBoxLayout *cl=new QVBoxLayout(cd);cl->setContentsMargins(2,4,2,0);   // el dock mide 30 % de 1366: cada píxel cuenta para las columnas
   tree=new QTreeWidget(cd);tree->setObjectName("ConceptualTree");tree->setColumnCount(5);
   tree->setHeaderLabels({tr("Descriptor"),tr("Definición"),tr("ADPT"),tr("ΔSCF"),tr("Koopmans")});
@@ -61,11 +63,13 @@ WinADPT::WinADPT( Agave *ix , QM *iqm ) : QWidget( 0 )
   species->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);species->horizontalHeader()->setMinimumSectionSize(20);
   species->verticalHeader()->hide();species->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
   for(QTableWidget *t:{atoms,species}) t->setStyleSheet("QTableView::item{padding:4px 2px;} QHeaderView::section{padding:5px 3px;}");   // el tema pone 8 px por lado: no caben 7 columnas en el dock
-  cl->addWidget(species);cl->addStretch(1);
+  QLabel *cons=new QLabel(tr("Conservación: Σf es lo que gana o pierde cada especie; 1 en la perturbada y 0 en las demás."),cd);
+  cons->setObjectName("MetricCaption");cons->setWordWrap(true);cl->addWidget(cons);
+  cl->addWidget(species);
   cl->insertWidget(0,Equation::Header(tr("DFT conceptual"),tr("Descriptores globales y locales del conjunto canónico y gran canónico (Geerlings 2003). Los valores ADPT salen de la respuesta de la densidad auxiliar; ΔSCF, de diferencias de energía entre cálculos SCF con N−1 y N+1 partículas; Koopmans, de los orbitales congelados."),cd));
   { QVBoxLayout *g=new QVBoxLayout;g->setSpacing(2);   // una columna: cada ecuación se reduce al ancho del dock
     // orden del esquema 4 de geerlings 2003, p. 1799: μ, η, f(r); ω; luego adpt
-    for(const char*k:{"cdft_potencial","cdft_dureza","cdft_locales","cdft_electro","adpt_respuesta","adpt_fukui"}) g->addWidget(Equation::Block(k,cd));
+    for(const char*k:{"cdft_potencial","cdft_koopmans","cdft_adpt_ia","cdft_dureza","cdft_locales","cdft_electro","cdft_gran","adpt_respuesta","adpt_fukui"}) g->addWidget(Equation::Block(k,cd));
     cl->insertLayout(1,g); }
   tabs->addTab(cd,tr("DFT conceptual"));
 
@@ -222,7 +226,7 @@ void WinADPT::ComputeConceptual()
   row(can,"A","E(N) − E(N+1)",fe(cs.A),dA?fe(Ad):nd,fe(-cs.eps_lumo));
   row(can,"ρ(r)  "+where("Densities"),"(δE/δv(r))_N","","","");
   row(can,tr("Orden 2 · eV"),"","","","");
-  row(can,"2η","(∂²E/∂N²)_v",fe(2.0*eta),dBoth?fe(2.0*etad):nd,fe(2.0*etak));
+  row(can,"S⁻¹","2η = (∂²E/∂N²)_v",fe(2.0*eta),dBoth?fe(2.0*etad):nd,fe(2.0*etak));
   row(can,"η","½ ∂²E/∂N² = (I−A)/2",fe(eta),dBoth?fe(etad):nd,fe(etak));
   row(can,"f(r)  "+where("Response · FUKUI"),"(∂ρ/∂N)_v = ∂μ/∂v(r)","","","");
   row(can,"χ(r,r')  "+tr("no calculado"),"δ²E/δv δv'","","","");
@@ -257,7 +261,7 @@ void WinADPT::ComputeConceptual()
     species->setItem(js,1,new QTableWidgetItem(fa(cs.trace_m[js])));
     species->setItem(js,2,new QTableWidgetItem(fa(cs.trace_p[js])));
   }
-  for(QTableWidget *t:{atoms,species}) t->setFixedHeight(t->horizontalHeader()->sizeHint().height()+t->rowCount()*t->verticalHeader()->defaultSectionSize()+4);   // todas las filas, sin barra propia
+  for(QTableWidget *t:{atoms,species}) t->setFixedHeight(t->horizontalHeader()->sizeHint().height()+(t->rowCount()?t->rowCount()*t->rowHeight(0):0)+2*t->frameWidth());
   QString msg=tr("Especie perturbada: %1, espín %2. Energías en eV.")
       .arg(qm->sys->species[sa]->type==ELECTRON?"electrón":(qm->sys->species[sa]->type==PROTON?"protón":qm->sys->species[sa]->type==POSITRON?"positrón":QString("hidrógeno (átomo %1)").arg(qm->sys->species[sa]->hydrogen_atom_index+1))).arg(spina==0?"α":"β");
   if(wantDelta && !deltaOk) msg+=tr(" ΔSCF falló: %1.").arg(deltaNote);

@@ -15,9 +15,12 @@ OUT = os.path.join(ROOT, "src", "equations")
 EQ = [
  # DFT conceptual, en el orden de la jerarquía de derivadas de E[N,v(r)] (Geerlings 2003, Esquema 4, p. 1799): μ, η, f(r); ω derivado
  ("cdft_potencial", "Potencial químico y energías de ionización y afinidad", r"\mu=\left(\frac{\partial E}{\partial N}\right)_v=-\frac{I+A}{2},\quad I=E(N-1)-E(N),\quad A=E(N)-E(N+1)"),
+ ("cdft_koopmans", "I y A por Koopmans (orbitales congelados)", r"I\approx-\varepsilon_{\mathrm{HOMO}},\quad A\approx-\varepsilon_{\mathrm{LUMO}},\quad \mu\approx\frac{\varepsilon_{\mathrm{HOMO}}+\varepsilon_{\mathrm{LUMO}}}{2}"),
+ ("cdft_adpt_ia", "I y A en ADPT (con relajación)", r"I=-\varepsilon_{H}+\frac{1}{2}\frac{\partial\varepsilon_{H}}{\partial n_{H}},\qquad A=-\varepsilon_{L}-\frac{1}{2}\frac{\partial\varepsilon_{L}}{\partial n_{L}}"),
  ("cdft_dureza", "Dureza y blandura globales", r"\eta=\frac{1}{2}\left(\frac{\partial^2 E}{\partial N^2}\right)_v=\frac{I-A}{2},\qquad S=\frac{1}{2\eta}"),
  ("cdft_locales", "Función de Fukui y blandura local", r"f^{\pm}(\mathbf{r})=\left(\frac{\partial\rho(\mathbf{r})}{\partial N}\right)^{\pm}_v,\qquad s^{\pm}(\mathbf{r})=S\,f^{\pm}(\mathbf{r})"),
  ("cdft_electro", "Electrofilicidad y transferencia máxima", r"\omega=\frac{\mu^2}{4\eta},\qquad \Delta N_{\max}=-\frac{\mu}{2\eta}"),
+ ("cdft_gran", "Conjunto gran canónico", r"\Omega=E-\mu N,\quad N=-\left(\frac{\partial\Omega}{\partial\mu}\right)_v,\quad S=\left(\frac{\partial N}{\partial\mu}\right)_v=\frac{1}{2\eta},\quad s=S\,f"),
  # ADPT
  ("adpt_respuesta", "Respuesta de la densidad auxiliar", r"\left(\frac{1}{2}\mathbf{G}-\mathbf{A}\,\mathbf{M}\right)\mathbf{x}^{(\lambda)}=\mathbf{b}^{(\lambda)}"),
  ("adpt_nucleo", "Núcleo de intercambio-correlación", r"\mathbf{M}=\mathbf{1}+\mathbf{G}^{-1}\mathbf{f}_{xc}"),
