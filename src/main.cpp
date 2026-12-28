@@ -377,16 +377,6 @@ int main(int argc, char **argv)
         QMetaObject::invokeMethod(tel, "ShowPropagator", Q_ARG(QString, QString::fromLocal8Bit(base) + "_gone")); report("g1pp-gone");   // no tables: the view empties and the tab stays
         std::cerr << "G1 gone poles " << bars->Poles() << " rows " << table->rowCount() << " selected " << bars->Selected() << std::endl;
       }
-      if (const char* xyz = getenv("AGAVE_SELFTEST_TRAJECTORY"))   // Gate U3b-2b: the OPT tab draws the trajectory file the snapshot names
-      {
-        o.trajectory = QString::fromLocal8Bit(xyz); emit agv.winqm->winopt->stepDone(o);
-        TrajectoryView* view = tel->findChild<TrajectoryView*>(); QSlider* slider = tel->findChild<QSlider*>("OptTrajectorySlider");
-        if (!view || !slider) { std::cerr << "TRAJ missing" << std::endl; return 1; }
-        auto traj = [&](const char* tag) { std::cerr << "TRAJ " << tag << " frames " << view->Frames() << " at " << slider->value() << " bonds " << view->Bonds() << " | " << view->Label().toStdString() << std::endl; };
-        traj("last"); slider->setValue(0); traj("first");
-        if (const char* png = getenv("AGAVE_SELFTEST_TRAJSHOT")) { tabs->setCurrentIndex(2); agv.resize(1500, 950); QCoreApplication::processEvents(); tel->grab().save(QString::fromLocal8Bit(png)); }
-        emit agv.winqm->winopt->reset(); traj("reset");
-      }
     }
     if (const char* sets = getenv("AGAVE_SELFTEST_G1PANEL"))   // Gate U3b-3d-2: the G1PP page of Properties, driven through its own editors and keys
     {

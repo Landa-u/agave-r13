@@ -42,7 +42,6 @@ class RunArchive;
 class QPushButton;
 class QGridLayout;
 class QTabWidget;
-class QSlider;
 class QTableWidget;
 class QComboBox;
 class QSpinBox;
@@ -132,33 +131,6 @@ class CycleChart : public QWidget
     std::vector<size_t> marks;
     bool has_reference=false,decades=false,band=false;
     double reference=0.0;
-};
-
-// OPT trajectory: ball-and-stick frames of <job>_opt_trajectory.xyz painted in 2D; dragging rotates. Not the Viewer.
-class TrajectoryView : public QWidget
-{
-  Q_OBJECT
-  public:
-    explicit TrajectoryView(QWidget *parent=0);
-    int Load(const QString& path);   // frames read; a missing file clears the view
-    int Frames(void) const { return int(frames.size()); }
-    int Bonds(void) const;           // in the shown frame
-    QString Label(void) const;
-    QSize sizeHint(void) const override { return QSize(220,160); }
-  public slots:
-    void SetFrame(int);
-  protected:
-    void paintEvent(QPaintEvent*) override;
-    void mousePressEvent(QMouseEvent*) override;
-    void mouseMoveEvent(QMouseEvent*) override;
-  private:
-    struct Frame { int cycle=0,point=0; double energy=0.0; std::vector<int> z; std::vector<QVector3D> r; };   // r in Angstrom
-    std::vector<Frame> frames;
-    int current=0;
-    QVector3D center; float extent=1.0f;   // fixed over the whole trajectory so atoms do not jump between frames
-    QMatrix4x4 rotation;
-    QPoint grab;
-    bool Bonded(const Frame&,size_t,size_t) const;
 };
 
 // G1PP poles of <job>_propagator_poles.csv as bars: energy (eV) across, strength up, one colour per route.
@@ -273,10 +245,8 @@ class TelemetryPanel : public QWidget
     void SetState(CritRow&,const QString& value,CritState,const QString& reason);
     QLabel *optEnergyValue,*optDelta,*optScf,*optReason,*angStage;
     Sparkline *optLine;
-    TrajectoryView *optView;
-    QSlider *optSlider;
-    QLabel *optFrame;
     std::vector<double> optEnergies;
+    CycleChart *optChart;
     bool angRunning=false;   // the tab is switched once per run, so the user can leave it
     void SetRow(CritRow&,double value,double tolerance,bool halted);
     void SetScfRows(const SCFSnapshot&,bool halted);

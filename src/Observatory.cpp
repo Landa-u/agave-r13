@@ -632,117 +632,6 @@ void PoleSpectrum::paintEvent(QPaintEvent*)
   }
 }
 
-TrajectoryView::TrajectoryView(QWidget *parent) : QWidget(parent)
-{
-  setObjectName("TrajectoryView");
-  setMinimumSize(90,60);
-  setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
-}
-
-int TrajectoryView::Load(const QString& path)
-{
-  frames.clear();
-  QFile file(path);
-  if (!path.isEmpty() && file.open(QIODevice::ReadOnly|QIODevice::Text))   // empty: just clear, without Qt's warning on stderr
-  {
-    QTextStream in(&file);
-    while (!in.atEnd())
-    {
-      bool ok; const int n=in.readLine().trimmed().toInt(&ok);
-      if (!ok || n<=0) break;
-      const QString comment=in.readLine();
-      const auto field=[&](const char *key){ return QRegularExpression(QString(key)+"=(\\S+)").match(comment).captured(1); };
-      Frame f;
-      f.cycle=field("opt_cycle").toInt(); f.point=field("scan_point").toInt(); f.energy=field("energy_Eh").toDouble();
-      for (int a=0;a<n;++a)
-      {
-        const QStringList t=in.readLine().simplified().split(' ');
-        if (t.size()<4) break;
-        int z=0; for (int e=1;e<=MAXATNUM;++e) if (t[0]==ELEMENT_SYMBOL[e]) { z=e; break; }
-        f.z.push_back(z); f.r.push_back(QVector3D(t[1].toFloat(),t[2].toFloat(),t[3].toFloat()));
-      }
-      if (int(f.r.size())!=n) break;   // a frame cut short: keep the complete ones
-      frames.push_back(f);
-    }
-  }
-  center=QVector3D(); int count=0;
-  for (const Frame& f:frames) for (const QVector3D& r:f.r) { center+=r; ++count; }
-  if (count) center/=float(count);
-  extent=1.0f;
-  for (const Frame& f:frames) for (const QVector3D& r:f.r) extent=std::max(extent,(r-center).length()+0.6f);   // margin for the spheres
-  SetFrame(current);
-  return Frames();
-}
-
-void TrajectoryView::SetFrame(int i) { current=std::max(0,std::min(i,Frames()-1)); update(); }
-
-bool TrajectoryView::Bonded(const Frame& f,size_t i,size_t j) const
-{
-  return (f.r[i]-f.r[j]).length()<1.2*BohrToAngstrom(ELEMENT_COV_R[f.z[i]]+ELEMENT_COV_R[f.z[j]]);
-}
-
-int TrajectoryView::Bonds(void) const
-{
-  int n=0;
-  if (!frames.empty())
-    for (size_t i=0;i<frames[current].r.size();++i) for (size_t j=0;j<i;++j) n+=Bonded(frames[current],i,j);
-  return n;
-}
-
-QString TrajectoryView::Label(void) const
-{
-  if (frames.empty()) return tr("No trajectory yet");
-  const Frame& f=frames[current];
-  return tr("point %1 · cycle %2 · E = %3 Eh · %4/%5").arg(f.point).arg(f.cycle).arg(f.energy,0,'f',10).arg(current+1).arg(frames.size());
-}
-
-void TrajectoryView::mousePressEvent(QMouseEvent *e) { grab=e->pos(); }
-
-void TrajectoryView::mouseMoveEvent(QMouseEvent *e)
-{
-  QMatrix4x4 turn;
-  turn.rotate(0.5f*(e->pos().x()-grab.x()),0,1,0); turn.rotate(0.5f*(e->pos().y()-grab.y()),1,0,0);
-  rotation=turn*rotation; grab=e->pos(); update();
-}
-
-void TrajectoryView::paintEvent(QPaintEvent*)
-{
-  QPainter p(this);
-  p.setRenderHint(QPainter::Antialiasing,true);
-  const QColor ink=Theme::Color("ink",Theme::Light());
-  if (frames.empty())
-  {
-    QColor c=ink; c.setAlpha(120); p.setPen(c);
-    p.drawText(rect(),Qt::AlignCenter,Label());
-    return;
-  }
-  const Frame& f=frames[current];
-  const double scale=0.5*std::min(width(),height())/extent;   // pixels per Angstrom
-  std::vector<QVector3D> v(f.r.size());
-  std::vector<size_t> order(f.r.size());
-  for (size_t i=0;i<v.size();++i) { v[i]=rotation.mapVector(f.r[i]-center); order[i]=i; }
-  std::sort(order.begin(),order.end(),[&](size_t a,size_t b){ return v[a].z()<v[b].z(); });   // far to near: +z faces the viewer
-  const auto at=[&](size_t i){ return QPointF(0.5*width()+scale*v[i].x(),0.5*height()-scale*v[i].y()); };
-  const auto radius=[&](size_t i){ return 0.45*scale*ELEMENT_BS_R[f.z[i]]; };
-  QColor stick=ink; stick.setAlpha(170);
-  for (size_t k=0;k<order.size();++k)
-  {
-    const size_t i=order[k];
-    p.setPen(QPen(stick,std::max(2.0,0.14*scale),Qt::SolidLine,Qt::RoundCap));
-    for (size_t m=0;m<k;++m)   // sticks to the atoms behind start at their rim; this atom's sphere then covers the near end
-    {
-      const size_t j=order[m];
-      const QLineF line(at(j),at(i));
-      if (Bonded(f,i,j) && line.length()>radius(j)) p.drawLine(line.pointAt(radius(j)/line.length()),at(i));
-    }
-    const QColor c=QColor::fromRgbF(ELEMENT_COLOR[f.z[i]][0],ELEMENT_COLOR[f.z[i]][1],ELEMENT_COLOR[f.z[i]][2]);
-    QRadialGradient shade(at(i)-QPointF(0.3,0.3)*radius(i),1.3*radius(i));   // lit from the upper left
-    shade.setColorAt(0,c.lighter(130)); shade.setColorAt(1,c.darker(160));
-    p.setPen(QPen(ink,0.8)); p.setBrush(shade);
-    p.drawEllipse(at(i),radius(i),radius(i));
-  }
-}
-
 // ===========================================================================
 // InputBuilder
 // ===========================================================================
@@ -1033,7 +922,9 @@ TelemetryPanel::TelemetryPanel(Agave *agv,std::function<void()> changed,QWidget 
   optEnergyValue=Metric(oe,"MetricHero"); og->addWidget(optEnergyValue,2,0,1,2);
   og->addWidget(Caption(tr("ΔE step"),oe),3,0); optDelta=Metric(oe); og->addWidget(optDelta,3,1,Qt::AlignRight);
   og->addWidget(Caption(tr("SCF of the step"),oe),4,0); optScf=Metric(oe); og->addWidget(optScf,4,1,Qt::AlignRight);
-  og->setRowStretch(5,1);
+  optChart=new CycleChart(oe); optChart->setObjectName("OptEnergyChart"); optChart->setMinimumHeight(110);
+  optChart->setToolTip(tr("Energy of each OPT step (Eh)."));
+  og->addWidget(optChart,5,0,1,2); og->setRowStretch(5,1);
   orow->addWidget(oe,3);
   QFrame *oc=Card(optPage);
   QGridLayout *ocg=new QGridLayout(oc);
@@ -1049,28 +940,6 @@ TelemetryPanel::TelemetryPanel(Agave *agv,std::function<void()> changed,QWidget 
   ocg->addWidget(cells->Advanced("OPT",oc),2*oline,0,1,5);
   optReason=Metric(oc); optReason->setWordWrap(true); ocg->addWidget(optReason,2*oline+1,0,1,5);
   orow->addWidget(oc,4);
-  QFrame *ot=Card(optPage);
-  QGridLayout *otg=new QGridLayout(ot);
-  otg->setContentsMargins(12,10,12,10);
-  otg->addWidget(SectionHeader(tr("TRAJECTORY"),ot),0,1,1,2);
-  optView=new TrajectoryView(ot); optView->setToolTip(tr("Drag to rotate")); otg->addWidget(optView,0,0,4,1);   // beside the controls: the dock is short and wide
-  otg->setColumnStretch(0,2); otg->setColumnStretch(2,3); otg->setRowStretch(3,1);
-  QToolButton *play=new QToolButton(ot);
-  play->setCheckable(true); play->setText(QString::fromUtf8("▶"));
-  play->setToolTip(tr("Play the accepted geometries")); play->setAccessibleName(tr("Play trajectory"));
-  otg->addWidget(play,1,1);
-  optSlider=new QSlider(Qt::Horizontal,ot); optSlider->setObjectName("OptTrajectorySlider");
-  optSlider->setRange(0,0); optSlider->setAccessibleName(tr("Trajectory frame"));
-  otg->addWidget(optSlider,1,2);
-  optFrame=Caption(optView->Label(),ot); optFrame->setWordWrap(true); otg->addWidget(optFrame,2,1,1,2);
-  QTimer *film=new QTimer(this); film->setInterval(400);
-  connect(optSlider,&QSlider::valueChanged,this,[this](int i){ optView->SetFrame(i); optFrame->setText(optView->Label()); });
-  connect(play,&QToolButton::toggled,this,[=](bool on){
-    if (on && optSlider->value()==optSlider->maximum()) optSlider->setValue(0);   // at the end, play again from the start
-    if (on) film->start(); else film->stop(); });
-  connect(film,&QTimer::timeout,this,[=]{
-    if (optSlider->value()<optSlider->maximum()) optSlider->setValue(optSlider->value()+1); else play->setChecked(false); });
-  orow->addWidget(ot,4);
   const auto oplot=[&](const QString& title,const char *name,const QString& tip){
     QFrame *card=Card(optPage);
     QGridLayout *g=new QGridLayout(card);
@@ -1672,11 +1541,10 @@ void TelemetryPanel::ResetMethods()
 void TelemetryPanel::OnOptReset()
 {
   optEnergies.clear(); for (auto& v:optRatio) v.clear();
-  optRatios->Set({}); optGap->Set({});
+  optRatios->Set({}); optGap->Set({}); optChart->Set({});
   SetBand(optBand,CRIT_NOT_RUN,tr("– No run"),QString());
   for (CritRow& r:optRows) { r.value->setText(QString::fromUtf8("—")); r.badge->setText(tr(StateText(CRIT_NOT_RUN))); r.badge->setProperty("state",int(CRIT_NOT_RUN)); r.badge->setProperty("reason",tr("Not run yet.")); Repolish(r.badge); }
   for (QLabel *l:{optEnergyValue,optDelta,optScf,optReason}) l->setText(QString::fromUtf8("—"));
-  optView->Load(QString()); optSlider->setRange(0,0); optFrame->setText(optView->Label());
 }
 
 void TelemetryPanel::OnOptRunState(bool running)
@@ -1688,6 +1556,7 @@ void TelemetryPanel::OnOptStep(const OptSnapshot& s)
 {
   const double previous=optEnergies.empty()?s.energy:optEnergies.back();
   optEnergies.push_back(s.energy);
+  optChart->Set({{"accent","E",optEnergies}});
   optEnergyValue->setText(QString::number(s.energy,'f',10));
   optDelta->setText(QString::number(s.energy-previous,'e',2));
   optScf->setText(QString("%1/%2").arg(s.scf_cycle).arg(s.scf_max));
@@ -1725,10 +1594,6 @@ void TelemetryPanel::OnOptStep(const OptSnapshot& s)
     else if (s.done) SetBand(optBand,CRIT_NOT_CERTIFIED,tr("■ Stopped"),code);
     else SetBand(optBand,CRIT_PARTIAL,tr("… Optimizing · step %1").arg(s.cycle),code);
   }
-  const bool follow=optSlider->value()==optSlider->maximum();   // a frame the user picked stays put
-  optSlider->setRange(0,std::max(0,optView->Load(s.trajectory)-1));
-  if (follow) optSlider->setValue(optSlider->maximum());
-  optView->SetFrame(optSlider->value()); optFrame->setText(optView->Label());   // valueChanged is silent when the index did not move
   Log("OPT",QString("cycle %1  E=%2  Fmax=%3").arg(s.cycle).arg(s.energy,0,'f',10).arg(s.max_force,0,'e',2));
 }
 
