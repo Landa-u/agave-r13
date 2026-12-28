@@ -67,7 +67,6 @@ Properties y Angular:
 
 ## Prueba de la GUI de hessiano (2026-12-27)
 
-1. Geometría, tabla: al ensanchar la pestaña queda a la izquierda; centrarla. Alto según el número de átomos; crece al agregar.
 3. SCF, Método: sin enlistar; rótulo «Método» que despliega HF, DFT, ADFT.
 4. SCF, Teoría: opciones según thermal occupation y método. HF: las suyas. DFT/ADFT: funcionales (por partícula si hay varias), mallas, puntos, algoritmos para G⁻¹, opciones de hessiano y SCF.
 10. OPT: al ejecutar se bloquea la aplicación; debe poder navegarse durante la corrida. Causa (lectura de código): `WinOPT::Step` corre en el hilo de la GUI (`WinOPT.cpp:27,76`); el SCF ya usa un hilo aparte. Además `WinQM::SetTaskMode` deshabilita las demás pestañas (`WinQM.cpp:116`).
@@ -80,7 +79,6 @@ Properties y Angular:
 16 (10). Telemetry SCF, «Convergencia y certificación»: los datos dependen de lo usado (HF/DFT/ADFT, potencial, algoritmo de G⁻¹, algoritmo SCF, grid); certificar también los criterios que dependan de ello.
 18 (12). Telemetry OPT: eliminar «Trayectoria»; el movimiento se ve en el visor principal (aparte de las tres ventanas), con exactamente el mismo formato. En Telemetry: gráfica de energía vs paso de OPT.
 19 (13). ADPT, DFT conceptual: añadir la ecuación de Koopmans con ε HOMO/LUMO y cómo se calculan I y A en ADPT; en la tabla usar S⁻¹ en vez de 2η; en gran canónico faltan ecuaciones y qué μ se usa en cada caso; quitar el hueco antes de la tabla de Fukui; lo que sigue a las propiedades condensadas no se entiende (eliminar, o explicar con ecuación o nota); sin hueco bajo la última tabla (el icono queda justo después, sin desplazarse). Si no hay criterios de convergencia o certificación, Telemetry no importa.
-20 (14). ADPT, energía de enlace orbital y polarizabilidad: en la ecuación, igualar el braket con ∂ε/∂n; quitar el espacio vacío de debajo.
 21 (15). Visualización: como Input Builder, secciones desplegables que se puedan cerrar (campos, parámetros, forma, color). Quitar «qué superficie» y «no cambia la forma»; min-max sirve poco. Luz, Imagen, Ajustes y Caja; desaparece «Plano» junto a Caja. Forma y Color con icono propio de aplicar que genera la superficie con los valores actuales. En Ajustes quitar: Vista automática, final-inicial, campos final/actual, Ajustar y Calcular campo.
 
 
