@@ -266,6 +266,7 @@ QDialog *WinSCF::CriteriaDialog(const QString& title,const char *name,const std:
     }
     line=cells->AttachRest("SCF",group.second,g,line,error,d);
   }
+  for (QLabel *l:d->findChildren<QLabel*>("CritDefault")) l->hide();
   QDialogButtonBox *close=new QDialogButtonBox(QDialogButtonBox::Close,d); col->addWidget(close);
   connect(close,&QDialogButtonBox::rejected,d,&QDialog::hide);
   return d;
