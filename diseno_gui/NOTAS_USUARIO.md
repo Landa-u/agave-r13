@@ -70,7 +70,6 @@ Properties y Angular:
 1. Geometría, tabla: al ensanchar la pestaña queda a la izquierda; centrarla. Alto según el número de átomos; crece al agregar.
 3. SCF, Método: sin enlistar; rótulo «Método» que despliega HF, DFT, ADFT.
 4. SCF, Teoría: opciones según thermal occupation y método. HF: las suyas. DFT/ADFT: funcionales (por partícula si hay varias), mallas, puntos, algoritmos para G⁻¹, opciones de hessiano y SCF.
-8. Telemetry SCF, cuadro de energía: poner ahí la gráfica de energía electrónica vs paso; energía sin thermal occupation, Φ con ella.
 10. OPT: al ejecutar se bloquea la aplicación; debe poder navegarse durante la corrida. Causa (lectura de código): `WinOPT::Step` corre en el hilo de la GUI (`WinOPT.cpp:27,76`); el SCF ya usa un hilo aparte. Además `WinQM::SetTaskMode` deshabilita las demás pestañas (`WinQM.cpp:116`).
 11. OPT: mostrar solo las opciones implementadas para el algoritmo elegido (matriz en `REPORTE_OPT.pdf`, sección 5).
 12. OPT: gráfica de energía frente a coordenadas elegidas en un selector: una (distancia o ángulo) para curva, dos para superficie. Decidido: ambas en un panel (camino durante OPT; curva o superficie con Scan).
@@ -79,7 +78,6 @@ Properties y Angular:
 ### Segunda tanda (2026-12-28; entre paréntesis, el número que dio el usuario)
 15 (9). Telemetry: eliminar el botón «Ajustes del método»; ajustes y selección van en el input. Para ahorrar espacio, lo de rendimiento va en el flujo de pruebas al terminar los ciclos. Aclarado: es el botón «Ajustes» del visor, debajo de «Imagen» (no el de Telemetry); la nota 9 («Theory») sigue pendiente.
 16 (10). Telemetry SCF, «Convergencia y certificación»: los datos dependen de lo usado (HF/DFT/ADFT, potencial, algoritmo de G⁻¹, algoritmo SCF, grid); certificar también los criterios que dependan de ello.
-17 (11). Telemetry Algoritmo: el cambio de densidad RMS va solo en SCF; eliminar la gráfica de mixing y la información de la izquierda; después de esto desaparece «Algoritmo».
 18 (12). Telemetry OPT: eliminar «Trayectoria»; el movimiento se ve en el visor principal (aparte de las tres ventanas), con exactamente el mismo formato. En Telemetry: gráfica de energía vs paso de OPT.
 19 (13). ADPT, DFT conceptual: añadir la ecuación de Koopmans con ε HOMO/LUMO y cómo se calculan I y A en ADPT; en la tabla usar S⁻¹ en vez de 2η; en gran canónico faltan ecuaciones y qué μ se usa en cada caso; quitar el hueco antes de la tabla de Fukui; lo que sigue a las propiedades condensadas no se entiende (eliminar, o explicar con ecuación o nota); sin hueco bajo la última tabla (el icono queda justo después, sin desplazarse). Si no hay criterios de convergencia o certificación, Telemetry no importa.
 20 (14). ADPT, energía de enlace orbital y polarizabilidad: en la ecuación, igualar el braket con ∂ε/∂n; quitar el espacio vacío de debajo.
