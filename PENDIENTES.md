@@ -25,7 +25,7 @@ Comparar primero con lo que ya trae la unión de `visualizacion`.
 - [ ] OPT: 10 (no bloquear la GUI), 11 (opciones según algoritmo), 12 (energía contra coordenadas, camino y barrido).
 - [ ] Properties/ADPT: 13 (dipolo y alfa didácticos), 19, 20.
 - [ ] Visualización: 14 (quitar Quantum charge density), 21.
-- [ ] Nota 9, botón «Theory»: sin definir, preguntar.
+- [ ] Nota 9: quitar «Ajustes del método» de Telemetry; rendimiento al flujo de salida al terminar los ciclos.
 
 ## 3. Hojas aprobadas (2026-12-28)
 - [ ] `rt-adft-sheet`: primero.

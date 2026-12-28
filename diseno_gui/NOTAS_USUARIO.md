@@ -80,7 +80,7 @@ Properties y Angular:
 6. SCF, «step» y «start»: eliminar.
 7. SCF y demás pestañas de Método: espacio vacío bajo «guardar resultados».
 8. Telemetry SCF, cuadro de energía: poner ahí la gráfica de energía electrónica vs paso; energía sin thermal occupation, Φ con ella.
-9. Telemetry Convergencia, botón «Theory»: pendiente de definir.
+9. Telemetry: eliminar el botón «Ajustes del método» (`ScfSettingsToggle`). Ajustes y selección van en el input. Lo de rendimiento se escribe en el flujo de salida al terminar los ciclos.
 10. OPT: al ejecutar se bloquea la aplicación; debe poder navegarse durante la corrida. Causa (lectura de código): `WinOPT::Step` corre en el hilo de la GUI (`WinOPT.cpp:27,76`); el SCF ya usa un hilo aparte. Además `WinQM::SetTaskMode` deshabilita las demás pestañas (`WinQM.cpp:116`).
 11. OPT: mostrar solo las opciones implementadas para el algoritmo elegido (matriz en `REPORTE_OPT.pdf`, sección 5).
 12. OPT: gráfica de energía frente a coordenadas elegidas en un selector: una (distancia o ángulo) para curva, dos para superficie. Decidido: ambas en un panel (camino durante OPT; curva o superficie con Scan).
