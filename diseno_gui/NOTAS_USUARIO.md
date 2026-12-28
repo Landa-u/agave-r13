@@ -70,7 +70,6 @@ Properties y Angular:
 1. Geometría, tabla: al ensanchar la pestaña queda a la izquierda; centrarla. Alto según el número de átomos; crece al agregar.
 3. SCF, Método: sin enlistar; rótulo «Método» que despliega HF, DFT, ADFT.
 4. SCF, Teoría: opciones según thermal occupation y método. HF: las suyas. DFT/ADFT: funcionales (por partícula si hay varias), mallas, puntos, algoritmos para G⁻¹, opciones de hessiano y SCF.
-7. SCF y demás pestañas de Método: espacio vacío bajo «guardar resultados».
 8. Telemetry SCF, cuadro de energía: poner ahí la gráfica de energía electrónica vs paso; energía sin thermal occupation, Φ con ella.
 10. OPT: al ejecutar se bloquea la aplicación; debe poder navegarse durante la corrida. Causa (lectura de código): `WinOPT::Step` corre en el hilo de la GUI (`WinOPT.cpp:27,76`); el SCF ya usa un hilo aparte. Además `WinQM::SetTaskMode` deshabilita las demás pestañas (`WinQM.cpp:116`).
 11. OPT: mostrar solo las opciones implementadas para el algoritmo elegido (matriz en `REPORTE_OPT.pdf`, sección 5).
