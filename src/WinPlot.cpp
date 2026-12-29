@@ -804,7 +804,7 @@ void WinPlot::ShowReasons()
 {
   QStringList said;
   for(size_t t=0;t<reasons.size() && agv && agv->sys;t++)
-    if((int(t)==page || !answers[t]) && !reasons[t].isEmpty())said<<reasons[t];
+    if(int(t)==page && !reasons[t].isEmpty())said<<reasons[t];
   fieldReasons->setText(said.isEmpty()?QString():tr("Not available:")+"\n"+said.join('\n'));
   fieldReasons->setVisible(!said.isEmpty());
 }

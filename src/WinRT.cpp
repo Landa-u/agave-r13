@@ -38,6 +38,7 @@ R. Flores-Moreno, Agave 2, Guadalajara Jal. (2026)
 #include <Units.h>   
 #include <Viewer.h>   
 #include <WinPlot.h>
+#include <WinQM.h>
 #include <WinRT.h>   
 
 using namespace std;
@@ -214,7 +215,9 @@ void WinRT::SyncField()
   span->setText(tr("T = %1 fs · resolution ≈ %2 eV · highest energy ≈ %3 eV").arg(T/1000.0,0,'f',2)
                 .arg(2.0*M_PI/AttosecondToAU(T)*eV,0,'f',1).arg(M_PI/dt*eV,0,'f',0));
   const QString no=Missing();
-  ready->setText(no.isEmpty() ? tr("✓ Ready to propagate") : tr("✕ Missing: %1").arg(no));
+  ready->setText(running ? tr("… Propagating: geometry, basis and SCF are locked") : no.isEmpty() ? tr("✓ Ready to propagate") : tr("✕ Missing: %1").arg(no));
+  for (QWidget *w:{(QWidget*)fieldBox,(QWidget*)axisBox,(QWidget*)kappaBox}) w->setEnabled(!running);
+  if (running) for (int i=0;i<6;i++) field[i]->setEnabled(false);
   goScf->setVisible(!no.isEmpty());
   startButton->setEnabled(no.isEmpty()); stepButton->setEnabled(no.isEmpty()); setButton->setEnabled(no.isEmpty());
 }
@@ -314,15 +317,24 @@ void WinRT::Step()
 void WinRT::Start()
 {
   if (!qm->rtadft || !qm->rtadft->Ready()) return;
-  running=true;
+  Lock(true);
   timer->start(40);
   Step();
 }
 
 void WinRT::Stop()
 {
-  running=false;
   timer->stop();
+  Lock(false);
+}
+
+// geometria, base y las demas pestañas quedan fijas mientras propaga
+void WinRT::Lock(bool on)
+{
+  if (on==running) return;
+  running=on;
+  if (agv->winqm) agv->winqm->SetTaskMode(this,on);
+  SyncField();
 }
 
 void WinRT::SaveTrace()

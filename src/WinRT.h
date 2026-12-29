@@ -68,6 +68,7 @@ class WinRT : public QWidget
     void Propagate(void);
     void KickEdited(void);
     void DeltaArrow(void);
+    void Lock(bool);
     void SaveTrace(void);
 
   protected:

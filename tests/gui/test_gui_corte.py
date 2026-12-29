@@ -13,7 +13,7 @@ steps=[{'do':'select','item':'PARTICLE DENSITY'},put('PlotType','Coloured Plane'
        click('CutRange'),click('CutPlane1',1500),dump('xz'),
        click('CutClose'),dump('closed'),click('LayerClear'),
        put('PlotType','Isosurface'),put('PlotIsoPositive','0.05'),dump('linked'),
-       {'do':'select','item':'ORBITAL WAVEFUNCTION'},click('PlotBuild',3000),dump('iso')]
+       {'do':'select','item':'ORBITAL WAVEFUNCTION'},click('PlotBuild',3000),dump('iso'),{'do':'tab','target':'FieldTabs','text':'Response'},dump('resp')]
 r=Run('dft',steps)
 assert not r.timeout and not r.failed(),r.failed()
 def shown(n,name): return [w for w in r.dump(n) if w['name']==name and w['shown']]
@@ -29,6 +29,6 @@ assert not shown('closed','CutPanel'),'el corte no se cierra'
 print('botones de plano y cierre del corte: PASS')
 assert get('linked','PlotIsoPositive')==0.05 and not r.dump('linked').count(None) and not [w for w in r.dump('linked') if w['name'] in ('PlotIsoNegative','PlotIsoLink')]
 assert '(bohr⁻³)' in ''.join(w.get('text','') for w in r.dump('linked'))
-assert 'RESPONSE DENSITY' in get('iso','FieldReasons','text'),get('iso','FieldReasons','text')
+assert 'RESPONSE DENSITY' in get('resp','FieldReasons','text'),get('resp','FieldReasons','text')
 assert not shown('iso','CutPanel') and not get('iso','PlotMin','enabled')
 print('un solo ISO ±, unidad, motivos y MIN/MAX atenuados en isosuperficie: PASS')
