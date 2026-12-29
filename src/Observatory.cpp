@@ -56,6 +56,8 @@ R. Flores-Moreno, Agave 2, Guadalajara Jal. (2026)
 #include <WinAngular.h>
 #include <WinRT.h>
 #include <GuiRtResults.h>
+#include <WinTDDFT.h>
+#include <GuiTdResults.h>
 #include <WinProp.h>
 #include <Observatory.h>
 
@@ -268,6 +270,7 @@ void Observatory::Install(Agave *a)
   QObject::connect(a->winqm,&WinQM::taskModeChanged,telemetry,&TelemetryPanel::SetLocked);
   telemetry->setMinimumHeight(96);
   telemetry->AddPage(a->winqm->winrt->results,"RT");
+  telemetry->AddPage(a->winqm->wintddft->results,"TD-DFT");
   QDockWidget *bottom=MakeDock(a,QObject::tr("TELEMETRY"),"DockTelemetry",telemetry,true);   // cards wrap, so it scrolls down, never sideways
   a->addDockWidget(Qt::BottomDockWidgetArea,bottom);
 

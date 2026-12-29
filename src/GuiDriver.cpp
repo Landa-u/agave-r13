@@ -176,6 +176,7 @@ bool GuiDriver::DumpUI(const QString& path,const QString& only)
     if (auto c=qobject_cast<QComboBox*>(w)) { o["current"]=c->currentIndex(); QJsonArray it; for (int i=0;i<c->count();i++) it<<c->itemText(i); o["items"]=it; }
     if (auto l=qobject_cast<QListWidget*>(w)) { QJsonArray it; for (int i=0;i<l->count();i++) if (!l->item(i)->isHidden() && (l->item(i)->flags()&Qt::ItemIsEnabled)) it<<l->item(i)->text(); o["items"]=it; }   // los visibles
     if (auto v=qobject_cast<Viewer*>(w)) { double b[4]; if (v->MoleculeBounds(b)) o["molecule"]=QJsonArray{b[0],b[1],b[2],b[3]}; }   // píxeles del visor
+    if (auto t=qobject_cast<QTableWidget*>(w)) { QJsonArray rows; for (int r=0;r<t->rowCount();r++) { QStringList cells; for (int c=0;c<t->columnCount();c++) cells<<(t->item(r,c)?t->item(r,c)->text():QString()); rows<<cells.join('|'); } o["items"]=rows; }
     if (auto t=qobject_cast<QTableWidget*>(w))   // textos que el ancho de su columna cortaría con puntos suspensivos
     {
       QJsonArray cut;
