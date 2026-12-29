@@ -44,3 +44,8 @@ Comparar primero con lo que ya trae la unión de `visualizacion`.
 - Con motor y sin GUI: Raman, IRC, NMR.
 - Ampliaciones: ELF, campo estático en OPT, 5d/7f, Hessiano ROKS en ADPT, Hessiano nuclear analítico,
   funcionales con temperatura, PP2 del propagador, CASCI/CASSCF.
+
+## Regla (2026-12-28, usuario)
+Todo cálculo corre en su propio hilo (o proceso): la ventana nunca se bloquea. Vale para cada método o ruta nueva,
+con avance visible, «Detener», y bloqueo de lo que el cálculo está usando.
+- [ ] Hoy bloquean la ventana: RT-ADFT (1-2 h), Frecuencias (1-2 h), ADPT (1-2 h), energía orbital de Green (30 min).
