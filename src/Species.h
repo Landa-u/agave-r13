@@ -38,6 +38,18 @@ class System;
 // Electronic BASIS library the engine reads (AGAVE_BASIS, ./BASIS, ...).
 const char* AgaveBasisLibraryPath();
 
+// estados excitados de la ultima corrida td-dft: orbitales y amplitudes x,y
+struct ExcitedStates
+{
+  int no=0,nv=0,nbas=0,run=0;
+  bool triplet=false;
+  unsigned long long revision=0;   // field_revision al terminar
+  std::vector<double> c;           // nbas x (no+nv)
+  std::vector<std::vector<double> > x,y;   // por estado, i*nv+a
+  std::vector<std::vector<double> > dipole;
+  int Count(void) const { return int(x.size()); }
+};
+
 class Species
 {
   public:
@@ -142,6 +154,9 @@ class Species
     void GetAuxiliaryDensityVector(Array*,double,bool);
     void InterpolateRT(void);
     std::vector<double> rt_reference[2];   // densidad del scf antes de propagar
+    ExcitedStates excited;
+    // densidad de transicion 0->n o diferencia n-0 (sin relajar) del estado n, desde 0
+    bool ExcitedDensity(int n,bool difference,Matrix&) const;
     void InitRT(void);
     void McWeeny(Matrix*,int);
     void McWeenyROKS(Matrix*,Matrix*);

@@ -146,6 +146,8 @@ SurfaceFieldKind Surface::FieldKind() const
     return FIELD_EPC_PROTON_POTENTIAL;
   if (strcasecmp(name,"EXTERNAL POTENTIAL")==0) return FIELD_EXTERNAL_POTENTIAL;
   if (strcasecmp(name,"INDUCED DENSITY")==0) return FIELD_INDUCED_DENSITY;
+  if (strcasecmp(name,"TRANSITION DENSITY")==0) return FIELD_TRANSITION_DENSITY;
+  if (strcasecmp(name,"DIFFERENCE DENSITY")==0) return FIELD_DIFFERENCE_DENSITY;
   if (strcasecmp(name,"COULOMB POTENTIAL")==0 || strcasecmp(name,"FITTED COULOMB POTENTIAL")==0)
     return FIELD_COULOMB_POTENTIAL;
   if (strcasecmp(name,"LOCAL KS POTENTIAL")==0 || strcasecmp(name,"KS LOCAL POTENTIAL")==0)
@@ -173,6 +175,9 @@ string Surface::CacheKey() const
       << orbital_number;
   if(FieldKind()==FIELD_PAIR_DENSITY || FieldKind()==FIELD_FERMI_HOLE)
     key << ":reference_atom=" << reference_atom;
+  if((FieldKind()==FIELD_TRANSITION_DENSITY || FieldKind()==FIELD_DIFFERENCE_DENSITY) &&
+     sys && species>=0 && species<(int)sys->species.size())
+    key << ":run=" << sys->species[species]->excited.run;
   return key.str();
 }
 
@@ -341,6 +346,14 @@ bool Surface::Available(string *reason)
   if (kind==FIELD_INDUCED_DENSITY)
   {
     if (sp->rt_reference[0].empty()) { why="propagate RT-ADFT first"; return false; }
+    return true;
+  }
+
+  if (kind==FIELD_TRANSITION_DENSITY || kind==FIELD_DIFFERENCE_DENSITY)
+  {
+    if (!sp->excited.Count() || sp->excited.revision!=sys->field_revision) { why="compute the TD-DFT excitations first"; return false; }
+    if (kind==FIELD_TRANSITION_DENSITY && sp->excited.triplet) { why="triplet states have no transition density"; return false; }
+    if (orbital_number<0 || orbital_number>=sp->excited.Count()) { why="that excited state was not computed"; return false; }
     return true;
   }
 
@@ -826,6 +839,15 @@ bool Surface::BuildLocalPotential()
   return true;
 }
 
+// densidad de transicion o diferencia del estado orbital_number
+bool Surface::BuildExcitedDensity(bool difference)
+{
+  Species *sp=(species<0 || species>=(int)sys->species.size()) ? 0 : sys->species[species];
+  if (!sp || !sp->basis || sp->excited.nbas!=(int)sp->basis->nco) return false;
+  Matrix d(sp->excited.nbas,sp->excited.nbas);
+  return sp->ExcitedDensity(orbital_number,difference,d) && BuildDensityLike(&d,0,sp->basis,"None",&field->scalar);
+}
+
 // rho(t) - rho(0): la densidad actual menos la guardada antes de propagar
 bool Surface::BuildInducedDensity()
 {
@@ -1027,6 +1049,8 @@ bool Surface::Compute()
     case FIELD_SPIN_DENSITY: ok=BuildParticleDensity(species,2,false); break;
     case FIELD_QUANTUM_CHARGE_DENSITY: ok=BuildChargeDensity(false); break;
     case FIELD_INDUCED_DENSITY: ok=BuildInducedDensity(); break;
+    case FIELD_TRANSITION_DENSITY: ok=BuildExcitedDensity(false); break;
+    case FIELD_DIFFERENCE_DENSITY: ok=BuildExcitedDensity(true); break;
     case FIELD_TOTAL_RESPONSE_DENSITY: ok=BuildParticleDensity(species,-1,true); break;
     case FIELD_ALPHA_RESPONSE_DENSITY: ok=BuildParticleDensity(species,ALPHA,true); break;
     case FIELD_BETA_RESPONSE_DENSITY: ok=BuildParticleDensity(species,BETA,true); break;

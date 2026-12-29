@@ -452,6 +452,40 @@ bool Species::IsRestrictedSpin(void) const
   return restricted_spin;
 }
 
+bool Species::ExcitedDensity(int n,bool difference,Matrix& d) const
+{
+  const ExcitedStates &e=excited;
+  if (n<0 || n>=e.Count()) return false;
+  const int no=e.no,nv=e.nv,nmo=no+nv,nbas=e.nbas;
+  const vector<double> &x=e.x[n],&y=e.y[n];
+  vector<double> m(size_t(nmo)*nmo,0.0);   // en la base de orbitales
+  if (!difference)
+    for (int i=0;i<no;i++)
+      for (int a=0;a<nv;a++)
+        m[size_t(i)*nmo+no+a]=m[size_t(no+a)*nmo+i]=sqrt(0.5)*(x[i*nv+a]+y[i*nv+a]);
+  else
+  {
+    for (int a=0;a<nv;a++)
+      for (int b=0;b<nv;b++)
+        for (int i=0;i<no;i++) m[size_t(no+a)*nmo+no+b]+=x[i*nv+a]*x[i*nv+b]+y[i*nv+a]*y[i*nv+b];
+    for (int i=0;i<no;i++)
+      for (int j=0;j<no;j++)
+        for (int a=0;a<nv;a++) m[size_t(i)*nmo+j]-=x[i*nv+a]*x[j*nv+a]+y[i*nv+a]*y[j*nv+a];
+  }
+  vector<double> half(size_t(nbas)*nmo,0.0);
+  for (int mu=0;mu<nbas;mu++)
+    for (int p=0;p<nmo;p++)
+      for (int q=0;q<nmo;q++) half[size_t(mu)*nmo+q]+=e.c[size_t(mu)*nmo+p]*m[size_t(p)*nmo+q];
+  for (int mu=0;mu<nbas;mu++)
+    for (int nu=0;nu<nbas;nu++)
+    {
+      double v=0.0;
+      for (int q=0;q<nmo;q++) v+=half[size_t(mu)*nmo+q]*e.c[size_t(nu)*nmo+q];
+      d(mu,nu)=v;
+    }
+  return true;
+}
+
 void Species::SetRestrictedSpin(bool value)
 {
   if (hydrogen_hartree_block) { restricted_spin=false; return; }

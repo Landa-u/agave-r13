@@ -1098,3 +1098,110 @@ Kinetic	Cinética
 Response	Respuesta
 Potentials	Potenciales
 … Propagating: geometry, basis and SCF are locked	… Propagando: geometría, base y SCF bloqueados
+TD-DFT · linear-response excitations	TD-DFT · excitaciones por respuesta lineal
+How much light energy the molecule needs to reach an excited state, and how intensely it absorbs it. Nuclei stay fixed.\nLimits: with LDA, charge-transfer and Rydberg states come out too low; no double excitations; states above −ε(HOMO) depend on the basis; vertical excitations without vibrations or solvent.	Cuánta energía de luz necesita la molécula para pasar a un estado excitado, y con qué intensidad la absorbe. Los núcleos quedan fijos.\nLímites: con LDA, los estados de transferencia de carga y Rydberg salen demasiado bajos; no hay dobles excitaciones; sobre −ε(HOMO) dependen de la base; excitaciones verticales sin vibraciones ni disolvente.
+THEORY	TEORÍA
+Approximation	Aproximación
+Casida: the full equation. TDA (Tamm-Dancoff): a simplified version of it.	Casida: la ecuación completa. TDA (Tamm-Dancoff): versión simplificada de la misma.
+Excited multiplicity	Multiplicidad excitada
+Singlet	Singlete
+Triplet	Triplete
+Singlets are seen in UV-Vis. Triplets have f = 0 without spin–orbit coupling.	Los singletes se ven en UV-Vis. Los tripletes tienen f = 0 sin acoplamiento espín-órbita.
+Number of states	Número de estados
+How many excitations, from the lowest one.	Cuántas excitaciones, desde la más baja.
+Include in the .inp	Incluir en el .inp
+When checked, the batch run of the saved .inp also computes the excitations.	Con la casilla marcada, la corrida batch del .inp guardado también calcula las excitaciones.
+Maximum residual τ	Residuo máximo τ
+How far each root may be from satisfying its equation.	Cuánto puede faltar para que cada raíz cumpla su ecuación.
+Maximum iterations	Iteraciones máximas
+Limit of the Davidson solver; on reaching it, unconverged roots are marked.	Tope de Davidson; al llegar, las raíces sin converger se marcan.
+Orthonormality of the states	Ortonormalidad de los estados
+The states must neither repeat nor mix.	Los estados no deben repetirse ni mezclarse.
+α(0) against ADPT (relative)	α(0) contra ADPT (relativo)
+Only when every root is requested (small systems).	Solo si se piden todas las raíces (sistemas pequeños).
+Compute excitations	Calcular excitaciones
+%1 needs a positive number.	%1 necesita un número positivo.
+✓ Ready to compute	✓ Listo para calcular
+Starts from the current SCF: ADFT · %1 (chosen in the SCF tab).	Parte del SCF actual: ADFT · %1 (se elige en la pestaña SCF).
+Starts from the current SCF (chosen in the SCF tab).	Parte del SCF actual (se elige en la pestaña SCF).
+! The SCF reference changed: these results belong to the previous one.	! Cambió la referencia SCF: estos resultados son de la anterior.
+The SCF reference changed: compute again.	Cambió la referencia SCF: calcule de nuevo.
+SCF method	Método SCF
+ADFT · %1 · closed shell	ADFT · %1 · capa cerrada
+Basis	Base
+generated, %1 functions	generada, %1 funciones
+Grid	Malla
+G⁻¹ solver	Solver de G⁻¹
+damping	amortiguamiento
+Kernel cut ρmin	Corte del kernel ρmin
+Problem solved	Problema resuelto
+%1 · %2 · %3 of %4 pairs	%1 · %2 · %3 de %4 pares
+triplets	tripletes
+singlets	singletes
+Calculating… see Telemetry. Only %1 pairs exist: all of them are computed.	Calculando… ver Telemetry. Solo existen %1 pares: se calculan todos.
+Calculating… see Telemetry.	Calculando… ver Telemetry.
+Stopping at the next iteration…	Deteniendo en la siguiente iteración…
+✕ The calculation failed. %1	✕ El cálculo falló. %1
+■ Stopped: roots that did not reach τ are marked as not converged.	■ Detenido: las raíces que no llegaron a τ quedan marcadas sin converger.
+✓ Certified · %1 states	✓ Certificado · %1 estados
+✕ Not certified: see the certification table.	✕ Sin certificar: ver la tabla de certificación.
+Results saved to %1	Resultados guardados en %1
+Could not write %1	No se pudo escribir %1
+stationary reference is not certified.	Falta una referencia: corra el SCF.
+TD-DFT needs an ADFT reference (no Hartree-Fock).	TD-DFT requiere una referencia ADFT (no Hartree-Fock).
+only electrons; quantum protons and positrons are not supported.	Por ahora solo electrones: sin protones ni positrones cuánticos.
+integer occupations only; Mermin and fractional occupations are not supported.	No admite ocupaciones fraccionarias (Thermal occupations).
+closed shell only, with a restricted reference (REFERENCE R).	Por ahora solo capa cerrada con referencia restringida (REFERENCE R).
+the kernel is LDA only (Dirac exchange, VWN or no correlation).	El kernel programado usa solo la densidad (LDA: Dirac, con VWN o sin correlación).
+there are no virtual orbitals.	No hay orbitales virtuales.
+the reference is not aufbau (a virtual lies below an occupied orbital).	La referencia no es aufbau (un virtual queda bajo un ocupado).
+REFERENCE USED	REFERENCIA USADA
+Item	Dato
+CONVERGENCE (Davidson)	CONVERGENCIA (Davidson)
+iteration · log₁₀ of the worst residual	iteración · log₁₀ del peor residuo
+Measures	Mide
+ABSORPTION SPECTRUM	ESPECTRO DE ABSORCIÓN
+half width γ: 	semianchura γ: 
+Only for the drawing: it does not change energies or intensities.	Solo para el dibujo: no cambia energías ni intensidades.
+axis: eV	eje: eV
+axis: nm	eje: nm
+Save PNG	Guardar PNG
+STATES	ESTADOS
+Jumps (weight)	Saltos (peso)
+Note	Nota
+EQUATIONS	ECUACIONES
+… Calculating	… Calculando
+Iteration %1 · %2 of %3 roots · subspace %4 · dashed limit τ = %5	Iteración %1 · %2 de %3 raíces · subespacio %4 · límite τ = %5
+SCF reference	Referencia SCF
+yes	sí
+worst root	peor raíz
+lowest ω² (Eh²)	menor ω² (Eh²)
+lowest ω (Eh)	menor ω (Eh)
+Below ionization	Bajo ionización
+warning	aviso
+%1 of %2	%1 de %2
+α(0) vs ADPT	α(0) vs ADPT
+sum over states	suma sobre estados
+missing roots	faltan raíces
+✕ not converged	✕ sin converger
+✕ unstable	✕ inestable
+! above ionization	! sobre ionización
+dark	oscura
+Transition dipole (a.u.): %1, %2, %3	Dipolo de transición (u.a.): %1, %2, %3
+! warning	! aviso
+res.	res.
+wavelength / nm · S in 1/eV	longitud de onda / nm · S en 1/eV
+energy / eV · S in 1/eV	energía / eV · S en 1/eV
+Triplet states do not absorb without spin–orbit coupling (f = 0): there is a table but no spectrum.	Los tripletes no absorben sin acoplamiento espín-órbita (f = 0): hay tabla pero no espectro.
+Curve: Lorentzian broadening. Bars: f on a relative scale. The width is for drawing only.	Curva: ensanchado lorentziano. Barras: f en escala relativa. El ancho es solo de dibujo.
+TRANSITION DENSITY	DENSIDAD DE TRANSICIÓN
+DIFFERENCE DENSITY	DENSIDAD DIFERENCIA
+Excited state n:	Estado excitado n:
+excited state %1 was not computed	no se calculó el estado excitado %1
+compute the TD-DFT excitations first	calcule primero las excitaciones TD-DFT
+triplet states have no transition density	los tripletes no tienen densidad de transición
+that excited state was not computed	ese estado excitado no se calculó
+Transition dipole of the excited state n (arrow)	Dipolo de transición del estado excitado n (flecha)
+Polarization of the light that excites state n. Compute it in TD-DFT.	Polarización de la luz que excita el estado n. Se calcula en TD-DFT.
+Transition dipole of state %1 (a.u.): %2, %3, %4	Dipolo de transición del estado %1 (u.a.): %2, %3, %4
+Compute the TD-DFT excitations first.	Calcule primero las excitaciones TD-DFT.

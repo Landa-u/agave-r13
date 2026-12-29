@@ -12,7 +12,7 @@ from pathlib import Path
 import adpt_util as u
 W=u.tmp('agave-tddft-'); H2=u.diatomic('H','H',0.7414)
 TIGHT='RESIDUAL_TOLERANCE 1e-8\nDENSITY_TOLERANCE 1e-8\n'
-os.environ['AGAVE_TDDFT_DENSE']='1'
+os.environ['AGAVE_TDDFT_DENSE']=os.environ['AGAVE_TDDFT_DENSITY']='1'
 def job(tag,extra,geom=u.H2O,n=5,ref='R',method='Dirac-VWN',na=None,nb=None):
     na=na or (1 if geom==H2 else 5); nb=na if nb is None else nb
     _,out=u.run(tag,geom,'DZVP',method,ref,na,nb,W,adpt=TIGHT+extra)
@@ -48,6 +48,10 @@ with ThreadPoolExecutor(4) as ex:
         assert len(v)==len(dense)==5 and 'TDDFT POSTPROCESS: COMPLETED' in out,(k,out[-1500:])
         assert int(re.findall(r'DAVIDSON iteration (\d+)',out)[-1])>1,k
         rep(f'{k}: davidson - densa, peor raiz',max(abs(a-b) for a,b in zip(v,dense)),0,1e-9)
+        rows=[list(map(float,x)) for x in re.findall(r'TDDFT DENSITY \d+ (\S+) (\S+) (\S+)',out)]
+        assert len(rows)==5,(k,rows)
+        for i,name in enumerate(('traza de la densidad de transicion','traza de la densidad diferencia','dipolo de la densidad - d_n')):
+            rep(f'{k}: {name}, peor estado',max(r[i] for r in rows),0,1e-6)
     for k,f in full.items():
         out,d=f.result()
         a,b=(tuple(map(float,re.search(r'alpha %s \(xx yy zz\): (\S+) (\S+) (\S+)'%w,out).groups())) for w in ('sum over states','ADPT'))

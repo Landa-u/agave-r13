@@ -19,7 +19,7 @@ assert abs(dock['DockInputBuilder'][0]-1366*30//100)<=8 and abs(dock['DockRender
 assert 110<=dock['DockTelemetry'][1]<=768*35//100,dock                                                          # one line of cards, at most 35 %
 print('Start at 1366x768: docks at the Fit widths (%d, %d), Telemetry %d high: PASS'%(dock['DockInputBuilder'][0],dock['DockRendering'][0],dock['DockTelemetry'][1]),flush=True)
 seen=re.findall(r'SCREEN scan (\S+)',r.stderr)
-assert seen==['start']+['method:'+m for m in ('SCF','OPT','MD','Properties','Post-SCF','ADPT','Frequencies')]+['telemetry:'+t for t in ('SCF','Stability','OPT','MD','Angular','MP2','G1PP','RT')],seen
+assert seen==['start']+['method:'+m for m in ('SCF','OPT','MD','Properties','Post-SCF','ADPT','Frequencies')]+['telemetry:'+t for t in ('SCF','Stability','OPT','MD','Angular','MP2','G1PP','RT','TD-DFT')],seen
 bars=[l for l in r.stderr.splitlines() if l.startswith('SCREEN hbar') or l.startswith('SCREEN wide')]
 assert not bars,'\n'.join(bars[:20])
 print('No horizontal scroll bar at start, on SCF/OPT/Angular/Properties/ADPT/Frequencies, on SCF/OPT/Angular/MP2/G1PP Telemetry: PASS',flush=True)

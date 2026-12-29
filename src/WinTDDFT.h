@@ -14,7 +14,7 @@ This file is part of Agave software.
     along with Agave.  If not, see <http://www.gnu.org/licenses/>.
 
 Cite as follows:
- 
+
 R. Flores-Moreno, Agave 2, Guadalajara Jal. (2026)
 */
 #if not defined(BATCH)
@@ -22,60 +22,63 @@ R. Flores-Moreno, Agave 2, Guadalajara Jal. (2026)
 #ifndef AGV_WINTDDFT_H
 #define AGV_WINTDDFT_H
 
-#include <vector>
+#include <atomic>
+#include <memory>
+#include <thread>
 
-#include <QtGui>
-//Qt5 port
-#include <QListWidget>
-#include <QVBoxLayout>
-#include <QToolButton>
-#include <QCheckBox>
-using namespace std;
+#include <QWidget>
 
+class QCheckBox;
 class QComboBox;
-
+class QLabel;
+class QLineEdit;
+class QPushButton;
+class QSpinBox;
+class QTemporaryDir;
 class Agave;
 class QM;
-class Curve;
+class GuiSection;
+class TdResults;
 
+// pestaña de metodo td-dft: seleccion y umbrales; el calculo corre en su hilo
 class WinTDDFT : public QWidget
 {
   Q_OBJECT
 
   public:
     WinTDDFT( Agave*, QM* );
+    ~WinTDDFT();
 
     Agave *agv;
     QM *qm;
-
-    void Enabled( bool );
+    TdResults *results;   // Observatory la pone en Telemetry
 
   public slots:
 
-    void Setup(void);
-    void Step(void);
-    void Start(void);
+    void Compute(void);
     void Stop(void);
-    void SetGraphical(void);
-    void ChangeMethod( const QString & );
+    void Save(void);
+    void Sync(void);      // desde la sesion y el estado del scf
 
-  protected:
+  private:
 
-    bool graphical;
-    double error;
-    vector<double> energies;
-    vector<double> intensities;
-    QTabWidget *tabWidget;
-    QTimer* timer;
-    QVBoxLayout *layout;
-    QWidget* frame;
-    QListWidget *TDDFTListBox;
-    Curve* TDDFTPlotter;
-    QComboBox *methodBox;
+    void Finish(bool certified,const QString& failure);
+    void Lock(bool);
+    void Join(void);
 
-    QToolButton *setButton;
-    QToolButton *stepButton;
-    QCheckBox* gbox;
+    std::thread worker;
+    std::atomic<bool> cancel;
+    bool running=false,stopped=false,have=false,triplet=false;
+    int run=0;            // excited.run de lo que muestra Telemetry
+    std::unique_ptr<QTemporaryDir> dir;
+
+    QComboBox *approx,*spin;
+    QCheckBox *include;
+    QSpinBox *nstates,*maxIter;
+    QLineEdit *tolerance,*ortho,*alpha;
+    QLabel *ready,*status,*reference;
+    QPushButton *startButton,*stopButton,*saveButton;
+    GuiSection *sections[3];
 };
 
 #endif // AGV_WINTDDFT_H
