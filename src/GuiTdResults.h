@@ -1,7 +1,7 @@
 /*
 This file is part of Agave software.
 */
-// lectura de td-dft en Telemetry: referencia, davidson, certificacion, espectro y estados
+// lectura de td-dft en Telemetry: referencia, davidson, certificacion y espectro
 #ifndef AGV_GUITDRESULTS_H
 #define AGV_GUITDRESULTS_H
 #include <QComboBox>
