@@ -1101,3 +1101,7 @@ Potentials	Potenciales
 Orbital energy (Green)	Energía orbital (Green)
 Proton propagator	Propagador de protones
 Criteria	Criterios
+Continuous	Continuo
+%1 bands	%1 bandas
+Flat colour bands: each step of value is told apart by eye.	Bandas de color planas: cada escalón de valor se distingue a la vista.
+HF stability from the orbital Hessian: %1. Stable does not prove the global minimum.	Estabilidad HF por el Hessiano orbital: %1. Estable no prueba el mínimo global.

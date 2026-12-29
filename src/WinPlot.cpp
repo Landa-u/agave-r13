@@ -200,7 +200,12 @@ WinPlot::WinPlot( Agave *iagv , Viewer* view)
   for(const char *name:palettenames)paletteC->addItem(tr(name));
   paletteC->setIconSize(QSize(48,12));
   paletteC->setToolTip(tr("Colores del mapa. Se aplica a la próxima capa y a la capa elegida, sin recalcular el campo. Solo importa cuando la capa se colorea por una escala (campos de mapa y de respuesta), no en isosuperficies de un solo color."));
-  colours->addWidget(paletteC); colours->addWidget(scaleC);
+  bandsC=new QComboBox(valBox); bandsC->setObjectName("PlotBands");
+  bandsC->addItem(tr("Continuous"),0);
+  for(int b:{5,10,20}) bandsC->addItem(tr("%1 bands").arg(b),b);
+  bandsC->setToolTip(tr("Flat colour bands: each step of value is told apart by eye."));
+  connect(bandsC,QOverload<int>::of(&QComboBox::activated),this,[this](int){ChangeColourMap();});
+  colours->addWidget(paletteC); colours->addWidget(scaleC); colours->addWidget(bandsC);
   connect(paletteC,QOverload<int>::of(&QComboBox::activated),this,[this](int){ChangeColourMap();});
   for(int end=0;end<2;end++){
     customB[end]=new QToolButton(valBox);customB[end]->setObjectName(end?"PlotCustomHigh":"PlotCustomLow");
@@ -429,6 +434,14 @@ WinPlot::WinPlot( Agave *iagv , Viewer* view)
       typeSelector->setCurrentIndex(typeSelector->findText(typenames[s.type])); plotter->ChangeType(typenames[s.type]); });
   }
   shape->col->addWidget(viewBox);
+  // resolucion y trazo, junto a la forma
+  QWidget *drawBox=new QWidget(shape->body);
+  Reflow *draw=new Reflow(drawBox); draw->setContentsMargins(0,0,0,0);
+  const auto pair=[drawBox,draw](const QString &label,QWidget *w){
+    QWidget *cell=new QWidget(drawBox); QHBoxLayout *h=new QHBoxLayout(cell); h->setContentsMargins(0,0,0,0);
+    h->addWidget(new QLabel(label,cell)); h->addWidget(w,1); draw->addWidget(cell); };
+  pair(tr("Grid:"),meshS); pair(tr("Style:"),styleSelector); pair(tr("Line:"),lineS); pair(tr("Point:"),psS);
+  shape->col->addWidget(drawBox);
   QWidget *addBox=new QWidget(this);
   Reflow *addRow=new Reflow(addBox); addRow->setContentsMargins(0,0,0,0);
   const QIcon apply=style()->standardIcon(QStyle::SP_DialogApplyButton);
@@ -461,17 +474,9 @@ WinPlot::WinPlot( Agave *iagv , Viewer* view)
 
   GuiSection *light=section(tr("Light"),false);
   light->col->addWidget(lightBox);
-  GuiSection *look=new GuiSection(tr("Appearance"),false,this);
-  QWidget *drawBox=new QWidget(look->body);
-  Reflow *draw=new Reflow(drawBox); draw->setContentsMargins(0,0,0,0);
-  const auto pair=[drawBox,draw](const QString &label,QWidget *w){
-    QWidget *cell=new QWidget(drawBox); QHBoxLayout *h=new QHBoxLayout(cell); h->setContentsMargins(0,0,0,0);
-    h->addWidget(new QLabel(label,cell)); h->addWidget(w,1); draw->addWidget(cell); };
-  pair(tr("Style:"),styleSelector); pair(tr("Line:"),lineS); pair(tr("Point:"),psS);
-  look->col->addWidget(drawBox);
   GuiSection *image=new GuiSection(tr("Image"),false,this);
   image->col->addWidget(imageBox);
-  mainLayout->addWidget(look); mainLayout->addWidget(image);
+  mainLayout->addWidget(image);
 
   // una isosuperficie de un solo color no usa MIN/MAX
   const auto dim=[this,valBox,views,colourB](int){
@@ -980,9 +985,6 @@ void WinPlot::SetupBox( QVBoxLayout *mainLayout , QVBoxLayout *planeCol )
   cubeLayout->addLayout( marginRow );
   boxInfo = new QLabel( cube ); boxInfo->setObjectName("BoxInfo"); boxInfo->setWordWrap(true);
   cubeLayout->addWidget( boxInfo );
-  QHBoxLayout *meshRow = new QHBoxLayout;
-  meshRow->addWidget( new QLabel(tr("Grid:"),cube) ); meshRow->addWidget( meshS ); meshRow->addStretch(1);
-  cubeLayout->addLayout( meshRow );
   connect(marginSlider,&QSlider::valueChanged,this,[this](int v){ boxMargin->setValue(0.1*v); });
   connect(boxMargin,QOverload<double>::of(&QDoubleSpinBox::valueChanged),this,[this,marginSlider](double v){
     const QSignalBlocker quiet(marginSlider); marginSlider->setValue(int(std::lround(10.0*v))); AdjustBox(); });
@@ -1361,6 +1363,7 @@ static QString EncodeLayer(const PlotLayer& l)
   f<<QString::number(l.cmap.palette)<<QString::number(l.cmap.norm);
   for(int e=0;e<2;e++)for(int k=0;k<3;k++)f<<QString::number(l.cmap.custom[e][k],'g',6);
   f<<QString::number(l.plane)<<QString::number(l.plane_pos,'g',12);
+  if(l.cmap.bands>1)f<<QString::number(l.cmap.bands);
   return f.join('\t');
 }
 
@@ -1368,7 +1371,7 @@ static QString EncodeLayer(const PlotLayer& l)
 static bool DecodeLayer(const QString& line,PlotLayer& l)
 {
   const QStringList f=line.split('\t');
-  if(f.size()!=19 && f.size()!=27 && f.size()!=29)return false;
+  if(f.size()!=19 && f.size()!=27 && f.size()!=29 && f.size()!=30)return false;
   bool ok[14];
   l.field=f[0].toUpper();l.particle=f[1];l.channel=f[2];l.type=f[3];l.style=f[4];
   l.orbital=f[5].toInt(&ok[0]);l.reference=f[6].toInt(&ok[1]);
@@ -1389,6 +1392,7 @@ static bool DecodeLayer(const QString& line,PlotLayer& l)
     }
     if(!all || l.cmap.palette<0 || l.cmap.palette>=NPALETTES || l.cmap.norm<0 || l.cmap.norm>2)return false;
   }
+  if(f.size()==30){ l.cmap.bands=f[29].toInt(); if(l.cmap.bands<2 || l.cmap.bands>100)return false; }
   l.autoscale=false;
   l.plane=0;l.plane_pos=std::nan("");   // older: XY through the centre of the box
   if(f.size()==29){
@@ -1550,7 +1554,8 @@ void WinPlot::PaintLayer(const PlotLayer& l)
 void WinPlot::LoadColourMap(const ColourMap& map)
 {
   plotter->cmap=map;
-  QSignalBlocker quiet(paletteC),also(scaleC);
+  QSignalBlocker quiet(paletteC),also(scaleC),too(bandsC);
+  bandsC->setCurrentIndex(std::max(0,bandsC->findData(map.bands)));
   paletteC->setCurrentIndex(map.palette);scaleC->setCurrentIndex(map.norm);
   for(int i=0;i<NPALETTES;i++){ColourMap one=map;one.palette=i;paletteC->setItemIcon(i,PaletteIcon(one));}
   for(int end=0;end<2;end++){
@@ -1562,7 +1567,7 @@ void WinPlot::LoadColourMap(const ColourMap& map)
 void WinPlot::ChangeColourMap()
 {
   ColourMap map=plotter->cmap;
-  map.palette=paletteC->currentIndex();map.norm=scaleC->currentIndex();
+  map.palette=paletteC->currentIndex();map.norm=scaleC->currentIndex();map.bands=bandsC->currentData().toInt();
   LoadColourMap(map);
   // Only the chosen layer is retouched, and only its drawing: the sampled field stays.
   const int at=LayerAt(selectedLayer);

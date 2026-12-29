@@ -415,7 +415,7 @@ void Observatory::Install(Agave *a)
   // (WinSCF leaves task mode before Telemetry marks the halted rows).
   // A task started before the deferred read runs keeps the strip empty.
   const auto later=[alerts,showAlerts](){ QTimer::singleShot(0,alerts,[alerts,showAlerts](){ if (!alerts->property("running").toBool()) showAlerts(false); }); };
-  QObject::connect(a->winqm,&WinQM::taskModeChanged,alerts,[alerts,showAlerts,later](bool on){ alerts->setProperty("running",on); if (on) showAlerts(true); else later(); });
+  QObject::connect(a->winqm,&WinQM::taskModeChanged,alerts,[alerts,showAlerts,later,telemetry](bool on){ alerts->setProperty("running",on); if (on) { telemetry->DropMP2Alert(); showAlerts(true); } else later(); });
   QObject::connect(a->winqm->winprop,&WinProp::checkpointLoaded,alerts,later);
   QObject::connect(scf,&WinSCF::historyCleared,alerts,later);
   // SetTaskMode covers SCF, MP2 (Properties) and Angular tasks.
@@ -1396,8 +1396,8 @@ QList<TelemetryPanel::Alert> TelemetryPanel::Alerts() const
   add(tr("Contaminación de espín %1 (SCF)").arg(certRows[4].value->text()),0,{&certRows[4]},true);
   add(tr("OPT not converged (geometry of step %1)").arg(optEnergies.size()),tabs->indexOf(optPage),{&optRows[0],&optRows[1],&optRows[2],&optRows[3]},false);
   add(tr("Angular terms outside the grid (%1 pass)").arg(angRows[1].value->text()),tabs->indexOf(angPage),{&angRows[0],&angRows[1]},false);
-  add(tr("MP2 not certified"),tabs->indexOf(mp2Page),{&mp2Rows[0],&mp2Rows[1],&mp2Rows[2],&mp2Rows[4],&mp2Rows[5]},true);
-  add(tr("Contaminación de espín %1 (referencia MP2)").arg(mp2Rows[3].value->text()),tabs->indexOf(mp2Page),{&mp2Rows[3]},true);
+  if (mp2Alert) add(tr("MP2 not certified"),tabs->indexOf(mp2Page),{&mp2Rows[0],&mp2Rows[1],&mp2Rows[2],&mp2Rows[4],&mp2Rows[5]},true);
+  if (mp2Alert) add(tr("Contaminación de espín %1 (referencia MP2)").arg(mp2Rows[3].value->text()),tabs->indexOf(mp2Page),{&mp2Rows[3]},true);
   add(tr("G1PP not certified (routes %1)").arg(g1Rows[0].value->text()),tabs->indexOf(g1Page),{&g1Rows[0],&g1Rows[1]},true);
   return out;
 }
@@ -1440,6 +1440,7 @@ void TelemetryPanel::OnMP2(const MP2Snapshot& s)
     mp2Energy->setText(QString::fromUtf8("—")); mp2Correlation->setText(QString::fromUtf8("—")); mp2Status->setText(tr("running"));
     return;
   }
+  mp2Alert=true;
   const auto sci=[](double v){ return QString::number(v,'e',2); };
   mp2Energy->setText(s.completed?QString::number(s.energy,'f',10):QString::fromUtf8("—"));
   mp2Correlation->setText(s.completed?QString::number(s.correlation,'f',10):QString::fromUtf8("—"));
@@ -1460,8 +1461,9 @@ void TelemetryPanel::OnMP2(const MP2Snapshot& s)
     SetState(mp2Rows[4],s.sector_sum_error>=0.0?sci(s.sector_sum_error):QString("nan"),s.audit_pass?CRIT_CERTIFIED:CRIT_NOT_CERTIFIED,
       tr("Largest sector-sum error %1 against %2. The internal audit (sector sum, pair sum, counting) %3.").arg(sci(s.sector_sum_error),sci(s.tol_sector_sum),s.audit_pass?tr("passed"):tr("failed")));
   if (!s.stability.isEmpty())   // the orbital Hessian is not implemented: PARTIAL with the reason, never a failure
-    SetState(mp2Rows[5],s.stability.contains("NOT_AVAILABLE")?tr("not available"):s.stability,CRIT_PARTIAL,
-      tr("HF stability: %1. A gap is not an orbital-Hessian eigenvalue; no stability certification is claimed.").arg(s.stability));
+    SetState(mp2Rows[5],s.stability.contains("NOT_AVAILABLE")?tr("not available"):s.stability,
+      s.stability=="STABLE_REFERENCE"?CRIT_CERTIFIED:s.stability=="UNSTABLE_REFERENCE"?CRIT_NOT_CERTIFIED:CRIT_PARTIAL,
+      tr("HF stability from the orbital Hessian: %1. Stable does not prove the global minimum.").arg(s.stability));
   Log("MP2",QString("%1  E=%2  %3").arg(s.status).arg(s.energy,0,'f',10).arg(s.certified?"CERTIFIED":"NOT_CERTIFIED"));
 }
 

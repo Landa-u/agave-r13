@@ -232,7 +232,7 @@ class WinPlot : public QWidget
     QWidget *framePane,*frameRow;
     QSlider *frameSlider;
     QLabel *frameLabel,*frameNone;
-    QComboBox *typeSelector, *styleSelector, *paletteC, *scaleC;
+    QComboBox *typeSelector, *styleSelector, *paletteC, *scaleC, *bandsC;
     QToolButton *customB[2];
 
     int line_width;

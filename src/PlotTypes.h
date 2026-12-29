@@ -24,6 +24,7 @@ struct ColourMap
 {
   int palette=PALETTE_THERMAL;                 // index into palettenames
   int norm=0;                                  // 0 linear, 1 symmetric signed, 2 signed log
+  int bands=0,unused=0;                         // 0 continuous; no padding for memcmp
   double custom[2][3]={{0,0,1},{1,0,0}};       // the two ends of PALETTE_CUSTOM
 };
 

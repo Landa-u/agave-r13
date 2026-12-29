@@ -73,7 +73,9 @@ void PaletteRGB(const ColourMap& map,double t,double *rgb)
   const bool custom=(map.palette<0 || map.palette>=NPALETTES-1);
   const double (*a)[3]=custom ? map.custom : table[map.palette].a;
   const int n=custom ? 2 : table[map.palette].n;
-  t=(t>0.0 ? (t<1.0 ? t : 1.0) : 0.0)*(n-1);   // also sends nan to the low end
+  t=(t>0.0 ? (t<1.0 ? t : 1.0) : 0.0);   // also sends nan to the low end
+  if (map.bands>1) t=(MIN(map.bands-1,(int)(t*map.bands))+0.5)/map.bands;
+  t*=(n-1);
   const int i=MIN(n-2,(int)t);
   const double u=t-i;
   for (int k=0;k<3;k++) rgb[k]=a[i][k]+u*(a[i+1][k]-a[i][k]);

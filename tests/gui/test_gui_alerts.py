@@ -66,6 +66,6 @@ print('G1PP graded Warning is amber; a cancelled run publishes no table and leav
 
 assert (1,'MP2 not certified') in strip('mp2-partial')[1],said['mp2-partial']
 assert strip('restarted')==('0',[]),said['restarted']   # a task started before the deferred read of the one that ended keeps the strip empty
-assert strip('ended')[1]==strip('mp2')[1],said['ended']
+assert strip('ended')[1]==[a for a in strip('mp2')[1] if 'MP2' not in a[1]],said['ended']   # otro calculo borra el aviso de mp2
 assert strip('reloaded')==('0',[]),said['reloaded']   # an .agvchk through the notifications Agave::ReadFile sends drops every stale alert
 print('A task restarted before the deferred read shows nothing; an .agvchk loaded over OPT, Angular, MP2 and SCF alerts clears them all: PASS',flush=True)

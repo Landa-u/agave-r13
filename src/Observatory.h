@@ -207,6 +207,7 @@ class TelemetryPanel : public QWidget
     // Gate U3c-3b: what the badges say is not reliable, for the Rendering dock (contract 5.4).
     struct Alert { CritState state; QString text,reason; int tab; };
     QList<Alert> Alerts(void) const;
+    void DropMP2Alert(void) { mp2Alert=false; }   // otro calculo lo deja atras
   private:
     QTabWidget *tabs;
     QLabel *energyValue,*energyPhi,*phiCaption;
@@ -232,6 +233,7 @@ class TelemetryPanel : public QWidget
     CritRow certRows[7];   // orthonormality, idempotency, symmetry, streak, spin contamination, particles, stability
     CritRow optRows[4];   // max force, RMS force, max displacement, RMS displacement
     CritRow angRows[2];   // grid error, terms passing
+    bool mp2Alert=false;
     CritRow mp2Rows[6];   // min |denominator|, max |amplitude|, small denominators, spin contamination, sector sum, HF stability
     QLabel *mp2Energy,*mp2Correlation,*mp2Status;
     CritRow g1Rows[2];    // routes certified, active-space shift

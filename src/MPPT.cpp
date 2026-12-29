@@ -151,7 +151,7 @@ struct RunData
   bool completed,certified,algebra_ok,amplitudes_truncated;
   string status,route,calculation_id,reference_requested,reference_used;
   string stability_status,perturbative_status,failure;
-  double hf_energy,correlation_energy,mp2_energy,minimum_gap_proxy,total_wall;
+  double hf_energy,correlation_energy,mp2_energy,minimum_gap_proxy,total_wall,hessian_lowest=0.0;
   size_t peak_bytes;
   int frozen_core_orbitals;
   vector<int> frozen_indices;
@@ -793,7 +793,21 @@ void GapProxy(QM *qm,RunData& data)
   }
   data.minimum_gap_proxy=isfinite(gap)?gap:NaN;
   data.stability_status="STABILITY_NOT_AVAILABLE";
-  data.warnings.push_back("The orbital gap is reported only as a proxy; the occupied-virtual HF Hessian is not implemented, so stability is not certified.");
+}
+
+// referencia estable segun el hessiano orbital; sin el queda no disponible
+void ReferenceStability(QM *qm,RunData& data)
+{
+  const char* why=0;
+  if (qm->scf->Converged() && qm->scf->HessianAvailable(&why))
+  {
+    qm->scf->CheckStability();
+    if (qm->scf->stability_status=="STABLE") data.stability_status="STABLE_REFERENCE";
+    else if (qm->scf->stability_status=="UNSTABLE") data.stability_status="UNSTABLE_REFERENCE";
+    data.hessian_lowest=qm->scf->stability_lowest;
+  }
+  if (data.stability_status=="STABILITY_NOT_AVAILABLE")
+    data.warnings.push_back("The orbital Hessian of the HF reference was not evaluated, so stability is not certified.");
 }
 
 void FinalizeDiagnostics(RunData& data,const MP2Configuration& config)
@@ -1004,9 +1018,12 @@ bool WriteOutputs(QM *qm,const MP2Configuration& config,RunData& d,const string&
 
   ResultTable stability(qm,"hf_stability"); ok=stability.good()&&ok;
   stability << "schema_version,calculation_id,mode,eigenvalue_hartree,tolerance_hartree,classification,note\n"
-            << "AGAVE_MP2_V1," << d.calculation_id << ",ORBITAL_GAP_PROXY_NOT_HESSIAN,"
-            << setprecision(17) << d.minimum_gap_proxy << ",nan," << d.stability_status
-            << ",A gap is not an orbital-Hessian eigenvalue; no stability certification is claimed\n";
+            << "AGAVE_MP2_V1," << d.calculation_id << "," << (d.stability_status=="STABILITY_NOT_AVAILABLE"
+                 ? "ORBITAL_GAP_PROXY_NOT_HESSIAN," : "ORBITAL_HESSIAN,")
+            << setprecision(17) << (d.stability_status=="STABILITY_NOT_AVAILABLE" ? d.minimum_gap_proxy : d.hessian_lowest)
+            << ",nan," << d.stability_status << (d.stability_status=="STABILITY_NOT_AVAILABLE"
+                 ? ",A gap is not an orbital-Hessian eigenvalue; no stability certification is claimed\n"
+                 : ",Lowest eigenvalue of the orbital Hessian; it does not prove the global minimum\n");
 
   ResultTable spin(qm,"hf_spin_diagnostics"); ok=spin.good()&&ok;
   spin << "schema_version,calculation_id,species,model,nalpha,nbeta,ms,target_s,target_s_times_s_plus_one,s2_hf,contamination,status\n";
@@ -1192,6 +1209,7 @@ bool MPPT::RunInternal(const char *output_base,bool diagnostics)
     data.hf_energy=qm->scf->PhysicalEnergy();
     BuildSpinDiagnostics(qm,data,configuration);
     GapProxy(qm,data);
+    ReferenceStability(qm,data);
 
     bool numeric_ok=true;
     for (size_t i=0;i<qm->sys->species.size();i++)
