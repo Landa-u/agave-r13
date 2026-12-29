@@ -168,7 +168,7 @@ void WinRT::KickEdited()
   const int a=axisBox->currentIndex();
   if (a<3)
     for (int i=0;i<3;i++)
-    { QSignalBlocker b(field[i]); field[i]->setValue(i==a ? kappaBox->value()/AttosecondToAU(Number("RT_TIMESTEP_AS",0.1)) : 0.0); }
+    { QSignalBlocker b(field[i]); field[i]->setValue(i==a ? kappaBox->value()/AttosecondToAU(Number("RT_TIMESTEP_AS",4.0)) : 0.0); }
   SaveField();
   if (a<3) kickLine=QString::fromStdString(GuiInput::Remembered("RT_FIELD"));
 }
@@ -194,7 +194,7 @@ void WinRT::SyncField()
     field[i]->setEnabled(type=="GAUSSIAN" || (type=="KICK" && i<3));
   }
   const bool kick=type=="KICK";
-  const double dtAs=Number("RT_TIMESTEP_AS",0.1),dt=AttosecondToAU(dtAs);
+  const double dtAs=Number("RT_TIMESTEP_AS",4.0),dt=AttosecondToAU(dtAs);
   const QString line=t.join(' ');
   if (kick && kappaTyped && line==kickLine && lastDt>0.0 && dtAs!=lastDt && axisBox->currentIndex()<3)
   { lastDt=dtAs; KickEdited(); return; }   // cambia dt: kappa se queda
@@ -240,7 +240,7 @@ void WinRT::Setup()
     return;
   }
   SyncField();
-  qm->rtadft->SetTimeStepAttoseconds(Number("RT_TIMESTEP_AS",0.1));
+  qm->rtadft->SetTimeStepAttoseconds(Number("RT_TIMESTEP_AS",4.0));
   qm->rtadft->SetInnerMaxIterations(int(Number("RT_INNER_MAX",50)));
   qm->rtadft->SetFockTolerance(Number("RT_FOCK_TOLERANCE",1.0e-8));
   qm->rtadft->SetEnergyTolerance(Number("RT_ENERGY_TOLERANCE",1.0e-7));

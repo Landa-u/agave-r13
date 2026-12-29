@@ -110,7 +110,7 @@ JobManager::JobManager(System* isys,const char* iinput_file,QM* external,bool pr
   rt_requested=false;
   rt_steps=0;
   rt_inner_max=50;
-  rt_timestep_as=0.1;
+  rt_timestep_as=4.0;
   rt_fock_tolerance=1.0e-8;
   rt_energy_tolerance=1.0e-7;
   strcpy(rt_field_type,"NONE");

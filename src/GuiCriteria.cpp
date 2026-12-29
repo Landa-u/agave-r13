@@ -73,7 +73,7 @@ const Row rows[]={
   {"OPT",0,"OPT_MAX_CYCLES","Max cycles","Steps before the optimization gives up.","100",Num,""},
   {"OPT",1,"OPT_ARMIJO","Armijo constant","Sufficient-decrease test of the line search, in (0,1).","0.0001",Num,""},
   {"OPT",1,"CONSTRAINT_TOLERANCE","Scan constraint","Residual of a fixed coordinate, in (0,1e-2].","1e-07",Num,""},
-  {"RT",4,"RT_TIMESTEP_AS","Time step / as","Step of the propagation (attoseconds).","0.1",Num,""},
+  {"RT",4,"RT_TIMESTEP_AS","Time step / as","Step of the propagation (attoseconds).","4",Num,""},
   {"RT",4,"RT_STEPS","Total steps","Propagate stops at this total. In an .inp this key also turns RTADFT ON.","1000",Num,""},
   {"RT",0,"RT_INNER_MAX","Inner max","Iterations of the midpoint corrector.","50",Num,""},
   {"RT",0,"RT_FOCK_TOLERANCE","Fmid RMS tolerance","RMS change of the midpoint Fock matrix.","1e-08",Num,""},
