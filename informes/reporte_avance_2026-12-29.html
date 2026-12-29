@@ -1,0 +1,67 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>AGAVE R13: tiempos y trabajo en paralelo</title>
+<style>@page{size:A4;margin:16mm}body{font:10.5pt/1.4 "Noto Sans",sans-serif;color:#111}h1{font-size:17pt;margin:0 0 4px}h2{font-size:13pt;border-bottom:1.5px solid #246;margin:18px 0 8px;color:#246}h3{font-size:11pt;margin:12px 0 4px}table{border-collapse:collapse;width:100%;margin:6px 0;page-break-inside:avoid}td,th{border:1px solid #bbb;padding:3px 6px;text-align:left;vertical-align:top}th{background:#eef2f7}code{font-size:9.5pt}p.n{color:#555;font-size:9.5pt}</style>
+<h1>AGAVE R13: tiempos de avance y método de trabajo en paralelo</h1>
+<p class="n">2026-12-29 · último commit de código y pendientes: 143b2e7 · Las horas son estimaciones aproximadas del trabajo de Claude, con compilación y pruebas; la validación puede alargarlas.</p>
+
+<h2>Parte 1. Resumen de las últimas cinco respuestas sobre el avance</h2>
+<h3>1. Pestañas y espectro (hecho)</h3>
+<p>Energía orbital (Green) y Propagador de protones; criterios junto a su cálculo; Post-SCF eliminada; espectro de RT corregido (medio paso del impulso, S en Eh⁻¹).</p>
+<h3>2. TD-DFT en master (hecho)</h3>
+<p>TD-DFT unido; cambios de GuiDriver revertidos (copia en <code>.claude/respaldo/</code>); paso de RT por defecto 4 as; bandas de color; Grid/Style/Line/Point en Forma; MP2 certifica con el Hessiano orbital y su aviso se borra al empezar otro cálculo.</p>
+<h3>3. Plan de la primera versión</h3>
+<table><tr><th>Tarea</th><th>Tiempo</th></tr>
+<tr><td>RT-ADFT en hilo aparte</td><td>1–2 h</td></tr><tr><td>Guardar excitaciones TD-DFT en .agvchk</td><td>1 h</td></tr>
+<tr><td>Triplete de H₂ en x fuera de cota</td><td>1–2 h</td></tr><tr><td>Batería completa sin carga (raman, ts_rutas)</td><td>2 h</td></tr>
+<tr><td>Comprobar las notas de GUI (sin arreglos)</td><td>1 h</td></tr><tr><td>Hojas de Properties y Angular</td><td>30 min; 3–5 h si falta construirlas</td></tr>
+<tr><td>Scan lento y CSV de 156 MB</td><td>1–2 h</td></tr><tr><td>Frecuencias y ADPT en hilo propio</td><td>2–4 h</td></tr><tr><td>Energía orbital (Green) en hilo propio</td><td>30 min</td></tr>
+<tr><th>Total</th><th>10–19 h</th></tr></table>
+<p>Obsidian y ciencia quedan fuera hasta cerrar la primera versión.</p>
+<h3>4. Métodos para después de la primera versión</h3>
+<table><tr><th>Método</th><th>Tiempo</th></tr>
+<tr><td>DFTB molecular sin SCC</td><td>3–4 h</td></tr><tr><td>DFTB2 (SCC), gradiente, OPT/MD</td><td>1 día</td></tr><tr><td>DFTB3</td><td>1 día</td></tr>
+<tr><td>DFTB recíproco sin SCC (bandas, DOS)</td><td>4–6 h</td></tr><tr><td>DFTB periódico con SCC y fuerzas</td><td>1–2 días</td></tr><tr><td>TD-DFTB</td><td>1 día</td></tr>
+<tr><td>Cargas puntuales</td><td>3–4 h</td></tr><tr><td>C-PCM/COSMO, energía / gradiente / SMD</td><td>1–2 días / +2 / +1</td></tr>
+<tr><td>Cargas y órdenes de enlace</td><td>3–4 h</td></tr><tr><td>Archivos cube</td><td>1–2 h</td></tr><tr><td>DOS y espectros simulados</td><td>3 h</td></tr><tr><td>NEB</td><td>1 día</td></tr><tr><td>Pseudopotenciales; QM/MM completo</td><td>varios días</td></tr>
+<tr><td>GUI para Raman, IRC, NMR (motor hecho)</td><td>2–3 h cada uno</td></tr>
+<tr><td>ELF / campo estático en OPT / 5d-7f</td><td>2 h / 2–3 h / medio día</td></tr>
+<tr><td>Hessiano ROKS en ADPT; Hessiano nuclear analítico</td><td>1 día; varios días</td></tr>
+<tr><td>Funcionales con temperatura; PP2, CASCI, CASSCF</td><td>1–2 días; varios días</td></tr>
+<tr><td>De 2.6.7: RTADPT/Ehrenfest, LFT, Fukui nuclear, KKR/RSGF, ZSCF</td><td>1–2 d, 1 d, ½ d, ≥2 d, 1 d</td></tr></table>
+<p>DeMonNano (en SOFTWARE/) sirve para comparar DFTB; confirmar la licencia de sus tablas antes de distribuirlas.</p>
+<h3>5. Regla de hilos</h3>
+<p>Todo método corre en su propio hilo o proceso, con avance visible, «Detener» y bloqueo de lo que está usando.</p>
+
+<h2>Parte 2. Trabajo desde varias computadoras y chats (propuesta, sin instalar)</h2>
+<h3>Una sola fuente: un repositorio central</h3>
+<p>Hoy R13 es un repositorio local sin remoto. Para varias computadoras hace falta uno central: privado en GitHub (recomendado) o uno propio en esta máquina por SSH (hoy el servicio SSH está apagado).</p>
+<h3>Reglas</h3>
+<table><tr><th>Regla</th><th>Para qué</th></tr>
+<tr><td>Una tarea = una rama <code>tarea/&lt;modulo&gt;</code> = un chat, en su propia copia</td><td>nadie pisa a nadie (ya ocurrió: otra sesión editó master y detuvo una unión)</td></tr>
+<tr><td>Nadie edita <code>master</code> a mano; solo entra por el script de entrega</td><td>master siempre compila y pasa pruebas</td></tr>
+<tr><td>Un archivo por tarea: <code>coordinacion/tareas/&lt;modulo&gt;.md</code> (quién, equipo, estado, archivos)</td><td>se sabe quién toca qué</td></tr>
+<tr><td>Un archivo por cambio entregado en <code>coordinacion/novedades/</code></td><td>todos leen las actualizaciones sin conflictos</td></tr></table>
+<h3>Automatización</h3>
+<table><tr><th>Pieza</th><th>Hace</th></tr>
+<tr><td><code>agave-tarea &lt;modulo&gt;</code></td><td>descarga, crea la rama desde master, registra la tarea y la publica</td></tr>
+<tr><td><code>agave-entrega</code></td><td>descarga, reaplica sobre master, compila, prueba, escribe la novedad, une y publica</td></tr>
+<tr><td>Gancho al abrir sesión</td><td>descarga y muestra las novedades no vistas y las tareas tomadas</td></tr>
+<tr><td><code>CLAUDE.md</code> y <code>AGENTS.md</code></td><td>las mismas reglas para Claude, Codex y otras IAs</td></tr>
+<tr><td><code>.gitattributes</code> y limpieza</td><td>unir solo <code>i18n_es.tsv</code> (merge=union, revisando claves repetidas) y dejar de versionar <code>graphify-out</code></td></tr></table>
+<p>Los chats no se avisan en vivo: se enteran por el repositorio al abrir y antes de entregar. Montarlo: unas 2–3 h.</p>
+<h3>Planear el código desde el modelo matemático</h3>
+<p>Antes de programar, cada método tiene <code>modelo/&lt;metodo&gt;.md</code>, y el usuario lo aprueba:</p>
+<table><tr><th>Sección</th><th>Contenido</th></tr>
+<tr><td>1. Ecuaciones</td><td>numeradas (E1, E2…), con símbolos y unidades</td></tr>
+<tr><td>2. Algoritmo</td><td>pasos, cada uno citando sus ecuaciones</td></tr>
+<tr><td>3. Mapa al código</td><td>ecuación → archivo y función; el código cita el número</td></tr>
+<tr><td>4. Entradas y salidas</td><td>qué toma del SCF u otros módulos y qué entrega</td></tr>
+<tr><td>5. Hilo</td><td>avance, «Detener», qué se bloquea</td></tr>
+<tr><td>6. Validación</td><td>cada resultado con su prueba, referencia y tolerancia</td></tr>
+<tr><td>7. Archivos</td><td>propios y compartidos</td></tr></table>
+<p>El árbol de dependencias decide qué va en paralelo: base e integrales → SCF → {gradiente → OPT, MD, frecuencias} · {respuesta → ADPT, TD-DFT} · {propagación → RT-ADFT} · {correlación → MP2, Green, propagador}. Ramas distintas pueden ir a la vez; un cambio en el tronco (base, SCF) se entrega primero y solo.</p>
+<p><b>Ejemplo, DFTB2:</b> E = Σ<sub>i</sub> n<sub>i</sub>⟨ψ<sub>i</sub>|H⁰|ψ<sub>i</sub>⟩ + ½ Σ<sub>AB</sub> γ<sub>AB</sub> Δq<sub>A</sub> Δq<sub>B</sub> + E<sub>rep</sub>. Ramas: lector Slater-Koster → H⁰ y S → ciclo de cargas → gradiente; el espacio recíproco, después de H⁰ y S.</p>
+
+<h2>Parte 3. Estado al cerrar</h2>
+<p>Ningún agente trabajando ni pruebas corriendo. Pendientes en <code>R13/PENDIENTES.md</code> (secciones 5, 6 y la regla de hilos). La rama <code>worktree-agent-af3b6b0b2b1ff8498</code> guarda dos pruebas de validación sin unir (terminan en FAIL). <code>diseno_gui/tutorial-sheet.mjs</code> es de otra sesión y sigue sin commit.</p>
+<p>Para retomar: abrir el chat en <code>AGAVE/R13</code> y pedir «lee informes/reporte_avance_2026-12-29 y PENDIENTES.md».</p>
+</html>
