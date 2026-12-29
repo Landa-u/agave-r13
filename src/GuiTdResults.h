@@ -104,12 +104,13 @@ public:
       QString value=line.mid(colon+2,last-colon-2),threshold;
       const int paren=value.indexOf(" (tolerance ");
       if (paren>0) { threshold=value.mid(paren+12).chopped(1); value=value.left(paren); }
-      if (name=="residual") Row(checks,{tr("Residual"),tr("worst root"),threshold,value,Mark(state)});
-      else if (name=="orthonormality") Row(checks,{tr("Orthonormality"),"‖ZᵀZ − 1‖",threshold,value,Mark(state)});
-      else if (name=="stability") Row(checks,{tr("Stability"),triplet||value.contains("w^2")?tr("lowest ω² (Eh²)"):tr("lowest ω (Eh)"),"> 0",value.section(' ',-1),Mark(state)});
-      else if (name=="below ionization") Row(checks,{tr("Below ionization"),"ωₙ < −ε(HOMO)",tr("warning"),tr("%1 of %2 above").arg(value.section(' ',0,0),value.section(' ',2,2)),Mark(state)});
-      else if (state=="NOT_EVALUATED") Row(checks,{tr("α(0) against ADPT"),tr("sum over states"),"—",tr("needs every Casida singlet root"),Mark(state)});
-      else Row(checks,{tr("α(0) against ADPT"),tr("sum over states"),threshold,value,Mark(state)});
+      const auto brief=[](const QString& v){ bool ok=false; const double x=v.section(' ',0,0).toDouble(&ok); return ok?QString::number(x,'g',3):v; };
+      if (name=="residual") Row(checks,{tr("Residual"),tr("worst root"),threshold,brief(value),Mark(state)});
+      else if (name=="orthonormality") Row(checks,{tr("Orthonormality"),"‖ZᵀZ − 1‖",threshold,brief(value),Mark(state)});
+      else if (name=="stability") Row(checks,{tr("Stability"),triplet||value.contains("w^2")?tr("lowest ω² (Eh²)"):tr("lowest ω (Eh)"),"> 0",brief(value.section(' ',-1)),Mark(state)});
+      else if (name=="below ionization") Row(checks,{tr("Below ionization"),"ωₙ < −ε(HOMO)",tr("warning"),tr("%1 of %2").arg(value.section(' ',0,0),value.section(' ',2,2)),Mark(state)});
+      else if (state=="NOT_EVALUATED") Row(checks,{tr("α(0) vs ADPT"),tr("sum over states"),"—",tr("missing roots"),Mark(state)});
+      else Row(checks,{tr("α(0) vs ADPT"),tr("sum over states"),threshold,brief(value),Mark(state)});
     }
     Fit(checks);
     states->setRowCount(0);
@@ -151,7 +152,7 @@ private:
     t->setMinimumHeight(t->horizontalHeader()->sizeHint().height()+std::min(8,t->rowCount())*t->verticalHeader()->defaultSectionSize()+24);
   }
   static QString Mark(const QString& s)
-  { return s=="OK"?tr("✓ met"):s=="FAIL"?tr("✕ not met"):s=="WARNING"?tr("! warning"):tr("— not evaluated"); }
+  { return s=="OK"?tr("✓ met"):s=="FAIL"?tr("✕ not met"):s=="WARNING"?tr("! warning"):QString("—"); }
   double X(double ev) const { return axis->currentIndex()?1239.841984/ev:ev; }
   void Draw()
   {

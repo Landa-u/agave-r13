@@ -42,7 +42,7 @@ for name in ('TRANSITION DENSITY','DIFFERENCE DENSITY'):
 assert 'Transition dipole of state 3' in r.widget('MomentsText','rho')['text']
 assert '✕ not converged' in dumped('bad','TdStates') and '✕ not met' in dumped('bad','TdCertification')
 assert 'do not absorb' in r.widget('TdSpectrumNote','triplet')['text']
-cert=dumped('all','TdCertification'); assert 'needs every' not in cert and '✕' not in cert and '20 of 20 pairs' in dumped('all','TdReference'),cert
+cert=dumped('all','TdCertification'); assert 'missing roots' not in cert and '✕' not in cert and '20 of 20 pairs' in dumped('all','TdReference'),cert
 for name,enabled in (('TdStart',False),('TdStop',True),('ScfGo',False)):
     assert r.widget(name,'running')['enabled']==enabled,(name,r.widget(name,'running'))
 assert r.widget('ScfGo','stopped')['enabled'] and r.widget('TdStart','stopped')['enabled']

@@ -1178,17 +1178,16 @@ lowest ω² (Eh²)	menor ω² (Eh²)
 lowest ω (Eh)	menor ω (Eh)
 Below ionization	Bajo ionización
 warning	aviso
-%1 of %2 above	%1 de %2 encima
-α(0) against ADPT	α(0) contra ADPT
+%1 of %2	%1 de %2
+α(0) vs ADPT	α(0) vs ADPT
 sum over states	suma sobre estados
-needs every Casida singlet root	faltan raíces (Casida, singletes, todas)
+missing roots	faltan raíces
 ✕ not converged	✕ sin converger
 ✕ unstable	✕ inestable
 ! above ionization	! sobre ionización
 dark	oscura
 Transition dipole (a.u.): %1, %2, %3	Dipolo de transición (u.a.): %1, %2, %3
 ! warning	! aviso
-— not evaluated	— sin evaluar
 res.	res.
 wavelength / nm · S in 1/eV	longitud de onda / nm · S en 1/eV
 energy / eV · S in 1/eV	energía / eV · S en 1/eV
