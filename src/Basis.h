@@ -68,5 +68,6 @@ class Basis
 
 // biblioteca de bases de positron del proyecto; vacia si no se encuentra
 std::string AgavePositronBasisPath();
+std::string AgavePackagedBasisPath();   // data/BASIS del paquete
 
 #endif // AGV_BASIS_H

@@ -4,7 +4,7 @@ Usage: test_md.py [build dir with the batch objects]"""
 import csv,os,shutil,subprocess,sys,tempfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
-STO=os.environ.get('AGAVE_BASIS') or str(ROOT.parents[1]/'Nagual/BASIS')   # STO-3G: deMon2k library
+STO=os.environ.get('AGAVE_BASIS') or str(ROOT/'data/BASIS')   # STO-3G: deMon2k library
 BUILD=Path(sys.argv[1] if len(sys.argv)>1 else ROOT/'src/build-batch').resolve()
 WORK=Path(tempfile.mkdtemp(prefix='agave-md-'))
 objs=[str(o) for o in sorted(BUILD.glob('*.o')) if o.name!='main.o']

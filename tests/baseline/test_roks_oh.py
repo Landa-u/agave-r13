@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 EXE=Path(sys.argv[1] if len(sys.argv)>1 else ROOT/'src/build-batch/agave_batch').resolve()
 def run(ref,geo='O 0 0 0\nH 0 0 0.97',na=5,nb=4,method='Dirac-VWN'):
-    w=Path(tempfile.mkdtemp(prefix='agave-oh-'));shutil.copy(os.environ.get('AGAVE_BASIS') or ROOT.parents[1]/'Nagual/BASIS',w/'BASIS')
+    w=Path(tempfile.mkdtemp(prefix='agave-oh-'));shutil.copy(os.environ.get('AGAVE_BASIS') or ROOT/'data/BASIS',w/'BASIS')
     (w/'m.xyz').write_text(f'{len(geo.splitlines())}\nx\n{geo}\n')
     (w/'job.inp').write_text(f'GEOMETRY XYZ m.xyz\nBASIS ELECTRON DZVP\nQUANTUM_HYDROGENS NONE\nGAS ELECTRON ALPHA {na}\nGAS ELECTRON BETA {nb}\nSCF {method}\nREFERENCE {ref}\nOUTPUT res\nEND\n')
     out=subprocess.run([str(EXE),'job.inp'],cwd=w,env=dict(os.environ,OMP_NUM_THREADS='2',AGAVE_BASIS=str(w/'BASIS')),text=True,capture_output=True,timeout=800).stdout

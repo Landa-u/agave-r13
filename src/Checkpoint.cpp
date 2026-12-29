@@ -48,11 +48,7 @@ string Trim(const string& value)
 
 string BasisLibraryPath()
 {
-  const char* candidates[5]={getenv("AGAVE_BASIS"),getenv("AGAVE_BASIS_FILE"),
-                             "./BASIS","../BASIS","/usr/local/BASIS"};
-  for (int i=0;i<5;i++) if (candidates[i])
-  { ifstream test(candidates[i]); if (test.good()) return string(candidates[i]); }
-  return string("/usr/local/BASIS");
+  return string(AgaveBasisLibraryPath());
 }
 
 string GeometryFingerprint(const Structure *mol)

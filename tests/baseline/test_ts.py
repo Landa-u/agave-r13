@@ -5,7 +5,7 @@ import os,re,subprocess,sys,tempfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 EXE=Path(sys.argv[1] if len(sys.argv)>1 else ROOT/'src/build-batch/agave_batch').resolve()
-BASIS=os.environ.get('AGAVE_BASIS') or str(ROOT.parents[1]/'Nagual/BASIS')
+BASIS=os.environ.get('AGAVE_BASIS') or str(ROOT/'data/BASIS')
 WORK=Path(tempfile.mkdtemp(prefix='agave-ts-'))
 def nh3(z,h): return f'4\nn\nN 0 0 {z}\nH 0 0.95 {h}\nH 0.823 -0.475 {h}\nH -0.823 -0.475 {h}\n'
 def run(name,xyz,extra,product=None):

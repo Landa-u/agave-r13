@@ -11,7 +11,7 @@ sys.dont_write_bytecode=True
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from demon_cluster import CLUSTER
 ROOT=Path(__file__).resolve().parents[2]
-STO=os.environ.get('AGAVE_BASIS') or str(ROOT.parents[1]/'Nagual/BASIS')   # STO-3G: deMon2k library
+STO=os.environ.get('AGAVE_BASIS') or str(ROOT/'data/BASIS')   # STO-3G: deMon2k library
 BUILD=Path(sys.argv[1] if len(sys.argv)>1 else ROOT/'src/build-batch').resolve()
 WORK=Path(tempfile.mkdtemp(prefix='agave-internals-'))
 objs=[str(o) for o in sorted(BUILD.glob('*.o')) if o.name!='main.o']

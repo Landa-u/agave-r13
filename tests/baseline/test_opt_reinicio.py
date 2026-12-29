@@ -5,7 +5,7 @@ import os,re,subprocess,sys,tempfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 EXE=Path(sys.argv[1] if len(sys.argv)>1 else ROOT/'src/build-batch/agave_batch').resolve()
-BASIS=os.environ.get('AGAVE_BASIS') or str(ROOT.parents[1]/'Nagual/BASIS')
+BASIS=os.environ.get('AGAVE_BASIS') or str(ROOT/'data/BASIS')
 WORK=Path(tempfile.mkdtemp(prefix='agave-opt-reinicio-'))
 def run(name,method,extra=''):
     w=WORK/name;w.mkdir();(w/'m.xyz').write_text('3\nw\nO 0 0 0\nH 0.05 0.95 0.75\nH 0 -0.72 0.70\n')

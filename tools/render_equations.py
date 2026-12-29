@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Renderiza las ecuaciones de la GUI (mathtext de matplotlib) a PNG negro sobre transparente;
 la GUI las recolorea con el tema. Genera src/equations/*.png, src/EquationTable.inc y el bloque /eq de src/agave.qrc.
-Uso: /home/landau/.local/eqvenv/bin/python tools/render_equations.py"""
+Uso: ~/.local/eqvenv/bin/python tools/render_equations.py"""
 import os, re
 import matplotlib
 matplotlib.use("Agg")

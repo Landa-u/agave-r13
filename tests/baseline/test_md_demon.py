@@ -7,7 +7,7 @@ import csv,math,os,subprocess,sys,tempfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 EXE=Path(sys.argv[1] if len(sys.argv)>1 else ROOT/'src/build-batch/agave_batch').resolve()
-BASIS=os.environ.get('AGAVE_BASIS') or str(ROOT.parents[1]/'Nagual/BASIS')
+BASIS=os.environ.get('AGAVE_BASIS') or str(ROOT/'data/BASIS')
 WORK=Path(tempfile.mkdtemp(prefix='agave-md-demon-'))
 # paso: T (K), distancia (A); GRID FIXED FINE, SCF 1e-9
 REF={'ber':{4:(982.699,0.820056),8:(898.987,0.717119),12:(83.005,0.652242)},
