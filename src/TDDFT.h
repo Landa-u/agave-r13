@@ -21,20 +21,12 @@ R. Flores-Moreno, Agave 2, Guadalajara Jal. (2026)
 #ifndef AGV_TDDFT_H
 #define AGV_TDDFT_H
 
-#include <vector>
+#include <functional>
+#include <string>
 
 #include <Parameter.h>
 
-using namespace std;
-
-class Basis;
-class Becke;
-class LOI;
-class LOLOI;
-class Matrix;
 class QM;
-class Shell;
-class SQC;
 class System;
 
 // opciones de la respuesta lineal (claves TD_*)
@@ -43,6 +35,8 @@ struct TDOptions
   bool tda=false,triplet=false;
   int nstates=10,max_iter=100;
   double tolerance=1.0e-5,ortho_tol=1.0e-8,alpha_tol=1.0e-4;
+  // cada iteracion de davidson; false: detener y conservar lo que hay
+  std::function<bool(int iteration,int subspace,int converged,double worst)> progress;
 };
 
 class TDDFT
@@ -53,28 +47,12 @@ class TDDFT
 
     QM* qm;
     System *sys;
-    Basis* basis;
-    char method[MAXSTR];
 
-    double Energy(void);
-    double FGR(int,int,int*,int*,int*,int*);
-    double Intensity(void);
-
-    void ChangeMethod(const char*);
-    void Initialize(void);
-    void States(void);
-    void Step(void);
+    // vacio: se puede calcular; si no, el motivo
+    std::string Refusal(void) const;
 
     // casida o tda sobre el scf actual; false: rechazado o sin certificar
     bool Run(const TDOptions&,const char*);
-
-  protected:
-
-    vector<double> abcisas;
-    vector<double> oordinates;
-
-    double energy;
-    double intensity;
 };
 
 #endif // AGV_TDDFT_H

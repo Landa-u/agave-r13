@@ -376,12 +376,13 @@ static void Arrow(const double *o,const double *mu,double r,double g,double b)
 
 void Viewer::DrawMoments()
 {
-  if (!moments.show_mu && !moments.show_alpha && !moments.show_delta) return;
+  if (!moments.show_mu && !moments.show_alpha && !moments.show_delta && !moments.show_td) return;
   const double *o=moments.origin;
   glPushAttrib(GL_ALL_ATTRIB_BITS);
   glDisable(GL_LIGHTING);
   if (moments.show_mu) Arrow(o,moments.mu,1.0,0.75,0.1);
   if (moments.show_delta) Arrow(moments.delta_origin,moments.delta,0.2,0.85,1.0);
+  if (moments.show_td) Arrow(o,moments.td,1.0,0.35,0.8);
   const double mean=(moments.alpha[0][0]+moments.alpha[1][1]+moments.alpha[2][2])/3.0;
   if (moments.show_alpha && std::fabs(mean)>1e-6)
   {

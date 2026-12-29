@@ -48,5 +48,13 @@
   <file alias="ang_r999.png">equations/ang_r999.png</file>
   <file alias="ang_rmax.png">equations/ang_rmax.png</file>
   <file alias="ang_norma.png">equations/ang_norma.png</file>
+  <file alias="tddft_gap.png">equations/tddft_gap.png</file>
+  <file alias="tddft_casida.png">equations/tddft_casida.png</file>
+  <file alias="tddft_kernel.png">equations/tddft_kernel.png</file>
+  <file alias="tddft_tda.png">equations/tddft_tda.png</file>
+  <file alias="tddft_davidson.png">equations/tddft_davidson.png</file>
+  <file alias="tddft_f.png">equations/tddft_f.png</file>
+  <file alias="tddft_spectrum.png">equations/tddft_spectrum.png</file>
+  <file alias="tddft_alpha.png">equations/tddft_alpha.png</file>
 </qresource>
 </RCC>

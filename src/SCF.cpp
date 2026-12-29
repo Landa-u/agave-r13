@@ -111,6 +111,7 @@ void SCF::Setup(bool iprint)
   ++qm->results.scf_run;
   propagated=false;
   for (Species *sp:sys->species) for (auto &r:sp->rt_reference) r.clear();
+  for (Species *sp:sys->species) sp->excited=ExcitedStates();
   print=iprint;
   cycle=0;
   error=99999.0;

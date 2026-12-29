@@ -199,7 +199,7 @@ class WinPlot : public QWidget
     const PlotLayer* IsoLayer(int) const;
     void RefreshIso(void);
     void SetupIso(QVBoxLayout*);
-    QCheckBox *muCheck=0,*alphaCheck=0; QLabel *momentsText=0; const void *alphaSystem=0; unsigned long long alphaRevision=0;
+    QCheckBox *muCheck=0,*alphaCheck=0,*tdCheck=0; int tdState=1; QLabel *momentsText=0; const void *alphaSystem=0; unsigned long long alphaRevision=0;
     void ShowMoments(void);
     QWidget *isoColumn[4]={};                        // one per particle, the order of species_names
     QLabel *isoName[4],*isoUnit[4];

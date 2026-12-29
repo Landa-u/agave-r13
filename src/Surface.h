@@ -56,7 +56,9 @@ enum SurfaceFieldKind
   FIELD_KINETIC_DENSITY,
   FIELD_PAIR_DENSITY,
   FIELD_FERMI_HOLE,
-  FIELD_INDUCED_DENSITY
+  FIELD_INDUCED_DENSITY,
+  FIELD_TRANSITION_DENSITY,
+  FIELD_DIFFERENCE_DENSITY
 };
 
 struct SurfaceFieldData
@@ -146,6 +148,7 @@ class Surface
     bool BuildPairField();
     bool BuildChargeDensity(bool);
     bool BuildInducedDensity(void);
+    bool BuildExcitedDensity(bool difference);
     bool BuildParticleDensity(int,int,bool);
     bool BuildDensityLike(Matrix*,Matrix*,Basis*,const char*,vector<double>*);
     bool BuildFukui(void);

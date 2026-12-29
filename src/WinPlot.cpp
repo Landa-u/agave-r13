@@ -113,6 +113,12 @@ static int SpeciesForField(const QString &field,int fallback)
   return fallback;
 }
 
+static bool Excited(const QString& field)
+{ return field.compare("TRANSITION DENSITY",Qt::CaseInsensitive)==0 || field.compare("DIFFERENCE DENSITY",Qt::CaseInsensitive)==0; }
+// campos con numero: orbital, funcion base o estado excitado
+static bool Indexed(const QString& field)
+{ return field.contains("ORBITAL",Qt::CaseInsensitive) || field.startsWith("GTO",Qt::CaseInsensitive) || Excited(field); }
+
 static int ColourSpeciesForField(const QString &field,int fallback)
 {
   if (field.compare("XC POTENTIAL",Qt::CaseInsensitive)==0 ||
@@ -394,7 +400,7 @@ WinPlot::WinPlot( Agave *iagv , Viewer* view)
   NewList({"GTO WAVEFUNCTION","GTO DENSITY","ORBITAL WAVEFUNCTION","ORBITAL DENSITY"},tr("Orbitals"));
   NewList({"PARTICLE DENSITY","SPIN DENSITY","OPPOSITE SPIN CONTACT","PAIR DENSITY","FERMI HOLE"},tr("Densities"));
   NewList({"WEIZSAECKER KINETIC DENSITY","PAULI KINETIC DENSITY","KINETIC ENERGY DENSITY"},tr("Kinetic"));
-  NewList({"RESPONSE DENSITY","SPIN RESPONSE DENSITY","RESPONSE CHARGE DENSITY","INDUCED DENSITY",
+  NewList({"RESPONSE DENSITY","SPIN RESPONSE DENSITY","RESPONSE CHARGE DENSITY","INDUCED DENSITY","TRANSITION DENSITY","DIFFERENCE DENSITY",
            "FUKUI REMOVAL","FUKUI ADDITION","FUKUI AVERAGE","FUKUI DUAL",
            "SOFTNESS REMOVAL","SOFTNESS ADDITION","SOFTNESS AVERAGE"},tr("Response"));
   NewList({"XC POTENTIAL","EPC POTENTIAL ELECTRON","EPC POTENTIAL PROTON",
@@ -470,6 +476,11 @@ WinPlot::WinPlot( Agave *iagv , Viewer* view)
   alphaCheck->setToolTip(tr("Compute it first in ADPT, tab Polarizability."));
   momentsText=new QLabel(response->body); momentsText->setObjectName("MomentsText"); momentsText->setWordWrap(true);
   response->col->addWidget(muCheck); response->col->addWidget(alphaCheck); response->col->addWidget(momentsText);
+  tdCheck=new QCheckBox(tr("Transition dipole of the excited state n (arrow)"),response->body); tdCheck->setObjectName("ShowTransitionDipole");
+  tdCheck->setToolTip(tr("Polarization of the light that excites state n. Compute it in TD-DFT."));
+  response->col->insertWidget(2,tdCheck);
+  connect(tdCheck,&QCheckBox::toggled,this,[this](bool){ ShowMoments(); });
+  connect(orbitalSelector,QOverload<int>::of(&QSpinBox::valueChanged),this,[this](int n){ if (Excited(CurrentField())) tdState=n; if (tdCheck->isChecked()) ShowMoments(); });
   for (QCheckBox *c:{muCheck,alphaCheck}) connect(c,&QCheckBox::toggled,this,[this](bool){ ShowMoments(); });
 
   GuiSection *light=section(tr("Light"),false);
@@ -512,9 +523,26 @@ void WinPlot::ShowMoments()
 {
   System *sys=agv->sys;
   QStringList text;
-  viewer->moments.show_mu=viewer->moments.show_alpha=false;
+  viewer->moments.show_mu=viewer->moments.show_alpha=viewer->moments.show_td=false;
   if (alphaSystem && (alphaSystem!=sys || alphaRevision!=sys->field_revision))   // otro sistema o geometria: ya no vale
   { alphaSystem=0; const QSignalBlocker quiet(alphaCheck); alphaCheck->setChecked(false); alphaCheck->setEnabled(false); }
+  if (tdCheck->isChecked() && agv->qm->setup && sys->mol && !sys->species.empty())
+  {
+    const ExcitedStates &e=sys->species[0]->excited;
+    const int n=tdState-1;
+    if (n>=0 && n<e.Count() && e.revision==sys->field_revision)
+    {
+      double longest=0.0,z=0.0,*o=viewer->moments.origin;
+      for (const vector<double>& d:e.dipole) longest=std::max(longest,std::sqrt(d[0]*d[0]+d[1]*d[1]+d[2]*d[2]));
+      o[0]=o[1]=o[2]=0.0;
+      for (const Atom *a:sys->mol->atom) { z+=a->zeff; o[0]+=a->zeff*a->x; o[1]+=a->zeff*a->y; o[2]+=a->zeff*a->z; }
+      for (int i=0;i<3;i++) { if (z>0.0) o[i]/=z; viewer->moments.td[i]=longest>0.0?e.dipole[n][i]/longest:0.0; }
+      viewer->moments.show_td=longest>0.0;
+      const std::vector<double> &d=e.dipole[n];
+      text<<tr("Transition dipole of state %1 (a.u.): %2, %3, %4").arg(n+1).arg(d[0],0,'g',4).arg(d[1],0,'g',4).arg(d[2],0,'g',4);
+    }
+    else text<<tr("Compute the TD-DFT excitations first.");
+  }
   if (agv->qm->setup && sys->mol && (muCheck->isChecked() || alphaCheck->isChecked()))
   {
     double origin[3]={0,0,0},mu[3]={0,0,0},z=0.0,charge=sys->TotalSystemCharge();
@@ -708,7 +736,7 @@ bool WinPlot::SelectField(const QString &name)
 void WinPlot::RefreshFields()
 {
   System *sys=agv ? agv->sys : 0;
-  if (sys && muCheck && (muCheck->isChecked() || alphaCheck->isChecked())) ShowMoments();
+  if (sys && muCheck && (muCheck->isChecked() || alphaCheck->isChecked() || tdCheck->isChecked())) ShowMoments();
   const bool initial=(agv && agv->qm && !agv->qm->results.initial_state.empty()) || endpointBox->currentIndex()!=0;
   endpointBox->setVisible(initial);endpointLabel->setVisible(initial);
   noInitial->setVisible(!initial && agv && agv->opened_file.endsWith(".agvchk",Qt::CaseInsensitive));
@@ -841,6 +869,8 @@ QString WinPlot::WhyNot(const PlotLayer &l) const
     return tr("orbital %1 does not exist here").arg(l.orbital);
   if(l.field.startsWith("GTO",Qt::CaseInsensitive) && l.orbital>agv->sys->species[is]->basis->nco)
     return tr("basis function %1 does not exist here").arg(l.orbital);
+  if(Excited(l.field) && l.orbital>agv->sys->species[is]->excited.Count())
+    return tr("excited state %1 was not computed").arg(l.orbital);
   if(PairField(l.field.toUpper()) && (!agv->sys->mol || l.reference>agv->sys->mol->Natom()))
     return tr("reference atom %1 does not exist here").arg(l.reference);
   return QString();
@@ -870,7 +900,8 @@ void WinPlot::UpdateFieldControls()
   const QString field=CurrentField();
   System *sys=agv ? agv->sys : 0;
   const bool pair=PairField(field);
-  const bool orbital=field.contains("ORBITAL"),gto=field.startsWith("GTO");
+  const bool orbital=field.contains("ORBITAL"),gto=field.startsWith("GTO"),excited=Excited(field);
+  const int wanted=tdState;
   const auto fill=[](QComboBox *box,const QStringList &items,bool keep){
     const QString was=box->currentText();
     QSignalBlocker quiet(box);
@@ -919,10 +950,13 @@ void WinPlot::UpdateFieldControls()
   }
   else{
     fill(orbitalList,orbitals,false);
-    orbitalSelector->setMaximum(gto && sp && sp->basis ? std::max(1,sp->basis->nco) : 1000);
+    orbitalSelector->setMaximum(gto && sp && sp->basis ? std::max(1,sp->basis->nco)
+                                : excited && sp ? std::max(1,sp->excited.Count()) : 1000);
+    if(excited)orbitalSelector->setValue(wanted);
   }
   wasOrbital=orbital;
-  orbitalLabel->setVisible(orbital || gto);orbitalList->setVisible(orbital);orbitalSelector->setVisible(gto);
+  orbitalLabel->setText(excited ? tr("Excited state n:") : tr("Orbital / function:"));
+  orbitalLabel->setVisible(orbital || gto || excited);orbitalList->setVisible(orbital);orbitalSelector->setVisible(gto || excited);
 
   const bool indexed=orbital || gto;
   QString help;
@@ -1316,8 +1350,7 @@ void WinPlot::SetLayerIso(const QString &key,double x)
 
 // ---- Rendering layers (gate U3c-1a) ----
 
-static bool Indexed(const QString& field)
-{ return field.contains("ORBITAL",Qt::CaseInsensitive) || field.startsWith("GTO",Qt::CaseInsensitive); }
+
 
 static bool MappedType(const QString& type)   // coloured by the scale, not by the layer colour
 { return type!=typenames[ISO] && type!=typenames[CURVE]; }

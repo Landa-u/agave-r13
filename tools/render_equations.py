@@ -54,6 +54,15 @@ EQ = [
  ("ang_r999", "Radio con el 99.9 % de la densidad", r"\int_{r<r_{99.9}}\rho\,dV\geq 0.999\,N"),
  ("ang_rmax", "Máximos radiales", r"\max_r\,\bar\rho(r),\qquad \max_r\,4\pi r^2\bar\rho(r)"),
  ("ang_norma", "Residuo de normalización en la malla de un centro", r"\left|\int\rho\,dV-\mathrm{Tr}(PS)\right|"),
+ # TD-DFT, en el orden de la hoja
+ ("tddft_gap", "Diferencia orbital", r"\Delta_{ia}=\varepsilon_a-\varepsilon_i"),
+ ("tddft_casida", "Ecuación de Casida (singletes)", r"\sum_{jb}\left[\delta_{ia,jb}\,\Delta_{ia}^2+4\sqrt{\Delta_{ia}}\,K_{ia,jb}\,\sqrt{\Delta_{jb}}\right]Z_{jb,n}=\omega_n^2\,Z_{ia,n}"),
+ ("tddft_kernel", "Acoplamiento ADFT", r"K_{ia,jb}=\sum_{kl}\langle ia|k\rangle\left[G^{-1}+G^{-1}F^{S}G^{-1}\right]_{kl}\langle l|jb\rangle"),
+ ("tddft_tda", "Aproximación de Tamm-Dancoff (TDA)", r"\sum_{jb}\left[\delta_{ia,jb}\,\Delta_{ia}+2K_{ia,jb}\right]X_{jb,n}=\omega_n\,X_{ia,n}"),
+ ("tddft_davidson", "Criterio de Davidson", r"\|(\Omega-\omega_n^2)\,Z_n\|<\tau"),
+ ("tddft_f", "Dipolo de transición y fuerza de oscilador", r"f_n=\frac{2}{3}\,\omega_n\,|d_n|^2,\qquad d_n=\sqrt{2}\sum_{ia}\langle i|r|a\rangle\sqrt{\frac{\Delta_{ia}}{\omega_n}}\,Z_{ia,n}"),
+ ("tddft_spectrum", "Espectro ensanchado", r"S(E)=\sum_n f_n\,\frac{\gamma/\pi}{(E-\omega_n)^2+\gamma^2}"),
+ ("tddft_alpha", "Polarizabilidad media y regla de suma", r"\alpha(\omega)=\sum_n\frac{f_n}{\omega_n^2-\omega^2},\qquad \sum_n f_n=N"),
 ]
 
 os.makedirs(OUT, exist_ok=True)
