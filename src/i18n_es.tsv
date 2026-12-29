@@ -943,16 +943,6 @@ not certified: the linear response of this field did not converge	sin certificar
 not certified: the linear response did not converge	sin certificar: la respuesta lineal no convergió
 Cycle	Ciclo
 Gradient	Gradiente
-Where does it react?	¿Dónde reacciona?
-Where are the particles?	¿Dónde están las partículas?
-What shape is each orbital?	¿Qué forma tiene cada orbital?
-How do they move?	¿Cómo se mueven?
-How do they respond to a perturbation?	¿Cómo responden a una perturbación?
-What potential do they feel?	¿Qué potencial sienten?
-1 · WHAT DO I WANT TO SEE?	1 · ¿QUÉ QUIERO VER?
-2 · HOW DO I SEE IT?	2 · ¿CÓMO LO VEO?
-3 · ISOSURFACE · how big?	3 · ISOSUPERFICIE · ¿qué tan grande?
-4 · COLOUR · only colour on density, plane or contours	4 · COLOR · solo color sobre densidad, plano o contornos
 Compute Fukui (ADPT) first.	Calcula primero Fukui (ADPT).
 Surface	Superficie
 Colour on density	Color sobre densidad
@@ -1102,3 +1092,8 @@ never	nunca
 The layers of the viewer are redrawn every this many steps.	Las capas del visor se redibujan cada tantos pasos.
 Arrow of Δμ(t) in the viewer (scaled to its maximum)	Flecha de Δμ(t) en el visor (escalada a su máximo)
 Update the density every (steps)	Actualizar la densidad cada (pasos)
+Orbitals	Orbitales
+Densities	Densidades
+Kinetic	Cinética
+Response	Respuesta
+Potentials	Potenciales

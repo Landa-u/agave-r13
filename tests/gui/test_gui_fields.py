@@ -45,20 +45,19 @@ def run(case):
     return S,plain,layers
 
 def fields(d): return [f for _,(on,names) in d['tabs'].items() for f in names]
-ORDER=['Where does it react?','Where are the particles?','What shape is each orbital?','How do they move?',
-       'How do they respond to a perturbation?','What potential do they feel?']
-FUKUI,DENSITIES,ORBITALS,KINETIC,RESPONSE,POTENTIALS=ORDER
+ORDER=['Orbitals','Densities','Kinetic','Response','Potentials']
+ORBITALS,DENSITIES,KINETIC,RESPONSE,POTENTIALS=ORDER
 
 C,plainC,layersC=run('closed')
 assert plainC['read']=='1',plainC
 s=C['start']
 assert list(s['tabs'])==ORDER and fields(s)==[] and all(on=='0' for on,_ in s['tabs'].values()) and s['field']=='-',s
-print('Six questions; with no basis and no density nothing is listed and every question is empty: PASS',flush=True)
+print('Five tabs; with no basis and no density nothing is listed and every tab is empty: PASS',flush=True)
 
 L=C['loaded']['tabs']
 assert L[ORBITALS]==('1',['GTO WAVEFUNCTION','GTO DENSITY','ORBITAL WAVEFUNCTION','ORBITAL DENSITY']),L
 assert L[DENSITIES]==('1',['PARTICLE DENSITY','OPPOSITE SPIN CONTACT','PAIR DENSITY','FERMI HOLE']),L   # no SPIN DENSITY: it is zero
-assert L[KINETIC]==('1',['WEIZSAECKER KINETIC DENSITY','PAULI KINETIC DENSITY','KINETIC ENERGY DENSITY']) and L[RESPONSE]==L[FUKUI]==('0',[]),L
+assert L[KINETIC]==('1',['WEIZSAECKER KINETIC DENSITY','PAULI KINETIC DENSITY','KINETIC ENERGY DENSITY']) and L[RESPONSE]==('0',[]),L
 assert not any(f.startswith(('EPC','XC')) for f in L[POTENTIALS][1]),L   # Hartree-Fock: no fitted density, no EPC
 for name,d in C.items():
     if name.startswith('pick:'): assert d['particle'][0]=='0' and d['channel'][0]=='0',(name,d)   # only electrons, restricted: neither selector

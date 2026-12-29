@@ -22,6 +22,7 @@ R. Flores-Moreno, Agave 2, Guadalajara Jal. (2026)
 #ifndef AGV_WINPLOT_H
 #define AGV_WINPLOT_H
 
+#include <QTabWidget>
 #include <memory>
 #include <vector>
 #include <string>
@@ -270,10 +271,11 @@ class WinPlot : public QWidget
     void MovePlane(double);
     void FrameChanged(void);
     void FillFrameAtoms(void);
-    vector<GuiSection*> questions;   // one open at a time
+    QTabWidget *fieldTabs=nullptr;
+    static const int RESPONSE_TAB=3;
     vector<bool> answers;            // has some field that can be computed
     int page=0;
-    void OpenQuestion(int);
+    void OpenTab(int);
     void FitList(int);
     vector<QListWidget*> listados;
     vector<double> grdval;

@@ -18,6 +18,7 @@ Cite as follows:
 R. Flores-Moreno, Agave 2, Guadalajara Jal. (2026)
 */
 #if not defined(BATCH)
+#include <QTabBar>
 #include <math.h>
 #include <Theme.h>
 #include <algorithm>
@@ -381,26 +382,31 @@ WinPlot::WinPlot( Agave *iagv , Viewer* view)
   const auto section=[this,mainLayout](const QString &title,bool open){
     GuiSection *q=new GuiSection(title,open,this); q->col->setContentsMargins(0,4,0,4); mainLayout->addWidget(q); return q; };
   // The names are the keys Surface::FieldKind reads.
-  NewList({"FUKUI REMOVAL","FUKUI ADDITION","FUKUI AVERAGE","FUKUI DUAL",
-           "SOFTNESS REMOVAL","SOFTNESS ADDITION","SOFTNESS AVERAGE"},tr("Where does it react?"));
-  NewList({"PARTICLE DENSITY","SPIN DENSITY","OPPOSITE SPIN CONTACT","PAIR DENSITY","FERMI HOLE"},tr("Where are the particles?"));
-  NewList({"GTO WAVEFUNCTION","GTO DENSITY","ORBITAL WAVEFUNCTION","ORBITAL DENSITY"},tr("What shape is each orbital?"));
-  NewList({"WEIZSAECKER KINETIC DENSITY","PAULI KINETIC DENSITY","KINETIC ENERGY DENSITY"},tr("How do they move?"));
-  NewList({"INDUCED DENSITY","RESPONSE DENSITY","SPIN RESPONSE DENSITY","RESPONSE CHARGE DENSITY"},tr("How do they respond to a perturbation?"));
-  NewList({"XC POTENTIAL","EPC POTENTIAL ELECTRON","EPC POTENTIAL PROTON",
-           "EXTERNAL POTENTIAL","COULOMB POTENTIAL","LOCAL KS POTENTIAL"},tr("What potential do they feel?"));
   GuiSection *fields=section(tr("Fields"),true);
-  for (GuiSection *q:questions) fields->col->addWidget(q);
-  fukuiNote=new QLabel(tr("Compute Fukui (ADPT) first."),questions[0]->body); fukuiNote->setObjectName("CritMod");
-  fukuiNote->setWordWrap(true); questions[0]->col->insertWidget(0,fukuiNote);
+  fieldTabs=new QTabWidget(fields->body); fieldTabs->setObjectName("FieldTabs"); fieldTabs->setUsesScrollButtons(true);
+  fieldTabs->tabBar()->setStyleSheet("QTabBar::tab { padding:4px 5px; margin:0; min-width:0; }");
+  fields->col->addWidget(fieldTabs);
+  NewList({"GTO WAVEFUNCTION","GTO DENSITY","ORBITAL WAVEFUNCTION","ORBITAL DENSITY"},tr("Orbitals"));
+  NewList({"PARTICLE DENSITY","SPIN DENSITY","OPPOSITE SPIN CONTACT","PAIR DENSITY","FERMI HOLE"},tr("Densities"));
+  NewList({"WEIZSAECKER KINETIC DENSITY","PAULI KINETIC DENSITY","KINETIC ENERGY DENSITY"},tr("Kinetic"));
+  NewList({"RESPONSE DENSITY","SPIN RESPONSE DENSITY","RESPONSE CHARGE DENSITY","INDUCED DENSITY",
+           "FUKUI REMOVAL","FUKUI ADDITION","FUKUI AVERAGE","FUKUI DUAL",
+           "SOFTNESS REMOVAL","SOFTNESS ADDITION","SOFTNESS AVERAGE"},tr("Response"));
+  NewList({"XC POTENTIAL","EPC POTENTIAL ELECTRON","EPC POTENTIAL PROTON",
+           "EXTERNAL POTENTIAL","COULOMB POTENTIAL","LOCAL KS POTENTIAL"},tr("Potentials"));
+  connect(fieldTabs,&QTabWidget::currentChanged,this,&WinPlot::OpenTab);
+  connect(fieldTabs,&QTabWidget::tabBarClicked,this,[this](int){ lostField.clear(); });
+  QWidget *responseTab=fieldTabs->widget(RESPONSE_TAB);
+  fukuiNote=new QLabel(tr("Compute Fukui (ADPT) first."),responseTab); fukuiNote->setObjectName("CritMod");
+  fukuiNote->setWordWrap(true); static_cast<QVBoxLayout*>(responseTab->layout())->insertWidget(0,fukuiNote);
   fieldReasons=new QLabel(this); fieldReasons->setObjectName("FieldReasons"); fieldReasons->setWordWrap(true); fieldReasons->setEnabled(false);
   reasonsSlot=new QWidget(this); (new QVBoxLayout(reasonsSlot))->setContentsMargins(0,0,0,0);
   reasonsSlot->layout()->addWidget(fieldReasons); fields->col->addWidget( reasonsSlot );
   responseSummary=new QLabel(this); responseSummary->setObjectName("ResponseSummary"); responseSummary->setWordWrap(true);
-  fields->col->addWidget( responseSummary );
+  { QVBoxLayout *r=static_cast<QVBoxLayout*>(fieldTabs->widget(RESPONSE_TAB)->layout()); r->insertWidget(r->count()-1,responseSummary); }
   copyKeys=new QPushButton(tr("Copy ADPT keys"),this); copyKeys->setObjectName("ResponseCopyKeys");
   connect(copyKeys,&QPushButton::clicked,this,[]{ QApplication::clipboard()->setText("ADPT ON\nADPT_SPECIES ELECTRON\nADPT_SPIN ALPHA\nADPT_ORBITALS HOMO,LUMO\n"); });
-  fields->col->addWidget( copyKeys );
+  { QVBoxLayout *r=static_cast<QVBoxLayout*>(fieldTabs->widget(RESPONSE_TAB)->layout()); r->insertWidget(r->count()-1,copyKeys); }
   responseSummary->hide(); copyKeys->hide();
   section(tr("Parameters"),true)->col->addWidget( orbBox );
 
@@ -484,7 +490,8 @@ WinPlot::WinPlot( Agave *iagv , Viewer* view)
   setWindowTitle(tr( "Plot Controls" ));
 
   dim(0);
-  questions[0]->head->setChecked(true);
+  fieldTabs->setCurrentIndex(0);
+  OpenTab(0);
   RefreshFields();
 }
 
@@ -569,29 +576,28 @@ void WinPlot::SetupIso(QVBoxLayout *mainLayout)
 
 void WinPlot::NewList( const QStringList &entries , const QString &name )
 {
-  const int at=(int)listados.size();
-  GuiSection *q=new GuiSection(name,false,this);
-  QListWidget *slListBox = new QListWidget(q->body); slListBox->setObjectName(QString("PlotList%1").arg(at));
+  QWidget *tab=new QWidget(fieldTabs);
+  QListWidget *slListBox = new QListWidget(tab); slListBox->setObjectName(QString("PlotList%1").arg(listados.size()));
   for (const QString &key:entries)
   {
     QListWidgetItem *item=new QListWidgetItem(tr(key.toUtf8().constData()),slListBox);
     item->setData(Qt::UserRole,key); item->setToolTip(key);
   }
-  q->col->addWidget( slListBox );
-  questions.push_back( q );
+  QVBoxLayout *layout=new QVBoxLayout(tab);
+  layout->addWidget( slListBox ); layout->addStretch(1);
+  fieldTabs->addTab(tab,name);
   answers.push_back( false );
   listados.push_back( slListBox );
   connect(slListBox,&QListWidget::currentTextChanged,this,[this](const QString&){UpdateFieldControls();});
   connect(slListBox,&QListWidget::itemClicked,this,[this](QListWidgetItem*){lostField.clear();});
-  connect(q->head,&QToolButton::toggled,this,[this,at](bool on){ if (on) OpenQuestion(at); else ShowReasons(); });
 }
 
-void WinPlot::OpenQuestion(int at)
+void WinPlot::OpenTab(int at)
 {
+  if (at<0 || at>=(int)listados.size()) return;
   page=at;
-  for (size_t i=0;i<questions.size();i++) if ((int)i!=at) questions[i]->head->setChecked(false);
   FitList(at);
-  if (listados.size()<6) return;   // still being built
+  if (listados.size()<5) return;   // still being built
   UpdateFieldControls();
   ShowReasons();
 }
@@ -685,7 +691,7 @@ bool WinPlot::SelectField(const QString &name)
     for(int i=0;i<listados[t]->count();i++){
       QListWidgetItem *item=listados[t]->item(i);
       if(ItemKey(item)!=name || !Usable(item))continue;
-      questions[t]->head->setChecked(true);listados[t]->setCurrentItem(item);
+      fieldTabs->setCurrentIndex((int)t);listados[t]->setCurrentItem(item);
       UpdateFieldControls();
       return true;
     }
@@ -740,18 +746,21 @@ void WinPlot::RefreshFields()
     for(int i=0;i<listados[t]->count();i++){
       QListWidgetItem *item=listados[t]->item(i);
       // Fukui and softness stay in sight, dimmed; the rest hide if unavailable.
-      if(t==0)item->setFlags(can[t][i]?Qt::ItemIsEnabled|Qt::ItemIsSelectable:Qt::NoItemFlags);
+      const QString key=ItemKey(item);
+      if(key.startsWith("FUKUI") || key.startsWith("SOFTNESS"))item->setFlags(can[t][i]?Qt::ItemIsEnabled|Qt::ItemIsSelectable:Qt::NoItemFlags);
       else item->setHidden(!can[t][i]);
       if(can[t][i] && !first)first=item;
     }
     // A chosen field that went away gives its place to the first of its question.
     if(listados[t]->currentItem() && !Usable(listados[t]->currentItem()))listados[t]->setCurrentItem(first);
     answers[t]=first!=0;
-    questions[t]->head->setEnabled(t==0 || first!=0);
-    questions[t]->head->setToolTip(first?QString():tr("Nothing here can be computed yet: %1.").arg(why[t]));
+    fieldTabs->setTabToolTip((int)t,first?QString():tr("Nothing here can be computed yet: %1.").arg(why[t]));
     FitList((int)t);
   }
-  fukuiNote->setVisible(!answers[0]);
+  bool fukui=false;
+  for(size_t i=0;i<can[RESPONSE_TAB].size();i++)
+    fukui=fukui || (can[RESPONSE_TAB][i] && ItemKey(listados[RESPONSE_TAB]->item((int)i)).startsWith("FUKUI"));
+  fukuiNote->setVisible(!fukui);
   if(!chosen.isEmpty() && CurrentField()!=chosen)lostField=chosen;
   if(!lostField.isEmpty() && SelectField(lostField))lostField.clear();   // it is back, e.g. after the first cycles of a new SCF
   UpdateFieldControls();
@@ -795,10 +804,8 @@ void WinPlot::ShowReasons()
 {
   QStringList said;
   for(size_t t=0;t<reasons.size() && agv && agv->sys;t++)
-    if((int(t)==page || !questions[t]->head->isEnabled()) && !reasons[t].isEmpty())said<<reasons[t];
+    if((int(t)==page || !answers[t]) && !reasons[t].isEmpty())said<<reasons[t];
   fieldReasons->setText(said.isEmpty()?QString():tr("Not available:")+"\n"+said.join('\n'));
-  const bool open=page>=0 && page<(int)questions.size() && questions[page]->head->isChecked();
-  (open?static_cast<QLayout*>(questions[page]->col):reasonsSlot->layout())->addWidget(fieldReasons);
   fieldReasons->setVisible(!said.isEmpty());
 }
 
@@ -840,7 +847,7 @@ QString WinPlot::DescribeFields() const
   for(size_t t=0;t<listados.size();t++){
     QStringList shown;
     for(int i=0;i<listados[t]->count();i++)if(Usable(listados[t]->item(i)))shown<<ItemKey(listados[t]->item(i));
-    pages<<QString("%1=%2:%3").arg(questions[t]->head->text()).arg(int(answers[t])).arg(shown.join(','));
+    pages<<QString("%1=%2:%3").arg(fieldTabs->tabText((int)t)).arg(int(answers[t])).arg(shown.join(','));
   }
   const auto combo=[](const QComboBox *c){
     QStringList items;for(int i=0;i<c->count();i++)items<<c->itemText(i);
