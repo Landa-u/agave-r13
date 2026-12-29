@@ -22,6 +22,7 @@ R. Flores-Moreno, Agave 2, Guadalajara Jal. (2026)
 #ifndef AGV_WINRT_H
 #define AGV_WINRT_H
 
+#include <thread>
 #include <vector>
 
 #include <QtGui>
@@ -51,6 +52,7 @@ class WinRT : public QWidget
 
   public:
     WinRT( Agave*, QM* );
+    ~WinRT();
 
     Agave *agv;
     QM *qm;
@@ -61,7 +63,6 @@ class WinRT : public QWidget
 
     void Setup(void);
     void Step(void);
-    void Start(void);
     void Stop(void);
     void SaveField(void);
     void SyncField(void);   // desde la sesion
@@ -72,6 +73,17 @@ class WinRT : public QWidget
     void SaveTrace(void);
 
   protected:
+
+    // cada preparacion o paso corre en su hilo; la ventana solo recoge el resultado
+    void Prepare(int next);       // next: 0 nada, 1 un paso, 2 propagar
+    void Launch(bool setup);
+    void Done(bool setup,bool ok);
+    void Prepared(bool ok);
+    void Stepped(bool ok);
+    std::thread worker;
+    bool inFlight=false,propagating=false;
+    int after=0;
+    QToolButton *saveButton;
 
     QString Signature(void) const;   // parametros con los que se preparo
     QString Missing(void) const;     // requisitos que faltan

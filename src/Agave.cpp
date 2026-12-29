@@ -230,7 +230,7 @@ void Agave::About()
 
 void Agave::ReadFile()
 {
-  if (winqm && winqm->winopt && winqm->winopt->busy) return;
+  if (winqm && (winqm->TaskRunning() || (winqm->winopt && winqm->winopt->busy))) return;
   char fileformat[MAXSTR];
   size_t i;
 
@@ -326,7 +326,7 @@ void Agave::ReadFile()
 
 bool Agave::OpenInputFile(const QString& fn,std::string& error)
 {
-  if (winqm && winqm->winopt && winqm->winopt->busy) { error="OPT is running: stop it first."; return false; }
+  if (winqm && (winqm->TaskRunning() || (winqm->winopt && winqm->winopt->busy))) { error="A calculation is running: stop it first."; return false; }
   if (!GuiInput::Check(QFile::encodeName(fn).constData(),error)) return false;   // before any window is reset
   if (winqm && winqm->winscf) winqm->winscf->ResetForNewGeometry();
   if (viewer && viewer->plotter) viewer->plotter->Clear();

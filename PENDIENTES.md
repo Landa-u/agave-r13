@@ -15,7 +15,7 @@ informe de métodos quedan en `R10_1` (`INFORME_METODOS.pdf`). Contratos de R13:
 Comparar primero con lo que ya trae la unión de `visualizacion`.
 
 ## 3. Hojas aprobadas (2026-12-28)
-- [ ] `rt-adft-sheet`: hecho MÉTODO (requisitos, κ, botones, reinicio). Hecho Telemetry y visor (Δρ, flecha Δμ, redibujo). Falta propagar en hilo aparte y bloquear geometría y base durante la corrida.
+- [ ] `rt-adft-sheet`: hecho MÉTODO (requisitos, κ, botones, reinicio). Hecho Telemetry y visor (Δρ, flecha Δμ, redibujo). Hecho propagar en hilo aparte y bloquear geometría y base durante la corrida.
 - [ ] `tddft-sheet`: motor, batch, MÉTODO, Telemetry y visor hechos (pruebas `tddft` y `test_gui_tddft`). Falta:
       triplete sin referencia externa; las excitaciones no se guardan en el `.agvchk`.
 
@@ -30,7 +30,7 @@ Comparar primero con lo que ya trae la unión de `visualizacion`.
 - [ ] Malla ADFT sin paralelizar.
 
 ## 5. Plan para la primera versión de R13 (2026-12-28, aprobado)
-- [ ] RT-ADFT en hilo aparte (1-2 h).
+- [x] RT-ADFT en hilo aparte (2026-12-29).
 - [ ] Guardar excitaciones TD-DFT en `.agvchk` (1 h).
 - [ ] Triplete H2 en x fuera de cota; pruebas del agente en la rama `worktree-agent-af3b6b0b2b1ff8498` (1-2 h).
 - [ ] Batería completa sin carga; `raman` y `ts_rutas` excedieron 900 s (2 h).
@@ -48,4 +48,4 @@ Comparar primero con lo que ya trae la unión de `visualizacion`.
 ## Regla (2026-12-28, usuario)
 Todo cálculo corre en su propio hilo (o proceso): la ventana nunca se bloquea. Vale para cada método o ruta nueva,
 con avance visible, «Detener», y bloqueo de lo que el cálculo está usando.
-- [ ] Hoy bloquean la ventana: RT-ADFT (1-2 h), Frecuencias (1-2 h), ADPT (1-2 h), energía orbital de Green (30 min).
+- [ ] Hoy bloquean la ventana: Frecuencias (1-2 h), ADPT (1-2 h), energía orbital de Green (30 min).

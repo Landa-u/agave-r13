@@ -37,6 +37,7 @@ R. Flores-Moreno, Agave 2, Guadalajara Jal. (2026)
 #include <Structure.h>
 #include <Units.h>   
 #include <Viewer.h>   
+#include <WinGeo.h>
 #include <WinPlot.h>
 #include <WinQM.h>
 #include <WinRT.h>   
@@ -49,7 +50,8 @@ WinRT::WinRT( Agave *ix , QM *iqm)
   agv = ix;
   qm = iqm;
   timer = new QTimer(this);
-  connect(timer,SIGNAL(timeout()),this,SLOT(Step()));
+  timer->setSingleShot(true);
+  connect(timer,&QTimer::timeout,this,[this]{ if (propagating && !inFlight) Launch(false); });
   running=false;
   completedSteps=0;
 
@@ -70,7 +72,7 @@ WinRT::WinRT( Agave *ix , QM *iqm)
   stopButton->setText( tr("Stop") ); stopButton->setObjectName("RtStop"); 
   connect(stopButton,SIGNAL(clicked()), this,SLOT(Stop())); 
 
-  QToolButton *saveButton = new QToolButton(this);
+  saveButton = new QToolButton(this);
   saveButton->setText(tr("Save results")); saveButton->setObjectName("RtSave");
   connect(saveButton,SIGNAL(clicked()),this,SLOT(SaveTrace()));
 
@@ -214,24 +216,36 @@ void WinRT::SyncField()
   const double T=Number("RT_STEPS",1000)*dtAs,eV=27.211386;
   span->setText(tr("T = %1 fs · resolution ≈ %2 eV · highest energy ≈ %3 eV").arg(T/1000.0,0,'f',2)
                 .arg(2.0*M_PI/AttosecondToAU(T)*eV,0,'f',1).arg(M_PI/dt*eV,0,'f',0));
-  const QString no=Missing();
+  const QString no=running?QString():Missing();   // propagando, el hilo escribe el scf
   ready->setText(running ? tr("… Propagating: geometry, basis and SCF are locked") : no.isEmpty() ? tr("✓ Ready to propagate") : tr("✕ Missing: %1").arg(no));
   for (QWidget *w:{(QWidget*)fieldBox,(QWidget*)axisBox,(QWidget*)kappaBox}) w->setEnabled(!running);
   if (running) for (int i=0;i<6;i++) field[i]->setEnabled(false);
   goScf->setVisible(!no.isEmpty());
-  startButton->setEnabled(no.isEmpty()); stepButton->setEnabled(no.isEmpty()); setButton->setEnabled(no.isEmpty());
+  for (QWidget *w:{(QWidget*)startButton,(QWidget*)stepButton,(QWidget*)setButton}) w->setEnabled(!running && no.isEmpty());
+}
+
+WinRT::~WinRT()
+{
+  if (worker.joinable()) worker.join();
 }
 
 // prepara si hace falta; continua si nada cambio
 void WinRT::Propagate()
 {
+  if (inFlight || propagating) return;
   const bool stale=!qm->rtadft || !qm->rtadft->Ready() || prepared!=Signature() || (completedSteps>0 && !qm->scf->propagated);
-  if (stale) Setup();
-  if (completedSteps<Number("RT_STEPS",1000)) Start();
+  if (stale) Prepare(2);
+  else if (completedSteps<Number("RT_STEPS",1000)) { propagating=true; Launch(false); }
 }
 
 void WinRT::Setup()
 {
+  Prepare(0);
+}
+
+void WinRT::Prepare(int next)
+{
+  if (inFlight) return;
   Stop();
   qm->PrepareForRT();
   if (!qm->rtadft)
@@ -250,8 +264,37 @@ void WinRT::Setup()
     qm->rtadft->SetFieldGaussian(field[0]->value(),field[1]->value(),field[2]->value(),
                                  field[3]->value(),field[4]->value(),field[5]->value());
   else qm->rtadft->SetFieldNone();
-  if (!qm->rtadft->Setup())
+  after=next; propagating=next==2;
+  Launch(true);
+}
+
+void WinRT::Launch(bool setup)
+{
+  inFlight=true;
+  Lock(true);
+  RTADFT *rt=qm->rtadft;
+  worker=std::thread([this,rt,setup]{
+    bool ok=false;
+    try { ok=setup ? rt->Setup() : rt->Step(); }
+    catch (const exception& e) { cerr << "RT-ADFT ERROR: " << e.what() << endl; }
+    QMetaObject::invokeMethod(this,[this,setup,ok]{ Done(setup,ok); },Qt::QueuedConnection);
+  });
+}
+
+void WinRT::Done(bool setup,bool ok)
+{
+  if (worker.joinable()) worker.join();
+  inFlight=false;
+  if (setup) Prepared(ok); else Stepped(ok);
+  if (!inFlight && !propagating) Lock(false);
+}
+
+void WinRT::Prepared(bool ok)
+{
+  const int next=after; after=0;
+  if (!ok)
   {
+    propagating=false; Lock(false);
     QMessageBox::warning(this,"RT-ADFT",tr("RT setup failed. It needs a certified electronic ADFT state."));
     return;
   }
@@ -268,6 +311,8 @@ void WinRT::Setup()
   results->SetTolerances(qm->rtadft->FockTolerance(),qm->rtadft->EnergyTolerance(),qm->rtadft->InnerMaxIterations());
   results->Reset(qm->rtadft->FieldFreeEnergy(),qm->rtadft->ParticleNumber(),qm->rtadft->TimeStepAttoseconds(),kick,
                  QString("%1 · dt %2 as").arg(fieldBox->currentText()).arg(qm->rtadft->TimeStepAttoseconds(),0,'g',6));
+  if (next==1 || (next==2 && propagating && Number("RT_STEPS",1000)>0)) Launch(false);
+  else propagating=false;
 }
 
 void WinRT::DeltaArrow()
@@ -284,10 +329,14 @@ void WinRT::DeltaArrow()
 
 void WinRT::Step()
 {
-  if (!running && (!qm->rtadft || !qm->rtadft->Ready() || prepared!=Signature())) Setup();
-  if (!qm->rtadft || !qm->rtadft->Ready()) return;
+  if (inFlight || propagating) return;
+  if (!qm->rtadft || !qm->rtadft->Ready() || prepared!=Signature()) Prepare(1);
+  else Launch(false);
+}
+
+void WinRT::Stepped(bool ok)
+{
   RTADFT *rt=qm->rtadft;
-  const bool ok=rt->Step();
   if (ok)
   {
     RtResults::Step s;
@@ -306,26 +355,25 @@ void WinRT::Step()
   {
     agv->sys->field_revision++;   // la densidad cambio
     const int every=refreshBox->value();
-    if (every>0 && (completedSteps%every==0 || completedSteps>=Number("RT_STEPS",1000))) agv->winplot->RebuildLayers(false);
+    if (every>0 && (completedSteps%every==0 || completedSteps>=Number("RT_STEPS",1000)))
+    {
+      agv->winplot->setEnabled(true);   // Build es un boton: apagado no responde
+      agv->winplot->RebuildLayers(false);
+      agv->winplot->setEnabled(false);
+    }
     DeltaArrow();
   }
   agv->viewer->Redraw();
-  if (!ok) { Stop(); return; }
-  if (running && completedSteps>=Number("RT_STEPS",1000)) Stop();
+  if (!ok || completedSteps>=Number("RT_STEPS",1000)) propagating=false;
+  if (propagating) timer->start(40);
 }
 
-void WinRT::Start()
-{
-  if (!qm->rtadft || !qm->rtadft->Ready()) return;
-  Lock(true);
-  timer->start(40);
-  Step();
-}
-
+// el paso en curso termina; al recogerlo se libera la ventana
 void WinRT::Stop()
 {
   timer->stop();
-  Lock(false);
+  propagating=false; after=0;
+  if (!inFlight) Lock(false);
 }
 
 // geometria, base y las demas pestañas quedan fijas mientras propaga
@@ -333,6 +381,9 @@ void WinRT::Lock(bool on)
 {
   if (on==running) return;
   running=on;
+  if (agv->wingeo) agv->wingeo->setEnabled(!on);
+  if (agv->winplot) agv->winplot->setEnabled(!on);   // el hilo escribe las matrices
+  saveButton->setEnabled(!on);
   if (agv->winqm) agv->winqm->SetTaskMode(this,on);
   SyncField();
 }

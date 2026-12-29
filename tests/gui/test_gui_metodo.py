@@ -88,7 +88,7 @@ trip('RT gaussian field','Dirac-VWN','R',crit(RT)+[st('RtField','GAUSSIAN')]+[st
 trip('RT kick','Dirac-VWN','R',[st('RtField','KICK'),st('RtEz','0.0005')],{'RT_FIELD':'KICK 0 0 0.0005'},('RT_STEPS',))
 trip('RT without field','Dirac-VWN','R',[st('RtField','KICK'),st('RtEz','0.0005'),st('RtField','NONE')],{},('RT_FIELD','RT_STEPS'))
 drive([do('open',file='h2.inp'),st('ScfMethod','DFT / ADFT'),do('click','ScfGo'),do('waitfor','SCFStatus',contains='converged')]+crit({'RT_TIMESTEP_AS':'0.2','RT_STEPS':'3'})
- +[st('RtField','KICK'),st('RtEz','0.001'),do('click','RtSetup'),do('click','RtStart'),do('wait',ms=3000),do('dump',file='rt.json')])
+ +[st('RtField','KICK'),st('RtEz','0.001'),do('click','RtSetup'),do('waitfor',target='RtReady',contains='Ready to propagate',timeout=180000),do('click','RtStart'),do('waitfor',target='RtReady',contains='Ready to propagate',timeout=180000),do('dump',file='rt.json')])
 steps=[x['items'] for x in json.load(open(w/'rt.json')) if x['name']=='RTSteps'][0]
 assert len(steps)==3 and '0.600' in steps[0],steps
 print('RT run obeys the MÉTODO keys: PASS',flush=True)

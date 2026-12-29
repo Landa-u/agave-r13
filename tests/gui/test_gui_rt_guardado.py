@@ -7,7 +7,7 @@ BATCH=L.ROOT/'src/build-batch/agave_batch'
 crit=lambda k,v:{'do':'set','target':'Crit_'+k,'value':v}
 r=L.Run('dft',[crit('RT_TIMESTEP_AS','0.2'),crit('RT_STEPS','3'),crit('RT_INNER_MAX','40'),crit('RT_FOCK_TOLERANCE','1e-7'),crit('RT_ENERGY_TOLERANCE','1e-6'),
  {'do':'set','target':'RtField','value':'KICK'},{'do':'set','target':'RtKappa','value':'0.001'},{'do':'set','target':'RtAxis','value':'z'},
- {'do':'click','target':'RtSetup'},{'do':'click','target':'RtStart'},{'do':'wait','ms':4000},{'do':'dump','file':'{W}/a.json'},{'do':'save','file':'{W}/saved.inp'}])
+ {'do':'click','target':'RtSetup'},{'do':'waitfor','target':'RtReady','contains':'Ready to propagate','timeout':180000},{'do':'click','target':'RtStart'},{'do':'waitfor','target':'RtReady','contains':'Ready to propagate','timeout':180000},{'do':'dump','file':'{W}/a.json'},{'do':'save','file':'{W}/saved.inp'}])
 assert not r.failed(),r.failed()
 inp=(r.w/'saved.inp').read_text(); print(inp)
 for k in ('RTADFT ON','RT_TIMESTEP_AS 0.2','RT_STEPS 3','RT_INNER_MAX 40','RT_FOCK_TOLERANCE 1e-7','RT_ENERGY_TOLERANCE 1e-6','RT_FIELD KICK 0 0 0.12'):
