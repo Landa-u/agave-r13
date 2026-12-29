@@ -28,3 +28,19 @@ Comparar primero con lo que ya trae la unión de `visualizacion`.
 - [ ] Multicomponente: HYDROGEN contra referencia; BN y BN-GGA experimentales.
 - [ ] MD multicomponente; IRC y Raman sin GUI.
 - [ ] Malla ADFT sin paralelizar.
+
+## 5. Plan para la primera versión de R13 (2026-12-28, aprobado)
+- [ ] RT-ADFT en hilo aparte (1-2 h).
+- [ ] Guardar excitaciones TD-DFT en `.agvchk` (1 h).
+- [ ] Triplete H2 en x fuera de cota; pruebas del agente en la rama `worktree-agent-af3b6b0b2b1ff8498` (1-2 h).
+- [ ] Batería completa sin carga; `raman` y `ts_rutas` excedieron 900 s (2 h).
+- [ ] Comprobar en la GUI las notas del usuario (1 h).
+- [ ] Revisar hojas de Properties y Angular (30 min; 3-5 h si falta construirlas).
+- [ ] Scan lento y CSV de 156 MB (1-2 h).
+- Obsidian y ciencia: fuera de momento; se decide al cerrar la primera versión.
+
+## 6. Métodos por migrar o ampliar (después de la primera versión)
+- De `2.6.7-rober`: RTADPT y Ehrenfest, LFT, Fukui nuclear y 2º orden alquímico, KKR/RSGF, ZSCF.
+- Con motor y sin GUI: Raman, IRC, NMR.
+- Ampliaciones: ELF, campo estático en OPT, 5d/7f, Hessiano ROKS en ADPT, Hessiano nuclear analítico,
+  funcionales con temperatura, PP2 del propagador, CASCI/CASSCF.
