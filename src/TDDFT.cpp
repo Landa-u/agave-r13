@@ -61,71 +61,6 @@ TDDFT::TDDFT(QM* iqm)
 {
   qm = iqm;
   sys = qm->sys;
-
-  energy = 0.0;
-  intensity = 0.0;
-}
-
-void TDDFT::Initialize()
-{
-  int natom;
-
-  natom = sys->mol->Natom();
-  if (natom!=1) 
-  {
-    cout << "TDDFT::Initialize, number of atoms is not 1"<<endl;
-    return;
-  }
-
-  basis = sys->species[0]->basis;
-
-  // Prepare states
-  States();
-  
-}
-
-// Determine states for a given electronic configuration.
-void TDDFT::States()
-{
-  size_t fdsd,idsd;
-
-  // Determine discrete spectra
-  int it,ft;
-  abcisas.clear();
-  oordinates.clear();
-  /*
-  for (it=0;it<interm;it++)
-  {
-    for (ft=0;ft<fnterm;ft++)
-    {
-      abcisas.push_back( fterme[ft] - iterme[it] );
-      oordinates.push_back( FGR(iis,ifs,itermn,ftermn,itermf,ftermf) );
-    }
-  }
-  */
-}
-
-
-
-
-double TDDFT::Energy()
-{
-  return energy;
-}
-
-double TDDFT::Intensity()
-{
-  return intensity;
-}
-
-
-void TDDFT::Step()
-{
-}
-
-void TDDFT::ChangeMethod(const char *new_method)
-{
-  strcpy(method,new_method);
 }
 
 namespace
@@ -205,8 +140,10 @@ struct Roots
   int iterations=0,subspace=0;
 };
 
-bool Davidson(const Response &op,int nroots,int max_iter,double tol,Roots &out)
+bool Davidson(const Response &op,int nroots,const TDOptions &opt,Roots &out)
 {
+  const int max_iter=opt.max_iter;
+  const double tol=opt.tolerance;
   const int n=op.nov;
   const int block=min(n,nroots+4),limit=min(n,max(8*block,40));
   const Vec diag=op.Diagonal();
@@ -256,6 +193,8 @@ bool Davidson(const Response &op,int nroots,int max_iter,double tol,Roots &out)
     out.vector_.assign(x.begin(),x.begin()+nroots);
     cout << "TDDFT DAVIDSON iteration " << out.iterations << " subspace " << m
          << " max residual " << scientific << setprecision(3) << worst << endl;
+    const int done=count_if(out.residual.begin(),out.residual.end(),[&](double r){ return r<tol; });
+    if (opt.progress && !opt.progress(out.iterations,m,done,worst)) return true;
     if (worst<tol || out.iterations==max_iter) return true;
     if (m+nb>limit && m<n)   // colapso al bloque de ritz
     {
@@ -290,38 +229,43 @@ string Label(int i,int homo,int a)
 const double EV=27.211386245988,EVNM=1239.841984,GAMMA_EV=0.20;
 }
 
+string TDDFT::Refusal() const
+{
+  ADFT *adft=qm->adft;
+  Species *sp=sys->species.empty() ? 0 : sys->species[0];
+  if (!qm->setup || !qm->scf || !sp || !qm->scf->Converged()) return "stationary reference is not certified.";
+  if (!adft) return "TD-DFT needs an ADFT reference (no Hartree-Fock).";
+  if (sys->species.size()!=1 || sp->type!=ELECTRON)
+    return "only electrons; quantum protons and positrons are not supported.";
+  if (qm->scf->MerminEnabled() || qm->scf->Fractional() || sp->frac[ALPHA]>0.0 || sp->frac[BETA]>0.0)
+    return "integer occupations only; Mermin and fractional occupations are not supported.";
+  if (sp->IsROKS() || !sp->IsRestrictedSpin() || sp->npart[ALPHA]!=sp->npart[BETA] || sp->npart[ALPHA]<1)
+    return "closed shell only, with a restricted reference (REFERENCE R).";
+  if (strncasecmp(adft->xfunctional[ELECTRON]->name,"dirac",5)!=0 ||
+      (strncasecmp(adft->cfunctional[ELECTRON][ELECTRON]->name,"vwn",3)!=0 &&
+       strncasecmp(adft->cfunctional[ELECTRON][ELECTRON]->name,"none",4)!=0))
+    return "the kernel is LDA only (Dirac exchange, VWN or no correlation).";
+  const int no=sp->npart[ALPHA];
+  if (sp->nmo[ALPHA]-no<1) return "there are no virtual orbitals.";
+  if (!(sp->moe[ALPHA][no]>*max_element(sp->moe[ALPHA],sp->moe[ALPHA]+no)))
+    return "the reference is not aufbau (a virtual lies below an occupied orbital).";
+  return string();
+}
+
 bool TDDFT::Run(const TDOptions &opt,const char *base)
 {
   const string stem(base);
   for (const char *f:{"_tddft_states.csv","_tddft_spectrum.csv","_tddft_method.txt"})
     remove((stem+f).c_str());
 
-  string why;
-  ADFT *adft=qm->adft;
-  Species *sp=sys->species.empty() ? 0 : sys->species[0];
-  if (!qm->scf->Converged()) why="stationary reference is not certified.";
-  else if (!adft) why="TD-DFT needs an ADFT reference (no Hartree-Fock).";
-  else if (sys->species.size()!=1 || sp->type!=ELECTRON)
-    why="only electrons; quantum protons and positrons are not supported.";
-  else if (qm->scf->MerminEnabled() || qm->scf->Fractional() || sp->frac[ALPHA]>0.0 || sp->frac[BETA]>0.0)
-    why="integer occupations only; Mermin and fractional occupations are not supported.";
-  else if (sp->IsROKS() || !sp->IsRestrictedSpin() || sp->npart[ALPHA]!=sp->npart[BETA] || sp->npart[ALPHA]<1)
-    why="closed shell only, with a restricted reference (REFERENCE R).";
-  else if (strncasecmp(adft->xfunctional[ELECTRON]->name,"dirac",5)!=0 ||
-           (strncasecmp(adft->cfunctional[ELECTRON][ELECTRON]->name,"vwn",3)!=0 &&
-            strncasecmp(adft->cfunctional[ELECTRON][ELECTRON]->name,"none",4)!=0))
-    why="the kernel is LDA only (Dirac exchange, VWN or no correlation).";
-  else if (opt.nstates<1 || opt.max_iter<1 || !(opt.tolerance>0.0))
+  string why=Refusal();
+  if (why.empty() && (opt.nstates<1 || opt.max_iter<1 || !(opt.tolerance>0.0)))
     why="TD_NSTATES, TD_MAX_ITER and TD_TOLERANCE must be positive.";
-  int no=0,nmo=0,nv=0;
-  if (why.empty())
-  {
-    no=sp->npart[ALPHA]; nmo=sp->nmo[ALPHA]; nv=nmo-no;
-    if (nv<1) why="there are no virtual orbitals.";
-    else if (!(sp->moe[ALPHA][no]>*max_element(sp->moe[ALPHA],sp->moe[ALPHA]+no)))
-      why="the reference is not aufbau (a virtual lies below an occupied orbital).";
-  }
   if (!why.empty()) { cout << "TDDFT: NOT STARTED: " << why << endl; return false; }
+  ADFT *adft=qm->adft;
+  Species *sp=sys->species[0];
+  const int no=sp->npart[ALPHA],nmo=sp->nmo[ALPHA],nv=nmo-no;
+  sp->excited=ExcitedStates();
 
   Response op;
   op.tda=opt.tda;
@@ -382,7 +326,7 @@ bool TDDFT::Run(const TDOptions &opt,const char *base)
   }
 
   Roots roots;
-  if (!Davidson(op,nroots,opt.max_iter,opt.tolerance,roots))
+  if (!Davidson(op,nroots,opt,roots))
   { cout << "TDDFT: FAILED: the subspace diagonalization failed." << endl; return false; }
 
   // dipolo <i|r|a>
@@ -518,6 +462,50 @@ bool TDDFT::Run(const TDOptions &opt,const char *base)
     crit("alpha against ADPT",num(diff)+" relative (tolerance "+num(opt.alpha_tol)+")",diff<opt.alpha_tol ? "OK" : "FAIL");
   }
   if (!opt.triplet) both("sum of oscillator strengths: "+num(fsum)+" (electrons "+to_string(2*no)+")");
+
+  ExcitedStates &ex=sp->excited;
+  static int runs=0;
+  ex.run=++runs; ex.no=no; ex.nv=nv; ex.nbas=nbas; ex.triplet=opt.triplet;
+  ex.c.resize(size_t(nbas)*nmo);
+  for (int m=0;m<nbas;m++)
+    for (int p=0;p<nmo;p++) ex.c[size_t(m)*nmo+p]=C(m,p);
+  for (int k=0;k<nroots;k++)
+  {
+    const State &s=st[k];
+    vector<double> x(nov,0.0),y(nov,0.0);
+    if (s.value>0.0)
+      for (int q=0;q<nov;q++)
+      {
+        const double z=roots.vector_[k][q];
+        if (opt.tda) { x[q]=z; continue; }
+        const double plus=sqrt(op.delta[q]/s.omega)*z,minus=sqrt(s.omega/op.delta[q])*z;
+        x[q]=0.5*(plus+minus); y[q]=0.5*(plus-minus);
+      }
+    ex.x.push_back(x); ex.y.push_back(y);
+    ex.dipole.push_back(vector<double>(s.d,s.d+3));
+  }
+  ex.revision=sys->field_revision;
+  if (getenv("AGAVE_TDDFT_DENSITY"))   // gancho de prueba: trazas y dipolo de las densidades
+  {
+    Matrix D[3]={Matrix(nbas,nbas),Matrix(nbas,nbas),Matrix(nbas,nbas)};
+    double shift[3]={0.0,0.0,0.0};
+    for (int c=0;c<3;c++) sp->OneParticleMatrix(sp->basis,&D[c],shift,lab[c]);
+    Matrix T(nbas,nbas),U(nbas,nbas);
+    for (int k=0;k<nroots;k++)
+    {
+      sp->ExcitedDensity(k,false,T); sp->ExcitedDensity(k,true,U);
+      double tt=0.0,tu=0.0,d[3]={0.0,0.0,0.0},gap=0.0;
+      for (int m=0;m<nbas;m++)
+        for (int n=0;n<nbas;n++)
+        {
+          tt+=T(m,n)*(*sp->S)(m,n); tu+=U(m,n)*(*sp->S)(m,n);
+          for (int c=0;c<3;c++) d[c]+=T(m,n)*D[c](m,n);
+        }
+      if (!opt.triplet) for (int c=0;c<3;c++) gap=max(gap,fabs(d[c]-st[k].d[c]));
+      cout << "TDDFT DENSITY " << k+1 << " " << scientific << setprecision(3)
+           << fabs(tt) << " " << fabs(tu) << " " << gap << endl;
+    }
+  }
 
   return !unconverged && !unstable && ortho<opt.ortho_tol && !(diff>=opt.alpha_tol);
 }
