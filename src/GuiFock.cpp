@@ -1,6 +1,7 @@
 /*
 This file is part of Agave software.
 */
+#include <GuiReflow.h>
 #include <GuiFock.h>
 #include <GuiInput.h>
 #include <PropagatorFock.h>
@@ -444,7 +445,8 @@ QWidget* Create(Agave* agv,QWidget* parent,function<void(const QString&)> change
   clear->setObjectName("FockClear");
   clear->setToolTip(QObject::tr("Switches every route off."));
   bar->addStretch(1); bar->addWidget(clear);
-  root->addLayout(bar);
+  QWidget *head=new QWidget(box); head->setLayout(bar); bar->setContentsMargins(0,0,0,0);
+  GuiReflow::Rewrap(head); root->addWidget(head);   // se parte en un panel angosto
   QObject::connect(c->orbitals,QOverload<int>::of(&QSpinBox::valueChanged),c,[c](int n){ c->Reshape("ACTIVE_PROTON_ORBITALS",to_string(n)); });
   QObject::connect(clear,&QPushButton::clicked,c,[c](){ c->chosen.clear(); c->Commit(); });
 

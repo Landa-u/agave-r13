@@ -287,30 +287,36 @@ QWidget* Cells::Advanced(const char* m,QWidget* parent)
   return all;
 }
 
-QWidget* PostSCF(Agave* agv)
+// umbrales de un calculo, para ponerlos junto a el
+QWidget* Thresholds(Agave* agv,const char* method)
 {
-  QWidget* page=new QWidget; page->setObjectName("PostScfPage");
+  QWidget* page=new QWidget; page->setObjectName(QString("Thresholds_%1").arg(method));
   QVBoxLayout* col=new QVBoxLayout(page);
   Cells* cells=new Cells(agv,page,nullptr);
-  const auto text=[page,col](const QString& s,const char* name="MetricCaption"){
-    QLabel* l=new QLabel(s,page); l->setObjectName(name); l->setWordWrap(true); col->addWidget(l); return l; };
-  text("MP2","SectionHeader");
-  QLabel* ref=text(QString()); ref->setToolTip("REFERENCE");
-  const auto reference=[agv,ref](){
-    if (!agv->winqm || !agv->winqm->TaskRunning()) ref->setText(QObject::tr("HF reference: %1. It is set in Theory (SCF tab), before the SCF.").arg(agv->qm->scf->ReferenceModeName())); };
-  QTimer* live=new QTimer(page); live->start(800); QObject::connect(live,&QTimer::timeout,page,reference); reference();
-  cells->Block(QObject::tr("CERTIFICATION"),"MP2",Certification,col);
-  text(QObject::tr("Refused when zero is not below warning, or amplitude warning not below non-perturbative."));
-  cells->Block(QObject::tr("LIMITS AND OUTPUT"),"MP2",Limits,col);
-  text("ANGULAR","SectionHeader");
-  cells->Block(QObject::tr("CALCULATION"),"ANGULAR",Method,col);
-  cells->Block(QObject::tr("CERTIFICATION"),"ANGULAR",Certification,col);
-  cells->Block(QObject::tr("PROTON CLUSTERS"),"ANGULAR",Limits,col);
-  text(QObject::tr("Clusters: used only with ANGULAR_CLUSTERS ON in the .inp."));
-  text(QObject::tr("PROPAGATOR"),"SectionHeader");
-  cells->Block(QObject::tr("CONVERGENCE"),"PROPAGATOR",Convergence,col);
-  cells->Block(QObject::tr("CERTIFICATION"),"PROPAGATOR",Certification,col);
-  text(QObject::tr("The calculations and their results are in Angular and Properties."));
+  const auto text=[page,col](const QString& s){
+    QLabel* l=new QLabel(s,page); l->setObjectName("MetricCaption"); l->setWordWrap(true); col->addWidget(l); return l; };
+  if (!strcmp(method,"MP2"))
+  {
+    QLabel* ref=text(QString()); ref->setToolTip("REFERENCE");
+    const auto reference=[agv,ref](){
+      if (!agv->winqm || !agv->winqm->TaskRunning()) ref->setText(QObject::tr("HF reference: %1. It is set in Theory (SCF tab), before the SCF.").arg(agv->qm->scf->ReferenceModeName())); };
+    QTimer* live=new QTimer(page); live->start(800); QObject::connect(live,&QTimer::timeout,page,reference); reference();
+    cells->Block(QObject::tr("CERTIFICATION"),"MP2",Certification,col);
+    text(QObject::tr("Refused when zero is not below warning, or amplitude warning not below non-perturbative."));
+    cells->Block(QObject::tr("LIMITS AND OUTPUT"),"MP2",Limits,col);
+  }
+  else if (!strcmp(method,"ANGULAR"))
+  {
+    cells->Block(QObject::tr("CALCULATION"),"ANGULAR",Method,col);
+    cells->Block(QObject::tr("CERTIFICATION"),"ANGULAR",Certification,col);
+    cells->Block(QObject::tr("PROTON CLUSTERS"),"ANGULAR",Limits,col);
+    text(QObject::tr("Clusters: used only with ANGULAR_CLUSTERS ON in the .inp."));
+  }
+  else
+  {
+    cells->Block(QObject::tr("CONVERGENCE"),method,Convergence,col);
+    cells->Block(QObject::tr("CERTIFICATION"),method,Certification,col);
+  }
   col->addStretch(1);
   return page;
 }

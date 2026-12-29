@@ -23,7 +23,7 @@ namespace GuiCriteria {
 const std::vector<std::pair<std::string,std::string> >& Defaults();
 
 // pagina de mp2, angular y propagador
-QWidget* PostSCF(Agave*);
+QWidget* Thresholds(Agave*,const char* method);
 
 // grupos de filas de cada metodo
 enum Group { Convergence=0, Certification=1, Acceleration=2, GMatrix=3, Method=4, Limits=5 };

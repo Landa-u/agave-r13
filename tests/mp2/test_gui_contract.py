@@ -49,7 +49,7 @@ for token in (
 for slot in ("MP2Toggled", "ChangeMP2Core", "RunMP2"):
     assert slot in win_prop and slot in win_prop_h, f"missing Properties MP2 slot: {slot}"
 
-# la referencia tiene un solo control (Theory) y los umbrales una sola pagina (Post-SCF)
+# la referencia tiene un solo control (Theory) y los umbrales un solo sitio (pestaña Criterios de MP2)
 assert "TheoryReference" in win_scf and "No restringida (U)" in win_scf and "Restringida (R)" in win_scf
 assert "ChangeMP2Reference" not in win_prop and "OpenMP2Criteria" not in win_prop
 for key in ("DENOMINATOR_ZERO", "DENOMINATOR_WARNING", "AMPLITUDE_WARNING", "AMPLITUDE_NONPERTURBATIVE", "AMPLITUDE_EXPORT",

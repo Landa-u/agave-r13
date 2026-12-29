@@ -92,7 +92,6 @@ WinQM::WinQM(Agave* ix,System* isys)
   winprop = new WinProp( agv , qm );
   winprop->AddAngular( winangular );
   tabWidget->addTab( winprop , QString("Properties") );
-  tabWidget->addTab( GuiCriteria::PostSCF( agv ) , QString("Post-SCF") );
   winadpt = new WinADPT( agv , qm );
   tabWidget->addTab( winadpt , QString("ADPT") );
   winfreq = new WinFreq( agv , qm );

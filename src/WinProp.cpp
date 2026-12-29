@@ -46,6 +46,7 @@ R. Flores-Moreno, Agave 2, Guadalajara Jal. (2026)
 #include <WinAngular.h>
 #include <Equation.h>   
 #include <GuiPropagator.h>
+#include <GuiCriteria.h>
 #include <WinGeo.h>
 #include <GuiReflow.h>
 #include <WinQM.h>
@@ -113,7 +114,7 @@ WinProp::WinProp( Agave *ix , QM *iqm)
   QGridLayout *mainLayout = new QGridLayout;
 
   frame = new QWidget( 0 );
-  tabWidget->addTab(frame,tr("Funciones de Green"));
+  tabWidget->addTab(frame,tr("Orbital energy (Green)"));
   QWidget *mp2Page=new QWidget(this);QFormLayout *mp2Layout=new QFormLayout(mp2Page);
   mp2Layout->addRow(Equation::Header(tr("MP2 post-SCF"),tr("Corrección de correlación de segundo orden de Møller–Plesset sobre una referencia Hartree–Fock convergida. Se ejecuta después del SCF y nunca forma parte de sus ciclos."),mp2Page));
   mp2Status=new QLabel(tr("MP2 desactivado."),this);
@@ -132,7 +133,7 @@ WinProp::WinProp( Agave *ix , QM *iqm)
   mp2Layout->addRow(tr("Extensión"),mp2Button);
   mp2Layout->addRow(tr("Núcleo"),mp2CoreBox);
   mp2Layout->addRow(mp2RunButton);mp2Layout->addRow(mp2CancelButton);
-    tabWidget->addTab(GuiPropagator::Create(agv,this,[this](const char* event,const QString& a,const QString& b){ emit propagatorEvent(event,a,b); }),tr("G1PP"));
+    tabWidget->addTab(GuiPropagator::Create(agv,this,[this](const char* event,const QString& a,const QString& b){ emit propagatorEvent(event,a,b); }),tr("Proton propagator"));
 
 
   // tres bloques plegables: enlace, correlacion y estructura espacial
@@ -141,11 +142,15 @@ WinProp::WinProp( Agave *ix , QM *iqm)
   correlation=new GuiSection(tr("Correlación (MP2)"),false,this);
   spatial=new GuiSection(tr("Estructura espacial (Angular)"),false,this);
   blocks->addWidget(energies);blocks->addWidget(correlation);blocks->addWidget(spatial);blocks->addStretch(1);
-  correlation->col->addWidget(mp2Page);
+  QTabWidget *mp2Tabs=new QTabWidget(this); mp2Tabs->setObjectName("MP2Tabs");
+  mp2Tabs->addTab(mp2Page,"MP2");
+  mp2Tabs->addTab(GuiCriteria::Thresholds(agv,"MP2"),tr("Criteria"));
+  correlation->col->addWidget(mp2Tabs);
   QWidget *selectors=new QWidget(this);selectors->setLayout(mainLayout);
-  energies->col->addWidget(selectors);
+  QWidget *narrow=new QWidget(this); (new QVBoxLayout(narrow))->addWidget(tabWidget);
+  narrow->layout()->setContentsMargins(0,0,0,0); GuiReflow::Rewrap(narrow);   // no ensancha el input builder
+  energies->col->addWidget(narrow);
 
-  mainLayout->addWidget( tabWidget       , 1 , 0 , 6, 4 );
   mainLayout->addWidget( propBox         , 7 , 0 , 1, 1 );
   mainLayout->addWidget( theoryBox       , 7 , 1 , 1, 1 );
   mainLayout->addWidget( evalButton      , 7 , 2 , 1, 1 );
@@ -161,14 +166,24 @@ WinProp::WinProp( Agave *ix , QM *iqm)
   equationLabel=new QLabel(frame);equationLabel->setObjectName("PropEquation");equationLabel->setVisible(false);
   eqHost=new QWidget(frame);new QVBoxLayout(eqHost);eqHost->layout()->setContentsMargins(0,0,0,0);layout->addWidget(eqHost);
   UpdateEquation();
+  SCFListBox->setWordWrap(true); SCFListBox->setMaximumHeight(4*SCFListBox->fontMetrics().height()+12);
+  layout->addWidget( selectors );
   layout->addWidget( SCFListBox );
+  layout->addStretch(1);
+  // la altura sigue a la pestaña visible
+  const auto fit=[this](int now){ for (int i=0;i<tabWidget->count();i++)
+    tabWidget->widget(i)->setSizePolicy(QSizePolicy::Preferred,i==now?QSizePolicy::Preferred:QSizePolicy::Ignored); tabWidget->adjustSize(); };
+  connect(tabWidget,&QTabWidget::currentChanged,this,fit); fit(0);
   frame->setLayout( layout );
   MP2Toggled(qm && qm->mppt && qm->mppt->Enabled());
 }
 
 void WinProp::AddAngular(WinAngular *angular)
 {
-  spatial->col->addWidget(angular);
+  QTabWidget *tabs=new QTabWidget(this); tabs->setObjectName("AngularTabs");
+  tabs->addTab(angular,"Angular");
+  tabs->addTab(GuiCriteria::Thresholds(agv,"ANGULAR"),tr("Criteria"));
+  spatial->col->addWidget(tabs);
   // mientras Angular escribe, los otros bloques no se tocan
   connect(angular,&WinAngular::progressChanged,this,[this](const AngularSnapshot& a){
     energies->setEnabled(a.done);correlation->setEnabled(a.done); });

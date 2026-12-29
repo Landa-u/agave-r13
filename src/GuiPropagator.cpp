@@ -2,6 +2,7 @@
 This file is part of Agave software.
 */
 #include <GuiPropagator.h>
+#include <GuiCriteria.h>
 #include <GuiFock.h>
 #include <GuiInput.h>
 #include <Agave.h>
@@ -213,12 +214,13 @@ QWidget* Create(Agave* agv,QWidget* parent,Tell tell)
     QObject::connect(head,&QToolButton::toggled,body,[head,body](bool on){ body->setVisible(on); head->setArrowType(on?Qt::DownArrow:Qt::RightArrow); });
     root->addWidget(head); root->addWidget(body);
   }
+  root->addWidget(GuiCriteria::Thresholds(agv,"PROPAGATOR"));
   p->fock=GuiFock::Create(agv,page,[p](const QString& what){ p->status->setText(what); Sync(p); });
   folds["Fock space"]->addRow(p->fock);
   for (const Keyword& k:PropagatorKeywords())
   {
     const string key=k.name;
-    if (key=="ENABLE" || string(FoldOf(key))=="Fock space" || string(FoldOf(key))=="Post-SCF") continue;   // umbrales: pagina Post-SCF
+    if (key=="ENABLE" || string(FoldOf(key))=="Fock space" || string(FoldOf(key))=="Post-SCF") continue;   // umbrales: GuiCriteria::Thresholds
     QWidget* editor=0;
     if (k.type==KeywordType::Bool)
     {
