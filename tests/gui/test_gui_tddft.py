@@ -61,6 +61,15 @@ if BATCH.exists():
     a,c=states(r.w/'excitations_tddft_states.csv'),states(out[0])
     assert len(a)==len(c)==6 and max(abs(x-y) for x,y in zip(a,c))<1e-4,(a,c)
     print('batch repite las energias')
+    # el .agvchk guarda los estados: al reabrirlo se dibuja la misma densidad
+    chk=(r.w/'res.agvchk').read_text()
+    assert '\nEXCITED ' in chk and '\nENDEXCITED\n' in chk
+    again=L.Run('dft',[{'do':'open','file':str(r.w/'res.agvchk')},{'do':'select','item':'TRANSITION DENSITY'},st('PlotOrbital','3'),
+      click('PlotBuild',ms=3000,modal_timeout=8000)],boot=False)
+    assert not again.failed(),again.failed()
+    peak=lambda run:max(map(abs,run.fields('TRANSITION DENSITY')[-1]))   # el signo del vector propio es libre
+    assert abs(peak(again)-peak(r))<1e-3*peak(r),(peak(again),peak(r))
+    print('el .agvchk conserva las excitaciones')
 else: print('SKIP: batch not built')
 
 # rechazo: Hartree-Fock no tiene kernel

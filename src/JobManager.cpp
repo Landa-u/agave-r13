@@ -1590,6 +1590,7 @@ void JobManager::Run()
     {
       const bool done=qm->tddft->Run(tddft_options,result_base);
       cout << "TDDFT POSTPROCESS: " << (done?"COMPLETED":"FAILED") << endl;
+      qm->scf->SaveResults(result_base);   // el .agvchk guarda los estados excitados
     }
   }
 

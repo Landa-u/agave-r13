@@ -183,6 +183,32 @@ bool EmbeddedContains(const vector<BasisRecord>& records,int type,int z,const st
 }
 }
 
+// estados td-dft (bloque opcional): orbitales, amplitudes x,y y dipolo por estado
+static void WriteExcited(ostream& out,const ExcitedStates& e)
+{
+  out << "EXCITED " << e.no << ' ' << e.nv << ' ' << e.nbas << ' ' << e.triplet << ' ' << e.Count() << "\n" << setprecision(17);
+  for (double v:e.c) out << v << '\n';
+  for (int n=0;n<e.Count();n++)
+    for (const vector<double>* list:{&e.x[n],&e.y[n],&e.dipole[n]})
+      for (size_t i=0;i<list->size();i++) out << (*list)[i] << (i+1==list->size()?'\n':' ');
+  out << "ENDEXCITED\n";
+}
+
+static bool ReadExcited(istream& in,ExcitedStates& e,int nbas)
+{
+  int ns=0; string tag;
+  if (!(in>>e.no>>e.nv>>e.nbas>>e.triplet>>ns) || e.no<1 || e.nv<1 || e.nbas!=nbas || e.no+e.nv>nbas
+      || ns<1 || ns>(long long)e.no*e.nv) return false;
+  e.c.resize(size_t(nbas)*(e.no+e.nv));
+  for (double& v:e.c) if (!(in>>v)) return false;
+  for (int n=0;n<ns;n++)
+  {
+    e.x.push_back(vector<double>(size_t(e.no)*e.nv)); e.y.push_back(e.x.back()); e.dipole.push_back(vector<double>(3));
+    for (vector<double>* list:{&e.x[n],&e.y[n],&e.dipole[n]}) for (double& v:*list) if (!(in>>v)) return false;
+  }
+  return bool(in>>tag) && tag=="ENDEXCITED";
+}
+
 bool Checkpoint::Save(QM *qm,const char *filename,string *error)
 {
   if (!qm || !qm->sys || !qm->sys->mol || !filename)
@@ -343,6 +369,7 @@ bool Checkpoint::WriteState(QM* qm,ostream& out,bool history,string* error)
       if (r) WriteMatrix(out,"FUKUIR",sp->FUKUIR);
       if (p) for (int spin=0;spin<sp->nspin;spin++) WriteMatrix(out,("RESP"+to_string(spin)).c_str(),sp->P1[spin]);
     }
+    if (history && sp->excited.Count() && sp->excited.revision==qm->sys->field_revision) WriteExcited(out,sp->excited);
     out << "ENDSPECIES\n";
   }
   if (!qm->results.settings.count("checkpoint_schema")) qm->results.settings["response_schema"]="1";   // sin la clave: archivo anterior
@@ -596,6 +623,11 @@ bool Checkpoint::ReadState(QM* qm,istream& in,string* error)
       }
       if (!(in>>tag)) return false;
     }
+    if (tag=="EXCITED")
+    {
+      ExcitedStates e;
+      if (!ReadExcited(in,e,headers[is].nbas) || !(in>>tag)) { SetError(error,"Checkpoint: bad EXCITED block"); return false; }
+    }
     if (tag!="ENDSPECIES") return false;
   }
 
@@ -768,6 +800,13 @@ bool Checkpoint::ReadState(QM* qm,istream& in,string* error)
       }
       if (!(in>>tag)) return false;
     }
+    sp->excited=ExcitedStates();
+    if (tag=="EXCITED")
+    {
+      static int loads=0;   // run negativo: no choca con las corridas de la sesion
+      sp->excited.run=--loads;
+      if (!ReadExcited(in,sp->excited,sp->basis->nco) || !(in>>tag)) { SetError(error,"Checkpoint: bad EXCITED block"); return false; }
+    }
     if (tag!="ENDSPECIES") return false;
   }
   for (int is=0;is<ns;is++)
@@ -794,6 +833,7 @@ bool Checkpoint::ReadState(QM* qm,istream& in,string* error)
   qm->scf->RestoreThermodynamicState(sentropy,free_energy,omega);
   qm->scf->RestoreCheckpointTiming(restored_timing_rows);
   qm->sys->TouchFieldData();
+  for (Species* sp:qm->sys->species) sp->excited.revision=qm->sys->field_revision;
   delete qm->adpt; qm->adpt=0;
   return true;
 }

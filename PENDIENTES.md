@@ -17,7 +17,7 @@ Comparar primero con lo que ya trae la unión de `visualizacion`.
 ## 3. Hojas aprobadas (2026-12-28)
 - [ ] `rt-adft-sheet`: hecho MÉTODO (requisitos, κ, botones, reinicio). Hecho Telemetry y visor (Δρ, flecha Δμ, redibujo). Hecho propagar en hilo aparte y bloquear geometría y base durante la corrida.
 - [ ] `tddft-sheet`: motor, batch, MÉTODO, Telemetry y visor hechos (pruebas `tddft` y `test_gui_tddft`). Falta:
-      triplete sin referencia externa; las excitaciones no se guardan en el `.agvchk`.
+      triplete sin referencia externa. La tabla de Telemetry no se rellena al reabrir un `.agvchk`.
 
 ## 4. Científicos abiertos (sin reproducir en R13)
 - [ ] SCF: certifica soluciones que no son mínimos en multicomponente; C2, F2 y O2 singlete sin converger.
@@ -31,7 +31,7 @@ Comparar primero con lo que ya trae la unión de `visualizacion`.
 
 ## 5. Plan para la primera versión de R13 (2026-12-28, aprobado)
 - [x] RT-ADFT en hilo aparte (2026-12-29).
-- [ ] Guardar excitaciones TD-DFT en `.agvchk` (1 h).
+- [x] Guardar excitaciones TD-DFT en `.agvchk` (2026-12-29).
 - [ ] Triplete H2 en x fuera de cota; pruebas del agente en la rama `worktree-agent-af3b6b0b2b1ff8498` (1-2 h).
 - [ ] Batería completa sin carga; `raman` y `ts_rutas` excedieron 900 s (2 h).
 - [ ] Comprobar en la GUI las notas del usuario (1 h).
