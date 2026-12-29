@@ -74,9 +74,6 @@ class WinProp : public QWidget
     void ChangeSpecies(const QString &);
     void ChangeSpin( const QString &);
     void ChangeOrbitalNumber( int );
-    void ChangeSpeciesB(const QString &);
-    void ChangeSpinB( const QString &);
-    void ChangeOrbitalNumberB( int );
     void ChangeProperty( const QString & );
     void ChangeTheory( const QString & );
     void UpdateEquation(void);
@@ -96,12 +93,12 @@ class WinProp : public QWidget
     char theory[MAXSTR];
     char property[MAXSTR];
 
-    int ida,idb;
-    QSpinBox *orbBox[2]={nullptr,nullptr};
-    bool picked[2]={false,false};   // el usuario eligio orbital
+    int ida;
+    QSpinBox *orbBox=nullptr;
+    bool picked=false;   // el usuario eligio orbital
     void DefaultOrbitals(void);
-    int spina,spinb;
-    int typea,typeb;
+    int spina;
+    int typea;
 
     QToolButton *mp2Button;
     bool mp2SetU=false;

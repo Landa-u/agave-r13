@@ -75,12 +75,11 @@ WinProp::WinProp( Agave *ix , QM *iqm)
           this, SLOT(ChangeProperty(const QString &)));
 
   theoryBox = new QComboBox;
-  theoryBox->addItem(QString("G1PP-1"));
+  theoryBox->addItem(QString("SCF"));   // koopmans, igual que g1pp-1
   theoryBox->addItem(QString("G1PP-2"));
   theoryBox->addItem(QString("G1PP-P3"));
   theoryBox->addItem(QString("G1PP-3"));
   theoryBox->addItem(QString("G1PP-P4"));
-  theoryBox->addItem(QString("SCF"));
   strcpy(theory,(theoryBox->currentText().toLatin1()).data());
   connect(theoryBox, SIGNAL(activated(const QString &)),
           this, SLOT(ChangeTheory(const QString &)));
@@ -97,15 +96,6 @@ WinProp::WinProp( Agave *ix , QM *iqm)
   ChangeSpecies( specBox->currentText() );
   connect(specBox, SIGNAL(activated(const QString &)),
           this, SLOT(ChangeSpecies(const QString &)));
-  typeb = 0;
-  QComboBox *specBoxb = new QComboBox;
-  specBoxb->addItem(QString("Electron"));
-  specBoxb->addItem(QString("Positron"));
-  specBoxb->addItem(QString("Proton"));
-  ChangeSpeciesB( specBox->currentText() );
-  connect(specBoxb, SIGNAL(activated(const QString &)),
-          this, SLOT(ChangeSpeciesB(const QString &)));
-
   spina = 0;
   QComboBox *spinBox = new QComboBox;
   spinBox->addItem(QString("Alpha"));
@@ -113,29 +103,13 @@ WinProp::WinProp( Agave *ix , QM *iqm)
   ChangeSpin( spinBox->currentText() );
   connect(spinBox, SIGNAL(activated(const QString &)),
           this, SLOT(ChangeSpin(const QString &)));
-  spinb = 0;
-  QComboBox *spinBoxb = new QComboBox;
-  spinBoxb->addItem(QString("Alpha"));
-  spinBoxb->addItem(QString("Beta"));
-  ChangeSpinB( spinBoxb->currentText() );
-  connect(spinBoxb, SIGNAL(activated(const QString &)),
-          this, SLOT(ChangeSpinB(const QString &)));
-
   ida = 0;
-  QSpinBox *onS = new QSpinBox( this ); onS->setObjectName("PropOrbital"); orbBox[0]=onS;
+  QSpinBox *onS = new QSpinBox( this ); onS->setObjectName("PropOrbital"); orbBox=onS;
   onS->setRange( 1 , 1000 );
   onS->setSingleStep( 1 );
   onS->setValue( ida + 1 );
   connect( onS , SIGNAL(valueChanged( int )) ,
            this , SLOT( ChangeOrbitalNumber( int ) ) );
-  idb = 0;
-  QSpinBox *onSb = new QSpinBox( this ); orbBox[1]=onSb;
-  onSb->setRange( 1 , 1000 );
-  onSb->setSingleStep( 1 );
-  onSb->setValue( idb + 1 );
-  connect( onSb , SIGNAL(valueChanged( int )) ,
-           this , SLOT( ChangeOrbitalNumberB( int ) ) );
-
   QGridLayout *mainLayout = new QGridLayout;
 
   frame = new QWidget( 0 );
@@ -178,9 +152,6 @@ WinProp::WinProp( Agave *ix , QM *iqm)
   mainLayout->addWidget( specBox         , 8 , 0 , 1, 1 );
   mainLayout->addWidget( spinBox         , 8 , 1 , 1, 1 );
   mainLayout->addWidget( onS             , 8 , 2 , 1, 1 );
-  mainLayout->addWidget( specBoxb        , 9 , 0 , 1, 1 );
-  mainLayout->addWidget( spinBoxb        , 9 , 1 , 1, 1 );
-  mainLayout->addWidget( onSb            , 9 , 2 , 1, 1 );
 
   GuiReflow::Rewrap(selectors);   // gate 1366×768: the rows wrap in a narrow Input Builder
 
@@ -213,16 +184,13 @@ void WinProp::showEvent(QShowEvent *event)
 // homo de cada seleccion mientras el usuario no haya elegido orbital
 void WinProp::DefaultOrbitals()
 {
-  for (int i=0;i<2;i++)
-  {
-    if (!orbBox[i] || picked[i] || !qm || !qm->sys) continue;
-    const int s=qm->sys->FindSpeciesIndex(i?typeb:typea);
-    const int n=s<0?0:int(qm->sys->species[s]->npart[i?spinb:spina]);
-    if (n<1) continue;
-    QSignalBlocker block(orbBox[i]);
-    orbBox[i]->setValue(n);
-    (i?idb:ida)=n-1;
-  }
+  if (!orbBox || picked || !qm || !qm->sys) return;
+  const int sp=qm->sys->FindSpeciesIndex(typea);
+  const int n=sp<0?0:int(qm->sys->species[sp]->npart[spina]);
+  if (n<1) return;
+  QSignalBlocker block(orbBox);
+  orbBox->setValue(n);
+  ida=n-1;
 }
 
 void WinProp::SyncMP2FromModel()
@@ -321,10 +289,9 @@ void WinProp::Evaluate()
 {
   DefaultOrbitals();
   const int speciesA=qm->sys->FindSpeciesIndex(typea);
-  const int speciesB=qm->sys->FindSpeciesIndex(typeb);
-  if(!qm->setup || !qm->scf->Converged() || speciesA<0 || speciesB<0 ||
-     spina<0 || spina>1 || spinb<0 || spinb>1 || ida<0 || idb<0 ||
-     ida>=qm->sys->species[speciesA]->nmo[spina] || idb>=qm->sys->species[speciesB]->nmo[spinb]) {
+  if(!qm->setup || !qm->scf->Converged() || speciesA<0 ||
+     spina<0 || spina>1 || ida<0 ||
+     ida>=qm->sys->species[speciesA]->nmo[spina]) {
     QMessageBox::warning(this,tr("Funciones de Green"),tr("Se requiere una referencia convergida y especies/orbitales disponibles."));return;
   }
   SCFListBox->clear();
@@ -348,7 +315,7 @@ void WinProp::Evaluate()
       }
       GAPP gapp(qm->sys);
       double corre=0.0;
-      if(!gapp.Diagonal(theory,speciesA,speciesB,spina,spinb,ida,idb,&corre))
+      if(!gapp.Diagonal(theory,speciesA,speciesA,spina,spina,ida,ida,&corre))
       {
         QMessageBox::warning(this,tr("Funciones de Green"),
           tr("El propagador diagonal no convergió o tiene un polo singular; no se reporta energía de enlace."));
@@ -386,8 +353,6 @@ void WinProp::UpdateEquation()
 
 void WinProp::ChangeSpecies( const QString &str )
 { SetSpecies(str,&typea); DefaultOrbitals(); }
-void WinProp::ChangeSpeciesB( const QString &str )
-{ SetSpecies(str,&typeb); DefaultOrbitals(); }
 void WinProp::SetSpecies( const QString &str, int* specid )
 {
   char name[MAXSTR];
@@ -401,8 +366,6 @@ void WinProp::SetSpecies( const QString &str, int* specid )
 
 void WinProp::ChangeSpin( const QString &str )
 { SetSpin(str,&spina); DefaultOrbitals(); }
-void WinProp::ChangeSpinB( const QString &str )
-{ SetSpin(str,&spinb); DefaultOrbitals(); }
 void WinProp::SetSpin( const QString &str, int* spinid )
 {
   char name[MAXSTR];
@@ -413,9 +376,7 @@ void WinProp::SetSpin( const QString &str, int* spinid )
 }
 
 void WinProp::ChangeOrbitalNumber( int n )
-{ picked[0]=true; SetOrbitalNumber(n-1,&ida); }
-void WinProp::ChangeOrbitalNumberB( int n )
-{ picked[1]=true; SetOrbitalNumber(n-1,&idb); }
+{ picked=true; SetOrbitalNumber(n-1,&ida); }
 void WinProp::SetOrbitalNumber( int n, int* orbid )
 {
   *orbid = n;

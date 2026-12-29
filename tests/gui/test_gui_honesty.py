@@ -68,7 +68,7 @@ p=dump('prop.json')
 orb=[x.get('value') for x in p if x['name']=='PropOrbital']
 line=[i for x in p if x['name']=='PropResult' for i in x['items'] if 'eV' in i]
 check('Properties orbital defaults to the HOMO',orb==[5],orb)
-check('G1PP-1 number sits next to the label',bool(line) and bool(re.search(r'= -?\d+\.\d+ eV',line[0])),line)
+check('binding energy number sits next to the label',bool(line) and bool(re.search(r'= -?\d+\.\d+ eV',line[0])),line)
 
 r=run('opt',[OPEN]+SCF+[{'do':'click','target':'OptStep','ms':1000},{'do':'click','target':'OptStep','ms':1000},{'do':'dump','file':str(W/'opt.json')}])
 shown={x['key']:x['text'] for x in dump('opt.json') if x.get('key') and x['class']=='QLabel'}
