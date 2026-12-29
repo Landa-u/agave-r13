@@ -84,7 +84,7 @@ public:
     dipole=chart("RTPlot",col,"t / as");
     title(tr("ENERGY E(t) − E(0) / Eh"),col); energy=chart("RtEnergy",col,"t / as");
     title(tr("APPLIED FIELD E(t) / a.u."),col); applied=chart("RtFieldChart",col,"t / as");
-    title(tr("ABSORPTION SPECTRUM S(ω)"),col);
+    title(tr("ABSORPTION SPECTRUM S(ω) / Eh⁻¹"),col);
     spectrum=chart("RtSpectrum",col,tr("energy / eV"));
     peaks=label("RtPeaks",col);
     title(tr("STEPS"),col);
@@ -170,7 +170,7 @@ private:
     Spectrum(color);
     for (RtChart *c:{dipole,energy,applied,spectrum}) c->update();
   }
-  // S_aa(w) = 2w/(pi kappa) int dmu_a(t) sin(wt) exp(-g t) dt
+  // S_aa(w) = 2w/(pi kappa) int dmu_a(t) sin(wt) e^-gt dt; t desde medio impulso
   void Spectrum(const QColor *color)
   {
     int axis=-1,n=0;
@@ -185,7 +185,7 @@ private:
       const double om=ev/hartree; double sum=0.0;
       for (size_t i=0;i<steps.size();++i)
       {
-        const double tt=steps[i].t*as,weight=i+1==steps.size()?0.5:1.0;
+        const double tt=steps[i].t*as-0.5*h,weight=i+1==steps.size()?0.5:1.0;
         sum+=weight*steps[i].dmu[axis]*std::sin(om*tt)*std::exp(-gamma*tt);
       }
       w.push_back(ev); s.push_back(2.0*om/(M_PI*kappa)*sum*h);

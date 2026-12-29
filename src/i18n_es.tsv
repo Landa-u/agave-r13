@@ -1068,7 +1068,7 @@ Worst value	Peor valor
 INDUCED DIPOLE Δμ(t) / a.u.	DIPOLO INDUCIDO Δμ(t) / u.a.
 ENERGY E(t) − E(0) / Eh	ENERGÍA E(t) − E(0) / Eh
 APPLIED FIELD E(t) / a.u.	CAMPO APLICADO E(t) / u.a.
-ABSORPTION SPECTRUM S(ω)	ESPECTRO DE ABSORCIÓN S(ω)
+ABSORPTION SPECTRUM S(ω) / Eh⁻¹	ESPECTRO DE ABSORCIÓN S(ω) / Eh⁻¹
 energy / eV	energía / eV
 STEPS	PASOS
 ✓ Finished · %1 of %2 steps · %3	✓ Terminada · %1 de %2 pasos · %3
