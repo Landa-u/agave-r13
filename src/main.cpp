@@ -222,6 +222,7 @@ int main(int argc, char **argv)
     jm.Run();
     return 0;
   }
+  if (qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM") && !qEnvironmentVariableIsEmpty("DISPLAY")) qputenv("QT_QPA_PLATFORM","xcb");   // en wayland el visor sale negro
   QApplication app(argc, argv);
   setlocale(LC_NUMERIC,"C");   // strtod con es_ES rechaza "0.05"
   // textos en español: catálogo fuente→traducción sin contexto (i18n_es.tsv); AGAVE_LANG=en lo desactiva (pruebas)
