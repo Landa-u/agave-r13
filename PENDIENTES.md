@@ -16,8 +16,8 @@ Comparar primero con lo que ya trae la unión de `visualizacion`.
 
 ## 3. Hojas aprobadas (2026-12-28)
 - [ ] `rt-adft-sheet`: hecho MÉTODO (requisitos, κ, botones, reinicio). Hecho Telemetry y visor (Δρ, flecha Δμ, redibujo). Falta propagar en hilo aparte y bloquear geometría y base durante la corrida.
-- [ ] `tddft-sheet`: motor y batch hechos (`TDDFT ON`, `TD_*`, prueba `tddft`). Falta GUI, Telemetry, densidades;
-      triplete sin referencia externa.
+- [ ] `tddft-sheet`: motor, batch, MÉTODO, Telemetry y visor hechos (pruebas `tddft` y `test_gui_tddft`). Falta:
+      triplete sin referencia externa; las excitaciones no se guardan en el `.agvchk`.
 
 ## 4. Científicos abiertos (sin reproducir en R13)
 - [ ] SCF: certifica soluciones que no son mínimos en multicomponente; C2, F2 y O2 singlete sin converger.
