@@ -576,6 +576,10 @@ void JobManager::Load()
       f >> tol;
       qm->scf->SetTolerance(tol);
     }
+    else if(strcasecmp(key,"SCF_STAGNATION")==0) {
+      int n;if(!(f>>n)||n<0||n>100000){input_valid=false;break;}
+      qm->scf->SetStagnation(n);
+    }
     else if(strcasecmp(key,"SCF_STREAK")==0) {
       int n;if(!(f>>n)||n<1||n>1000){input_valid=false;break;}
       qm->scf->SetStreak(n);
@@ -1296,6 +1300,7 @@ void JobManager::DumpState(ostream& out) const
       << "scf.tolerance = " << c->Tolerance() << "\n"
       << "scf.density_tolerance = " << c->DensityTolerance() << "\n"
       << "scf.streak = " << c->Streak() << "\n"
+      << "scf.stagnation = " << c->Stagnation() << "\n"
       << "scf.matrix_tolerances = " << c->orthonormality_tolerance << " " << c->idempotency_tolerance << " " << c->symmetry_tolerance << " " << c->spin_contamination_tolerance << "\n"
       << "scf.residual_tolerance = " << c->ResidualTolerance() << "\n"
       << "scf.fit_tolerance = " << c->FitTolerance() << "\n"
