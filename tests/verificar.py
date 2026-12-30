@@ -14,7 +14,7 @@ MAX_INTENTOS = 3
 ALL = ['dump_state', 'input_roundtrip', 'parser_aliases', 'workflows', 'static_slater', 'proton_clusters', 'scf_criteria', 'scf_rescate', 'scf_ruido',
        'opt_criteria', 'opt_reinicio', 'opt_roks', 'roks', 'romp2', 'mermin_roks', 'frac_scf', 'adpt_ia', 'adpt_ia_difusa', 'adpt_ia_roks', 'adpt_hf', 'adpt_tesis', 'adpt_tesis_o2roks', 'adpt_tesis_nh2', 'adpt_tesis_nh2_roks',
        'adpt_2005', 'adpt_fukui_2008', 'adpt_polar_ff', 'adpt_alfa_continua', 'adpt_guardas', 'fukui_condensed', 'aux_guard',
-       'delta_scf', 'mp2_audit', 'proton_affinity', 'mermin_gradient', 'mermin_reintento', 'mermin_opt', 'mermin_checkpoint', 'md_termostatos', 'md_demon', 'md_input', 'md_mermin', 'roks_oh', 'ts', 'ts_rutas', 'irc', 'irc_hcn', 'engine', 'hessian', 'vibrations_modelo', 'vibrations', 'vibrations_nh3', 'thermo', 'gradient_multicomponent', 'nmr', 'raman', 'positron_scf', 'positron_bn', 'rt_adft', 'grid_radial', 'open_shell_corr', 'hydrogen_neo', 'adpt_multi', 'adpt_rechazos', 'adpt_fukui_orden', 'tddft']
+       'delta_scf', 'mp2_audit', 'proton_affinity', 'mermin_gradient', 'mermin_reintento', 'mermin_opt', 'mermin_checkpoint', 'md_termostatos', 'md_demon', 'md_input', 'md_mermin', 'roks_oh', 'ts', 'ts_rutas', 'irc', 'irc_hcn', 'engine', 'hessian', 'vibrations_modelo', 'vibrations', 'vibrations_nh3', 'thermo', 'gradient_multicomponent', 'nmr', 'raman', 'positron_scf', 'positron_bn', 'rt_adft', 'rt_aviso', 'grid_radial', 'open_shell_corr', 'hydrogen_neo', 'adpt_multi', 'adpt_rechazos', 'adpt_fukui_orden', 'tddft']
 
 def sh(cmd, **kw):
     return subprocess.run(cmd, cwd=ROOT, text=True, capture_output=True, **kw)

@@ -1056,6 +1056,7 @@ electrons only	solo electrones
 ✓ Ready to propagate	✓ Listo para propagar
 ✕ Missing: %1	✕ Falta: %1
 Applied field E₀ = κ/Δt = %1 a.u.	Campo aplicado E₀ = κ/Δt = %1 a.u.
+⚠ The kick changes the sign of the fitted density at %1 or more grid points: the response may not be linear. Repeat with κ/2 and compare the peaks.	⚠ El impulso cambia el signo de la densidad ajustada en %1 o más puntos de la malla: la respuesta puede no ser lineal. Repite con κ/2 y compara los picos.
 T = %1 fs · resolution ≈ %2 eV · highest energy ≈ %3 eV	T = %1 fs · resolución ≈ %2 eV · energía máxima ≈ %3 eV
 RT setup failed. It needs a certified electronic ADFT state.	No se pudo preparar RT. Requiere un estado ADFT electrónico certificado.
 Total steps	Pasos totales

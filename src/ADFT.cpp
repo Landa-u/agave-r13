@@ -255,12 +255,13 @@ void ADFT::EvaluateFittedCoulombEnergy()
 struct XcPart
 {
   double ex,ec,epc_energy;
+  long long negative;
   vector<double> ex_species,ec_same_species,epc_species,time_grid_exchange_species,time_grid_correlation_species,time_grid_epc_species;
   vector< vector<double> > ec_pair,z;
   vector<long long> grid_exchange_evaluations,grid_correlation_evaluations,grid_epc_evaluations;
   void Init(size_t ns,size_t nz,int dabas)
   {
-    ex=ec=epc_energy=0.0;
+    ex=ec=epc_energy=0.0; negative=0;
     ex_species.assign(ns,0.0); ec_same_species.assign(ns,0.0); epc_species.assign(ns,0.0);
     time_grid_exchange_species.assign(ns,0.0); time_grid_correlation_species.assign(ns,0.0); time_grid_epc_species.assign(ns,0.0);
     ec_pair.assign(ns,vector<double>(ns,0.0)); z.assign(nz,vector<double>(dabas,0.0));
@@ -272,7 +273,7 @@ struct XcPart
 void XcPart::MergeInto(ADFT *a,const vector<size_t>& zoff,int dabas) const
 {
   const size_t ns=ex_species.size();
-  a->ex+=ex; a->ec+=ec; a->epc_energy+=epc_energy;
+  a->ex+=ex; a->ec+=ec; a->epc_energy+=epc_energy; a->negative_points+=negative;
   for (size_t is=0;is<ns;is++)
   {
     a->ex_species[is]+=ex_species[is]; a->ec_same_species[is]+=ec_same_species[is]; a->epc_species[is]+=epc_species[is];
@@ -296,7 +297,7 @@ void ADFT::PotentialAndEnergy()
   const int block_size=GetGrid().block_size;
   vector<size_t> zoff(ns+1,0);
   for (size_t is=0;is<ns;is++) zoff[is+1]=zoff[is]+sys->species[is]->nspin;
-  exc=ex=ec=epc_energy=0.0;
+  exc=ex=ec=epc_energy=0.0; negative_points=0;
   total_z_residual_e=total_z_residual_p=0.0;
   ex_species.assign(ns,0.0);
   ec_same_species.assign(ns,0.0);
@@ -363,6 +364,7 @@ void ADFT::PotentialAndEnergy()
             {
               rho[is][spin]=sp->x[spin]->SumProduct(abas);
               total[is]+=sp->SpinWeight(spin)*rho[is][spin];
+              if (rho[is][spin]<MINRHO) P.negative++;
             }
             if (sp->IsRestrictedSpin() && sp->nspin>1)
               rho[is][BETA]=rho[is][ALPHA];

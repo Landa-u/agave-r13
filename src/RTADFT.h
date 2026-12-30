@@ -26,6 +26,7 @@ class RTADFT
     bool Step(void);
     bool Run(int,const char*);
     bool Ready(void) const;
+    long long SignChanges(void) const;   // cambio neto maximo de puntos con densidad ajustada < MINRHO
     bool LastInnerConverged(void) const;
     void Dipole(double*) const;
     double ParticleNumber(void) const;
@@ -74,6 +75,7 @@ class RTADFT
     double last_fock_error;
     double last_energy_error;
     int rtcycle;
+    long long negative_reference=0,sign_changes=0;
     int inner_max_iterations;
     int last_inner_iterations;
     bool ready;

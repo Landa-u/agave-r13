@@ -308,6 +308,7 @@ void WinRT::Prepared(bool ok)
   double kick[3]={0.0,0.0,0.0};
   if (fieldBox->currentText()=="KICK") for (int i=0;i<3;i++) kick[i]=field[i]->value();
   results->SetField(fieldBox->currentText()=="GAUSSIAN");
+  results->SetSignChanges(0);
   results->SetTolerances(qm->rtadft->FockTolerance(),qm->rtadft->EnergyTolerance(),qm->rtadft->InnerMaxIterations());
   results->Reset(qm->rtadft->FieldFreeEnergy(),qm->rtadft->ParticleNumber(),qm->rtadft->TimeStepAttoseconds(),kick,
                  QString("%1 · dt %2 as").arg(fieldBox->currentText()).arg(qm->rtadft->TimeStepAttoseconds(),0,'g',6));
@@ -349,6 +350,7 @@ void WinRT::Stepped(bool ok)
     s.herm=rt->MaximumHermiticityError(); s.idem=rt->MaximumIdempotencyError(); s.imag=rt->MaximumImaginaryTraceError();
     completedSteps++;
     results->Add(s,int(Number("RT_STEPS",1000)));
+    results->SetSignChanges(rt->SignChanges());
   }
   else results->Fail(rt->LastInnerIterations(),rt->LastFockError());
   if (ok)

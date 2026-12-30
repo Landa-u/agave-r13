@@ -14,10 +14,12 @@ version; multicomponent real-time propagation is deliberately deferred.
 */
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <limits>
+#include <sstream>
 #include <vector>
 
 #include <ADFT.h>
@@ -134,6 +136,7 @@ bool RTADFT::Setup()
 
   rtt=0.0;
   rtcycle=0;
+  sign_changes=0;
   last_inner_iterations=0;
   last_fock_error=last_energy_error=std::numeric_limits<double>::infinity();
   last_inner_converged=false;
@@ -267,6 +270,7 @@ bool RTADFT::Step()
   // BuildRTFock first evaluates the field-free energy and then adds the
   // length-gauge field to the propagation Fock matrix.
   field_free_energy=qm->scf->BuildRTFock(field_start);
+  if (rtcycle==0) negative_reference=qm->adft->negative_points;
   for (size_t is=0;is<sys->species.size();is++)
   {
     Species *sp=sys->species[is];
@@ -380,6 +384,8 @@ bool RTADFT::Step()
   // field-free energy correspond to the accepted propagated density.
   field_free_energy=qm->scf->BuildRTFock(field);
   energy=field_free_energy+field_coupling_energy;
+  if (field_type==FIELD_KICK)
+    sign_changes=std::max(sign_changes,std::llabs(qm->adft->negative_points-negative_reference));
   for (size_t is=0;is<sys->species.size();is++)
   {
     Species *sp=sys->species[is];
@@ -445,6 +451,14 @@ bool RTADFT::Run(int nsteps,const char *base)
     const bool ok=Step();
     if (!ok) { all=false; break; }
   }
+  if (sign_changes>0)
+  {
+    ostringstream w;
+    w << "WARNING: the kick changes the sign of the fitted density at " << sign_changes
+      << " or more grid points; the response may not be linear. Repeat with kappa/2 and compare the peaks.";
+    cout << w.str() << endl;
+    method << w.str() << "\n";
+  }
   qm->scf->SaveResults(prefix.c_str());
   cout << "RT-ADFT ARCHIVE: " << prefix << ".agvchk" << endl;
   cout << "RT-ADFT METHOD: " << methodname << endl;
@@ -452,6 +466,7 @@ bool RTADFT::Run(int nsteps,const char *base)
 }
 
 bool RTADFT::Ready(void) const { return ready; }
+long long RTADFT::SignChanges(void) const { return sign_changes; }
 bool RTADFT::LastInnerConverged(void) const { return last_inner_converged; }
 void RTADFT::Dipole(double *value) const { ComputeDipole(value); }
 double RTADFT::ParticleNumber(void) const { return TotalParticleNumber(); }
