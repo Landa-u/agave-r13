@@ -22,6 +22,7 @@ R. Flores-Moreno, Agave 2, Guadalajara Jal. (2026)
 
 #include <QtWidgets>
 #include <QtConcurrent>
+#include <QStandardItemModel>
 
 /*
 #include <ADFT.h>
@@ -48,6 +49,7 @@ R. Flores-Moreno, Agave 2, Guadalajara Jal. (2026)
 #include <GuiPropagator.h>
 #include <GuiCriteria.h>
 #include <WinGeo.h>
+#include <WinPlot.h>
 #include <GuiReflow.h>
 #include <WinQM.h>
 #include <Atom.h>
@@ -69,41 +71,37 @@ WinProp::WinProp( Agave *ix , QM *iqm)
   setWindowTitle( "Properties" );
   tabWidget = new QTabWidget;
 
-  propBox = new QComboBox;
-  propBox->addItem(QString("Particle binding energies"));
-  strcpy(property,(propBox->currentText().toLatin1()).data());
-  connect(propBox, SIGNAL(activated(const QString &)),
-          this, SLOT(ChangeProperty(const QString &)));
+  strcpy(property,"Particle binding energies");
 
-  theoryBox = new QComboBox;
-  theoryBox->addItem(QString("SCF"));   // koopmans, igual que g1pp-1
-  theoryBox->addItem(QString("G1PP-2"));
-  theoryBox->addItem(QString("G1PP-P3"));
-  theoryBox->addItem(QString("G1PP-3"));
-  theoryBox->addItem(QString("G1PP-P4"));
-  strcpy(theory,(theoryBox->currentText().toLatin1()).data());
-  connect(theoryBox, SIGNAL(activated(const QString &)),
-          this, SLOT(ChangeTheory(const QString &)));
+  theoryBox = new QComboBox; theoryBox->setObjectName("PropTheory");
+  const struct { const char *text,*data,*help; } methods[]={
+    {"Koopmans (SCF)","SCF",QT_TR_NOOP("Sin correlación: la energía del orbital SCF cambiada de signo.")},
+    {"G1PP-2","G1PP-2",QT_TR_NOOP("Segundo orden: primera corrección por correlación y relajación.")},
+    {"G1PP-P3","G1PP-P3",QT_TR_NOOP("Tercer orden parcial; con solo electrones omite los términos 2ph.")},
+    {"G1PP-3","G1PP-3",QT_TR_NOOP("Tercer orden completo; cuesta más que P3.")},
+    {"G1PP-P4","G1PP-P4",QT_TR_NOOP("G1PP-3 más cuatro términos de cuarto orden; no es el cuarto orden completo.")}};
+  for (const auto& m:methods)
+  { theoryBox->addItem(m.text,QString(m.data)); theoryBox->setItemData(theoryBox->count()-1,tr(m.help),Qt::ToolTipRole); }
+  strcpy(theory,"SCF");
+  connect(theoryBox,QOverload<int>::of(&QComboBox::activated),this,[this](int i){ ChangeTheory(theoryBox->itemData(i).toString()); });
 
   QToolButton *evalButton =  new QToolButton( this );
-  evalButton->setText( "Evaluate" ); evalButton->setObjectName("PropEvaluate");
+  evalButton->setText( tr("Calcular") ); evalButton->setObjectName("PropEvaluate");
   connect(evalButton,SIGNAL(clicked()), this,SLOT(Evaluate())); 
 
   typea = 0;
-  QComboBox *specBox = new QComboBox;
-  specBox->addItem(QString("Electron"));
-  specBox->addItem(QString("Positron"));
-  specBox->addItem(QString("Proton"));
-  ChangeSpecies( specBox->currentText() );
-  connect(specBox, SIGNAL(activated(const QString &)),
-          this, SLOT(ChangeSpecies(const QString &)));
+  specBox = new QComboBox; specBox->setObjectName("PropSpecies");
+  specBox->addItem(tr("Electrón"),QString("Electron"));
+  specBox->addItem(tr("Positrón"),QString("Positron"));
+  specBox->addItem(tr("Protón"),QString("Proton"));
+  ChangeSpecies( "Electron" );
+  connect(specBox,QOverload<int>::of(&QComboBox::activated),this,[this](int i){ ChangeSpecies(specBox->itemData(i).toString()); });
   spina = 0;
-  QComboBox *spinBox = new QComboBox;
-  spinBox->addItem(QString("Alpha"));
-  spinBox->addItem(QString("Beta"));
-  ChangeSpin( spinBox->currentText() );
-  connect(spinBox, SIGNAL(activated(const QString &)),
-          this, SLOT(ChangeSpin(const QString &)));
+  spinBox = new QComboBox; spinBox->setObjectName("PropSpin");
+  spinBox->addItem(tr("Alfa"),QString("Alpha"));
+  spinBox->addItem(tr("Beta"),QString("Beta"));
+  ChangeSpin( "Alpha" );
+  connect(spinBox,QOverload<int>::of(&QComboBox::activated),this,[this](int i){ ChangeSpin(spinBox->itemData(i).toString()); });
   ida = 0;
   QSpinBox *onS = new QSpinBox( this ); onS->setObjectName("PropOrbital"); orbBox=onS;
   onS->setRange( 1 , 1000 );
@@ -151,12 +149,19 @@ WinProp::WinProp( Agave *ix , QM *iqm)
   narrow->layout()->setContentsMargins(0,0,0,0); GuiReflow::Rewrap(narrow);   // no ensancha el input builder
   energies->col->addWidget(narrow);
 
-  mainLayout->addWidget( propBox         , 7 , 0 , 1, 1 );
-  mainLayout->addWidget( theoryBox       , 7 , 1 , 1, 1 );
-  mainLayout->addWidget( evalButton      , 7 , 2 , 1, 1 );
-  mainLayout->addWidget( specBox         , 8 , 0 , 1, 1 );
-  mainLayout->addWidget( spinBox         , 8 , 1 , 1, 1 );
-  mainLayout->addWidget( onS             , 8 , 2 , 1, 1 );
+  orbMark=new QLabel(this); orbMark->setObjectName("PropOrbitalMark");
+  const auto caption=[this,mainLayout](const QString& text,const QString& help,int row,int col){
+    QLabel *l=new QLabel(text,this); l->setObjectName("MetricCaption"); l->setToolTip(help); mainLayout->addWidget(l,row,col); };
+  caption(tr("Método"),tr("Cuánta correlación entra en la corrección del orbital. Koopmans: ninguna."),7,0);
+  mainLayout->addWidget(theoryBox,8,0,1,3);
+  caption(tr("Partícula"),tr("De quién es el orbital; la autoenergía suma todas las especies del sistema."),9,0);
+  caption(tr("Espín"),tr("Orbitales alfa o beta; en una especie restringida son los mismos."),9,1);
+  caption(tr("Orbital n.º"),tr("Contado desde el de menor energía, empieza en 1. Virtual: se informa la afinidad. Sigue al HOMO hasta que elija otro."),9,2);
+  mainLayout->addWidget(specBox,10,0);
+  mainLayout->addWidget(spinBox,10,1);
+  QHBoxLayout *orbRow=new QHBoxLayout; orbRow->addWidget(onS); orbRow->addWidget(orbMark);
+  mainLayout->addLayout(orbRow,10,2);
+  mainLayout->addWidget(evalButton,11,0,Qt::AlignLeft);
 
   GuiReflow::Rewrap(selectors);   // gate 1366×768: the rows wrap in a narrow Input Builder
 
@@ -166,9 +171,31 @@ WinProp::WinProp( Agave *ix , QM *iqm)
   equationLabel=new QLabel(frame);equationLabel->setObjectName("PropEquation");equationLabel->setVisible(false);
   eqHost=new QWidget(frame);new QVBoxLayout(eqHost);eqHost->layout()->setContentsMargins(0,0,0,0);layout->addWidget(eqHost);
   UpdateEquation();
-  SCFListBox->setWordWrap(true); SCFListBox->setMaximumHeight(4*SCFListBox->fontMetrics().height()+12);
+  SCFListBox->setWordWrap(true); SCFListBox->setTextElideMode(Qt::ElideNone); SCFListBox->setResizeMode(QListView::Adjust); SCFListBox->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff); SCFListBox->setMaximumHeight(9*SCFListBox->fontMetrics().height()+12);
   layout->addWidget( selectors );
+  greenSelectors=selectors;
+  greenStop=new QPushButton(tr("Detener"),frame);greenStop->setObjectName("PropStop");greenStop->setVisible(false);
+  connect(greenStop,&QPushButton::clicked,this,&WinProp::StopEvaluate);
+  layout->addWidget( greenStop,0,Qt::AlignLeft );
   layout->addWidget( SCFListBox );
+  greenClock=new QTimer(this);
+  connect(greenClock,&QTimer::timeout,this,[this]{
+    if(greenCancel) return;
+    SCFListBox->clear();
+    SCFListBox->addItem(tr("Calculando %1: ciclo %2 · %3 s").arg(theory).arg(greenCycle.load()).arg(greenSince.elapsed()/1000)); });
+  greenWatcher=new QFutureWatcher<bool>(this);
+  connect(greenWatcher,&QFutureWatcher<bool>::finished,this,[this]{
+    greenClock->stop();LockEvaluate(false);SCFListBox->clear();
+    if(greenCancel) SCFListBox->addItem(tr("■ Detenido: no se reporta energía de enlace."));
+    else if(!greenWatcher->future().result())
+    {
+      SCFListBox->addItem(tr("✕ El propagador diagonal no convergió."));
+      QMessageBox::warning(this,tr("Funciones de Green"),
+        tr("El propagador diagonal no convergió o tiene un polo singular; no se reporta energía de enlace."));
+    }
+    else ShowBinding(greenValue);
+  });
+  connect(qApp,&QCoreApplication::aboutToQuit,this,[this]{ greenCancel=true; greenWatcher->waitForFinished(); });
   layout->addStretch(1);
   // la altura sigue a la pestaña visible
   const auto fit=[this](int now){ for (int i=0;i<tabWidget->count();i++)
@@ -194,6 +221,7 @@ void WinProp::showEvent(QShowEvent *event)
   QWidget::showEvent(event);
   SyncMP2FromModel();
   DefaultOrbitals();
+  SyncSelectors();
 }
 
 // homo de cada seleccion mientras el usuario no haya elegido orbital
@@ -302,13 +330,15 @@ void WinProp::MP2Finished()
 }
 void WinProp::Evaluate()
 {
+  if(greenWatcher->isRunning() || (agv->winqm && agv->winqm->TaskRunning())) return;
   DefaultOrbitals();
   const int speciesA=qm->sys->FindSpeciesIndex(typea);
-  if(!qm->setup || !qm->scf->Converged() || speciesA<0 ||
-     spina<0 || spina>1 || ida<0 ||
-     ida>=qm->sys->species[speciesA]->nmo[spina]) {
-    QMessageBox::warning(this,tr("Funciones de Green"),tr("Se requiere una referencia convergida y especies/orbitales disponibles."));return;
-  }
+  QString why;
+  if(!qm->setup || !qm->scf->Converged()) why=tr("Se requiere una referencia SCF convergida.");
+  else if(speciesA<0) why=tr("El sistema no tiene la partícula elegida.");
+  else if(spina<0 || spina>1 || ida<0 || ida>=qm->sys->species[speciesA]->nmo[spina])
+    why=tr("El orbital %1 no existe: hay %2.").arg(ida+1).arg(qm->sys->species[speciesA]->nmo[spina<0||spina>1?0:spina]);
+  if(!why.isEmpty()) { QMessageBox::warning(this,tr("Funciones de Green"),why);return; }
   SCFListBox->clear();
   char str[MAXSTR];
   double value = 0.0;
@@ -322,29 +352,84 @@ void WinProp::Evaluate()
     else if ((strncmp(theory,"G1PP",4) == 0 )|| 
              (strncmp(theory,"G2PP",4) == 0 )) // Propagator
     {
+      if(qm->adft || strcasecmp(qm->scf->method,"Hartree-Fock")!=0)
+      {
+        QMessageBox::warning(this,tr("Funciones de Green"),tr("G1PP requiere una referencia Hartree–Fock."));
+        return;
+      }
+      if(speciesA+1<int(qm->sys->species.size()))
+      {
+        QMessageBox::warning(this,tr("Funciones de Green"),
+          tr("G1PP con varias especies solo está disponible para la última: las integrales de las demás salen desfasadas."));
+        return;
+      }
       if(qm->scf->Fractional())
       {
         QMessageBox::warning(this,tr("Funciones de Green"),
           tr("El propagador diagonal necesita ocupaciones enteras; SMEAR dejó fraccionarias."));
         return;
       }
-      GAPP gapp(qm->sys);
-      double corre=0.0;
-      if(!gapp.Diagonal(theory,speciesA,speciesA,spina,spina,ida,ida,&corre))
+      const std::string method=theory;
+      const int sa=speciesA,sp=spina,orb=ida;
+      System *sys=qm->sys;
+      greenKoopmans=-sys->species[sa]->moe[sp][orb];
+      SyncSelectors();
+      greenTag=QString("%1 %2 · %3").arg(orbMark->text(),sp?"β":"α",method.c_str());
+      greenCancel=false;greenCycle=0;greenSince.start();greenClock->start(500);
+      LockEvaluate(true);
+      SCFListBox->addItem(tr("Calculando %1…").arg(theory));
+      greenWatcher->setFuture(QtConcurrent::run([this,sys,method,sa,sp,orb]()->bool
       {
-        QMessageBox::warning(this,tr("Funciones de Green"),
-          tr("El propagador diagonal no convergió o tiene un polo singular; no se reporta energía de enlace."));
-        return;
-      }
-      value = -corre; // Sign corrected
+        GAPP gapp(sys);
+        gapp.progress=[this](int it){ greenCycle=it; return !greenCancel.load(); };
+        double corre=0.0;
+        const bool ok=gapp.Diagonal(method.c_str(),sa,sa,sp,sp,orb,orb,&corre);
+        greenValue=-corre;   // signo de energia de enlace
+        greenCycles=gapp.last_cycles;greenDw=gapp.last_dw;greenResidual=gapp.last_residual;greenZ=gapp.last_z;
+        return ok;
+      }));
+      return;
     }
-    value = HartreeToeV(value);
-    snprintf(str,sizeof(str),"%.80s(%.80s) = %.3f eV\n",property,theory,value);
+    ShowBinding(value);
+    return;
   }
-  SCFListBox->insertItem( 0, QString(str) );
-  if(strncmp(theory,"G1PP",4)==0)
-    SCFListBox->insertItem(1,tr("Estado: resultado G1PP diagonal; sin polos IP/EA completos ni certificación espectral."));
+}
 
+void WinProp::ShowBinding(double hartree)
+{
+  SyncSelectors();
+  const bool gp=strncmp(theory,"G1PP",4)==0;
+  const int sp=qm->sys->FindSpeciesIndex(typea);
+  const bool empty=sp>=0 && ida>=int(qm->sys->species[sp]->npart[spina]);   // virtual: afinidad
+  const QString tag=specBox->itemText(typea==ELECTRON?0:typea==POSITRON?1:2)+" · "+(gp ? greenTag : QString("%1 %2 · Koopmans").arg(orbMark->text(),spina?"β":"α"));
+  SCFListBox->addItem(QString("%1: %2 = %3 eV").arg(tag,empty?tr("afinidad"):tr("energía de enlace"))
+                      .arg(HartreeToeV(empty?-hartree:hartree),0,'f',3));
+  if(!gp) return;
+  const double k=empty?-greenKoopmans:greenKoopmans,v=empty?-hartree:hartree;
+  SCFListBox->addItem(tr("Koopmans %1 eV · corrección %2 eV").arg(HartreeToeV(k),0,'f',3).arg(HartreeToeV(v-k),0,'f',3));
+  SCFListBox->addItem(tr("Convergió en %1 de 30 ciclos, %2 s").arg(greenCycles).arg(greenSince.elapsed()/1000.0,0,'f',1));
+  const bool res=HartreeToeV(greenResidual)<=0.001;
+  SCFListBox->addItem(tr("|Δω| = %1 eV (< 0.001) · residuo %2 eV (≤ 0.001) %3 · Z = %4")
+    .arg(HartreeToeV(greenDw),0,'e',1).arg(HartreeToeV(greenResidual),0,'e',1).arg(res?"✓":"✕").arg(greenZ,0,'f',3));
+  SCFListBox->insertItem(1,tr("Estado: resultado G1PP diagonal; sin polos IP/EA completos ni certificación espectral."));
+}
+
+void WinProp::StopEvaluate()
+{
+  if(!greenWatcher->isRunning()) return;
+  greenCancel=true;greenStop->setEnabled(false);
+  SCFListBox->clear();SCFListBox->addItem(tr("Deteniendo al terminar el ciclo en curso…"));
+}
+
+void WinProp::LockEvaluate(bool on)
+{
+  greenSelectors->setEnabled(!on);
+  greenStop->setVisible(on);greenStop->setEnabled(on);
+  correlation->setEnabled(!on);spatial->setEnabled(!on);
+  tabWidget->tabBar()->setEnabled(!on);
+  if(agv->wingeo) agv->wingeo->setEnabled(!on);
+  if(agv->winplot) agv->winplot->setEnabled(!on);
+  if(agv->winqm) agv->winqm->SetTaskMode(this,on);
 }
 
 void WinProp::ChangeProperty( const QString &newp )
@@ -356,18 +441,44 @@ void WinProp::ChangeTheory( const QString &newt )
 {
   strcpy(theory,(newt.toLatin1()).data());
   UpdateEquation();
+  if(SCFListBox) SCFListBox->clear();
 }
 
 void WinProp::UpdateEquation()
 {
   if(!eqHost) return;
+  QString key="koopmans";
+  if(!strcmp(theory,"G1PP-2")) key="g1pp2";
+  else if(!strcmp(theory,"G1PP-P3")) key=qm && qm->setup && !qm->sys->OnlyElectrons() ? "g1pp3p_multi" : "g1pp3p";
+  else if(!strcmp(theory,"G1PP-3")) key="g1pp3";
+  else if(!strcmp(theory,"G1PP-P4")) key="g1pp4";
+  if(eqHost->property("key").toString()==key) return;
+  eqHost->setProperty("key",key);
   QLayoutItem *old;while((old=eqHost->layout()->takeAt(0))){ if(old->widget()) old->widget()->deleteLater(); delete old; }
-  if(strncmp(theory,"SCF",3)==0) eqHost->layout()->addWidget(Equation::Block("koopmans",eqHost));
-  else if(strncmp(theory,"G1PP",4)==0) eqHost->layout()->addWidget(Equation::Block("propagador",eqHost));
+  QWidget *block=Equation::Block(key,eqHost);
+  block->setToolTip(tr("p: el orbital elegido. v: integrales de primer orden; u: su corrección de segundo orden; "
+                       "V: interacción entre configuraciones de dos huecos y una partícula (2hp) y dos partículas y un hueco (2ph); "
+                       "D(ω): inverso de los denominadores de energía. Se resuelve por Newton–Raphson."));
+  eqHost->layout()->addWidget(block);
+}
+
+// especies que el sistema tiene y que es el orbital elegido
+void WinProp::SyncSelectors()
+{
+  if(!orbMark || !qm || !qm->sys) return;
+  QStandardItemModel *model=qobject_cast<QStandardItemModel*>(specBox->model());
+  const int types[3]={ELECTRON,POSITRON,PROTON};
+  for(int i=0;model && i<3;i++) model->item(i)->setEnabled(qm->sys->species.empty() || qm->sys->FindSpeciesIndex(types[i])>=0);
+  const int sp=qm->sys->FindSpeciesIndex(typea);
+  const int n=sp<0?0:int(qm->sys->species[sp]->npart[spina]);
+  const int rel=ida+1-n;
+  orbMark->setText(n<1 ? QString() : rel==0 ? QString("HOMO") : rel<0 ? QString("HOMO−%1").arg(-rel)
+                        : rel==1 ? QString("LUMO") : QString("LUMO+%1").arg(rel-1));
+  UpdateEquation();
 }
 
 void WinProp::ChangeSpecies( const QString &str )
-{ SetSpecies(str,&typea); DefaultOrbitals(); }
+{ SetSpecies(str,&typea); DefaultOrbitals(); SyncSelectors(); if(SCFListBox) SCFListBox->clear(); }
 void WinProp::SetSpecies( const QString &str, int* specid )
 {
   char name[MAXSTR];
@@ -380,7 +491,7 @@ void WinProp::SetSpecies( const QString &str, int* specid )
 }
 
 void WinProp::ChangeSpin( const QString &str )
-{ SetSpin(str,&spina); DefaultOrbitals(); }
+{ SetSpin(str,&spina); DefaultOrbitals(); SyncSelectors(); if(SCFListBox) SCFListBox->clear(); }
 void WinProp::SetSpin( const QString &str, int* spinid )
 {
   char name[MAXSTR];
@@ -391,7 +502,7 @@ void WinProp::SetSpin( const QString &str, int* spinid )
 }
 
 void WinProp::ChangeOrbitalNumber( int n )
-{ picked=true; SetOrbitalNumber(n-1,&ida); }
+{ picked=true; SetOrbitalNumber(n-1,&ida); SyncSelectors(); if(SCFListBox) SCFListBox->clear(); }
 void WinProp::SetOrbitalNumber( int n, int* orbid )
 {
   *orbid = n;

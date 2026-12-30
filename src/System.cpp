@@ -85,7 +85,6 @@ string FindAuxiliaryLibrary()
   candidates.push_back(SiblingFile(getenv("AGAVE_BASIS_FILE"),"AUXIS"));
   candidates.push_back("./AUXIS");
   candidates.push_back("../AUXIS");
-  candidates.push_back("/usr/local/AUXIS");
   return ExistingFile(candidates);
 }
 }

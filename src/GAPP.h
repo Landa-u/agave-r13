@@ -22,6 +22,7 @@ R. Flores-Moreno, Agave 2, Guadalajara Jal. (2026)
 
 #include <time.h>   
 
+#include <functional>
 #include <vector>
 
 #include <Matrix.h>   
@@ -38,6 +39,10 @@ class GAPP
     GAPP(System*);
     
     System* sys;
+    std::function<bool(int)> progress;   // ciclo de newton; false: detener
+    // ultimo newton, en hartree
+    int last_cycles=0;
+    double last_dw=0.0,last_residual=0.0,last_z=0.0;
 
     int Map2HP(int,int,int,int,int);
     int Map2PH(int,int,int,int,int);

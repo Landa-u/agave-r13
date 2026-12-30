@@ -65,6 +65,12 @@ bool GAPP::Diagonal(const char* imethod,int speca,int specb,int spina,int spinb,
     cerr << "GAPP: invalid method, species, spin or orbital selection" << endl;
     return false;
   }
+  // SOERI desfasa las integrales si hay especies despues de la elegida
+  if (speca+1<(int)sys->species.size() || specb+1<(int)sys->species.size())
+  {
+    cerr << "GAPP: diagonal propagator only for the last species" << endl;
+    return false;
+  }
   strncpy(method,imethod,MAXSTR-1);method[MAXSTR-1]='\0';
 
   cout << "GAPP::Diagonal "<<endl;
@@ -116,6 +122,7 @@ bool GAPP::NewtonRaphson(double* omega,double* ps,int speca,int specb,int spina,
   for (it=0;it<maxit;it++)
   {
     (*nit)++;
+    if (progress && !progress(*nit)) { *nit=0; return false; }
     pomega = *omega;
     SelfEnergy(*omega,se,speca,specb,spina,spinb,orba,orbb);
     s = se[0];
@@ -127,6 +134,7 @@ bool GAPP::NewtonRaphson(double* omega,double* ps,int speca,int specb,int spina,
     if (!std::isfinite(*omega)) { *nit=0; return false; }
     cout << "CYCLE "<<*nit<<" BE: "<<-HartreeToeV(*omega)<<endl;
     corr = *omega - pomega;
+    last_cycles=*nit; last_dw=ABS(corr); last_z=*ps; last_residual=ABS(*omega-omega0-s);
     if (ABS(corr)<tol) 
     {
       corr = *omega - omega0 - s;
@@ -270,6 +278,7 @@ void GAPP::SelfEnergy1PP(double omega,double* se,int speca,int spina,int orba)
     se[0] += FVDV.SumProduct(&FDVDV,dptr);
     se[1] -= FDDU.SumProduct(&FU,dptr);
     se[1] -= 2.0*FDDU.SumProduct(&FVDV,dptr);
+    se[1] -= 2.0*FDU.SumProduct(&FVDDV,dptr);
     se[1] -= 2.0*FDVDV.SumProduct(&FVDDV,dptr);
     se[1] -= FDVDV.SumProduct(&FDVDV,dptr);
   }

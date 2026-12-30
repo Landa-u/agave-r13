@@ -4,6 +4,7 @@ moc_*
 qrc_*
 *.zip
 src/graphify-out/cache/
+src/graphify-out/.graphify_build_state.json
 .covenant/
 
 # referencias (PDF con derechos), capturas y registros de sesion

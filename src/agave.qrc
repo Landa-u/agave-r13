@@ -26,6 +26,11 @@
   <file alias="adpt_polar.png">equations/adpt_polar.png</file>
   <file alias="koopmans.png">equations/koopmans.png</file>
   <file alias="propagador.png">equations/propagador.png</file>
+  <file alias="g1pp2.png">equations/g1pp2.png</file>
+  <file alias="g1pp3p.png">equations/g1pp3p.png</file>
+  <file alias="g1pp3p_multi.png">equations/g1pp3p_multi.png</file>
+  <file alias="g1pp3.png">equations/g1pp3.png</file>
+  <file alias="g1pp4.png">equations/g1pp4.png</file>
   <file alias="mp2.png">equations/mp2.png</file>
   <file alias="ang_N.png">equations/ang_N.png</file>
   <file alias="ang_r.png">equations/ang_r.png</file>

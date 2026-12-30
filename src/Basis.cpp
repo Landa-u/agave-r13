@@ -47,7 +47,6 @@ static string DataFile(const char *env,const string &name)
   for (int up=0;up<3 && dir.rfind('/')!=string::npos;up++)
   { dir.erase(dir.rfind('/')); places.push_back(dir+"/"+tail); }
   places.push_back(tail); places.push_back("../"+tail); places.push_back("../../"+tail);
-  places.push_back("/usr/local/share/agave/"+name);
   for (size_t i=0;i<places.size();i++) { ifstream in(places[i].c_str()); if (in.good()) return places[i]; }
   return string();
 }
@@ -352,7 +351,7 @@ void Basis::ReadFile(const char* filename,const char* fmt,int qp)
     }
     f.close();
   }
-  LoadFromLibrary("/usr/local/BASIS",fmt,ELECTRON);
+  LoadFromLibrary(AgavePackagedBasisPath().c_str(),fmt,ELECTRON);
 }
 
 void Basis::LoadFromLibrary(const char* libfile,const char* fmt,int type)

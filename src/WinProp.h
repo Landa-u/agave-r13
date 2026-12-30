@@ -22,6 +22,7 @@ R. Flores-Moreno, Agave 2, Guadalajara Jal. (2026)
 #ifndef AGV_WINPROP_H
 #define AGV_WINPROP_H
 
+#include <atomic>
 #include <vector>
 
 #include <QtGui>
@@ -78,6 +79,7 @@ class WinProp : public QWidget
     void ChangeTheory( const QString & );
     void UpdateEquation(void);
     void Evaluate(void);
+    void StopEvaluate(void);
     void MP2Toggled(bool);
     void ChangeMP2Core(const QString&);
     void RunMP2(void);
@@ -89,6 +91,23 @@ class WinProp : public QWidget
     void SetSpecies(const QString &, int*);
     void SetSpin( const QString &,int*);
     void SetOrbitalNumber( int,int* );
+
+    // el propagador diagonal corre en su hilo
+    void LockEvaluate(bool);
+    void ShowBinding(double);
+    QFutureWatcher<bool> *greenWatcher;
+    std::atomic<bool> greenCancel{false};
+    std::atomic<int> greenCycle{0};
+    double greenValue=0.0,greenDw=0.0,greenResidual=0.0,greenZ=0.0,greenKoopmans=0.0;
+    int greenCycles=0;
+    QString greenTag;                     // orbital, espin y metodo de lo calculado
+    QComboBox *specBox=nullptr,*spinBox=nullptr;
+    QLabel *orbMark=nullptr;
+    void SyncSelectors(void);             // especies presentes y marca HOMO/LUMO
+    QTimer *greenClock;
+    QElapsedTimer greenSince;
+    QWidget *greenSelectors;
+    QPushButton *greenStop;
 
     char theory[MAXSTR];
     char property[MAXSTR];
@@ -109,11 +128,10 @@ class WinProp : public QWidget
     QFutureWatcher<bool> *mp2Watcher;
     QString mp2OutputBase;
     QComboBox *theoryBox;
-    QComboBox *propBox;
     QTabWidget *tabWidget;
     QVBoxLayout *layout;
     QWidget* frame;
-    QListWidget *SCFListBox;
+    QListWidget *SCFListBox=nullptr;
     QLabel *equationLabel=nullptr;
     QWidget *eqHost=nullptr;
 

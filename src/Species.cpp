@@ -182,15 +182,14 @@ const char* AgaveBasisLibraryPath()
 {
   static char path[MAXSTR];
   const string packaged=AgavePackagedBasisPath();
-  const char* candidates[6];
+  const char* candidates[5];
   candidates[0] = getenv("AGAVE_BASIS");
   candidates[1] = getenv("AGAVE_BASIS_FILE");
   candidates[2] = "./BASIS";
   candidates[3] = "../BASIS";
   candidates[4] = packaged.c_str();
-  candidates[5] = "/usr/local/BASIS";
 
-  for (int i=0;i<6;i++)
+  for (int i=0;i<5;i++)
   {
     if (!candidates[i]) continue;
     ifstream f(candidates[i]);
@@ -202,7 +201,7 @@ const char* AgaveBasisLibraryPath()
     }
   }
 
-  strncpy(path,"/usr/local/BASIS",MAXSTR-1);
+  strncpy(path,packaged.empty()?"data/BASIS":packaged.c_str(),MAXSTR-1);
   path[MAXSTR-1] = '\0';
   return path;
 }
