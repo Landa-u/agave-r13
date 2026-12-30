@@ -15,8 +15,8 @@ src/OPT.*,opt_criteria opt_reinicio opt_roks scf_criteria mermin_opt ts ts_rutas
 src/PRFO.*,ts ts_rutas
 src/DHS.*,ts_rutas
 src/IRC.*,irc irc_hcn
-src/Engine.*,md_mermin engine hessian raman
-src/MD*.*,md_termostatos md_demon md_mermin md_input
+src/Engine.*,md_mermin engine hessian raman md_multicomponente
+src/MD*.*,md_termostatos md_demon md_mermin md_input md_multicomponente
 src/NoseHoover.*,md_termostatos md_demon md_input
 src/Dispersion*,md_input
 src/Hessian.*,hessian vibrations vibrations_nh3 raman adpt_guardas
