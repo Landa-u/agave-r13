@@ -42,6 +42,7 @@ static inline double PolFloor(Species *sp,int spin,double rho,double other)
 }
 #include <EPCFunctional.h>
 #include <QM.h>
+#include <SCF.h>
 #include <Set.h>
 #include <Shell.h>
 #include <Species.h>
@@ -249,22 +250,51 @@ void ADFT::EvaluateFittedCoulombEnergy()
   }
 }
 
+// acumuladores de una capa radial de la malla xc
+struct XcPart
+{
+  double ex,ec,epc_energy;
+  vector<double> ex_species,ec_same_species,epc_species,time_grid_exchange_species,time_grid_correlation_species,time_grid_epc_species;
+  vector< vector<double> > ec_pair,z;
+  vector<long long> grid_exchange_evaluations,grid_correlation_evaluations,grid_epc_evaluations;
+  void Init(size_t ns,size_t nz,int dabas)
+  {
+    ex=ec=epc_energy=0.0;
+    ex_species.assign(ns,0.0); ec_same_species.assign(ns,0.0); epc_species.assign(ns,0.0);
+    time_grid_exchange_species.assign(ns,0.0); time_grid_correlation_species.assign(ns,0.0); time_grid_epc_species.assign(ns,0.0);
+    ec_pair.assign(ns,vector<double>(ns,0.0)); z.assign(nz,vector<double>(dabas,0.0));
+    grid_exchange_evaluations.assign(ns,0); grid_correlation_evaluations.assign(ns,0); grid_epc_evaluations.assign(ns,0);
+  }
+  void MergeInto(ADFT *a,const vector<size_t>& zoff,int dabas) const;
+};
+
+void XcPart::MergeInto(ADFT *a,const vector<size_t>& zoff,int dabas) const
+{
+  const size_t ns=ex_species.size();
+  a->ex+=ex; a->ec+=ec; a->epc_energy+=epc_energy;
+  for (size_t is=0;is<ns;is++)
+  {
+    a->ex_species[is]+=ex_species[is]; a->ec_same_species[is]+=ec_same_species[is]; a->epc_species[is]+=epc_species[is];
+    a->time_grid_exchange_species[is]+=time_grid_exchange_species[is];
+    a->time_grid_correlation_species[is]+=time_grid_correlation_species[is];
+    a->time_grid_epc_species[is]+=time_grid_epc_species[is];
+    a->grid_exchange_evaluations[is]+=grid_exchange_evaluations[is];
+    a->grid_correlation_evaluations[is]+=grid_correlation_evaluations[is];
+    a->grid_epc_evaluations[is]+=grid_epc_evaluations[is];
+    for (size_t js=0;js<ns;js++) a->ec_pair[is][js]+=ec_pair[is][js];
+    Species *sp=a->sys->species[is];
+    for (size_t spin=zoff[is];spin<zoff[is+1];spin++)
+      for (int k=0;k<dabas;k++) sp->z[spin-zoff[is]]->ShiftValue(k,z[spin][k]);
+  }
+}
+
 void ADFT::PotentialAndEnergy()
 {
   const int dabas=sys->auxis_unique->nco;
   const size_t ns=sys->species.size();
-  // Reuse density and potential storage across points. Buffer one block of
-  // auxiliary basis values while retaining the baseline point summation order.
   const int block_size=GetGrid().block_size;
-  vector<double> basis_block(size_t(block_size)*dabas);
-  vector< vector<double> > rho(ns),potential(ns);
-  vector<double> total(ns,0.0);
-  for (size_t is=0;is<ns;is++)
-  {
-    rho[is].resize(sys->species[is]->nspin);
-    potential[is].resize(sys->species[is]->nspin);
-  }
-
+  vector<size_t> zoff(ns+1,0);
+  for (size_t is=0;is<ns;is++) zoff[is+1]=zoff[is]+sys->species[is]->nspin;
   exc=ex=ec=epc_energy=0.0;
   total_z_residual_e=total_z_residual_p=0.0;
   ex_species.assign(ns,0.0);
@@ -285,147 +315,168 @@ void ADFT::PotentialAndEnergy()
 
   const int epc_kind=EPCKindOf(epc_functional_name);
   const bool use_epc=(epc_kind!=0);
-  vector<double> dbas(epc_kind==3 ? 3*dabas : 0);
 
+  // cada capa acumula aparte y se suma en orden, sin depender de los hilos
+  const bool par=(!qm || !qm->scf || qm->scf->ParallelIntegrals());
   for (int iatom=0;iatom<sys->mol->Natom();iatom++)
   {
     PrepareGrid(iatom);
-    for (int irad=0;irad<nradp;irad++)
+    Neighbors(iatom,0,sys->auxis_unique,"clear");
+    vector<XcPart> part(nradp);
+#ifdef AGAVE_OPENMP
+#pragma omp parallel if(par)
+#endif
     {
-      const int ll=irad*nangp;
-      const int ul=(irad+1)*nangp;
-      Neighbors(iatom,irad,sys->auxis_unique,"clear");
-      for (int begin=ll;begin<ul;begin+=block_size)
+      vector<double> basis_block(size_t(block_size)*dabas);
+      vector<double> total(ns,0.0),dbas(epc_kind==3 ? 3*dabas : 0);
+      vector< vector<double> > rho(ns),potential(ns);
+      for (size_t is=0;is<ns;is++)
       {
-        const int end=std::min(ul,begin+block_size);
-        for (int igp=begin;igp<end;igp++)
-          GetBasis(sys->auxis_unique,gx[igp],gy[igp],gz[igp],
-                   &basis_block[size_t(igp-begin)*dabas]);
-        for (int igp=begin;igp<end;igp++)
+        rho[is].resize(sys->species[is]->nspin);
+        potential[is].resize(sys->species[is]->nspin);
+      }
+#ifdef AGAVE_OPENMP
+#pragma omp for schedule(dynamic)
+#endif
+      for (int irad=0;irad<nradp;irad++)
+      {
+        XcPart &P=part[irad];
+        P.Init(ns,zoff[ns],dabas);
+        const int ll=irad*nangp;
+        const int ul=(irad+1)*nangp;
+        for (int begin=ll;begin<ul;begin+=block_size)
         {
-        double *abas=&basis_block[size_t(igp-begin)*dabas];
-        std::fill(total.begin(),total.end(),0.0);
-        for (size_t is=0;is<ns;is++)
-        {
-          Species *sp=sys->species[is];
-          std::fill(rho[is].begin(),rho[is].end(),0.0);
-          for (int spin=0;spin<sp->ActiveSpinBlocks();spin++)
+          const int end=std::min(ul,begin+block_size);
+          for (int igp=begin;igp<end;igp++)
+            GetBasis(sys->auxis_unique,gx[igp],gy[igp],gz[igp],
+                     &basis_block[size_t(igp-begin)*dabas]);
+          for (int igp=begin;igp<end;igp++)
           {
-            rho[is][spin]=sp->x[spin]->SumProduct(abas);
-            total[is]+=sp->SpinWeight(spin)*rho[is][spin];
-          }
-          if (sp->IsRestrictedSpin() && sp->nspin>1)
-            rho[is][BETA]=rho[is][ALPHA];
-        }
-
-        for (size_t is=0;is<ns;is++)
-        {
-          const ADFTClock::time_point exchange_start=ADFTClock::now();
-          Species *sp=sys->species[is];
-          std::fill(potential[is].begin(),potential[is].end(),0.0);
-          for (int spin=0;spin<sp->ActiveSpinBlocks();spin++)
+          double *abas=&basis_block[size_t(igp-begin)*dabas];
+          std::fill(total.begin(),total.end(),0.0);
+          for (size_t is=0;is<ns;is++)
           {
-            const double eloc=xfunctional[sp->type]->Energy(rho[is][spin]);
-            const double contribution=0.5*sp->SpinWeight(spin)*gw[igp]*eloc;
-            ex+=contribution; ex_species[is]+=contribution;
-            potential[is][spin]+=xfunctional[sp->type]->Potential(rho[is][spin]);
-            grid_exchange_evaluations[is]++;
-          }
-          time_grid_exchange_species[is]+=ADFTSeconds(exchange_start);
-        }
-
-        // Same-species and installed generic pair correlation functionals.
-        for (size_t is=0;is<ns;is++)
-          for (size_t js=is;js<ns;js++)
-          {
-            const ADFTClock::time_point correlation_start=ADFTClock::now();
-            double eloc=0.0;
-            if (js==is)
-              eloc=cfunctional[sys->species[is]->type][sys->species[is]->type]
-                    ->Energy(PolFloor(sys->species[is],ALPHA,rho[is][ALPHA],rho[is][BETA]),PolFloor(sys->species[is],BETA,rho[is][BETA],rho[is][ALPHA]));
-            else
-              eloc=cfunctional[sys->species[is]->type][sys->species[js]->type]
-                    ->Energy(total[is],total[js]);
-            const double contribution=gw[igp]*eloc;
-            ec+=contribution;
-            if (js==is) ec_same_species[is]+=contribution;
-            else { ec_pair[is][js]+=contribution; ec_pair[js][is]+=contribution; }
-            const double elapsed=ADFTSeconds(correlation_start);
-            if (js==is) time_grid_correlation_species[is]+=elapsed;
-            else
+            Species *sp=sys->species[is];
+            std::fill(rho[is].begin(),rho[is].end(),0.0);
+            for (int spin=0;spin<sp->ActiveSpinBlocks();spin++)
             {
-              time_grid_correlation_species[is]+=0.5*elapsed;
-              time_grid_correlation_species[js]+=0.5*elapsed;
+              rho[is][spin]=sp->x[spin]->SumProduct(abas);
+              total[is]+=sp->SpinWeight(spin)*rho[is][spin];
             }
-            grid_correlation_evaluations[is]++;
-            if (js!=is) grid_correlation_evaluations[js]++;
+            if (sp->IsRestrictedSpin() && sp->nspin>1)
+              rho[is][BETA]=rho[is][ALPHA];
           }
-
-        for (size_t is=0;is<ns;is++)
-          for (size_t js=0;js<ns;js++)
+  
+          for (size_t is=0;is<ns;is++)
           {
-            const ADFTClock::time_point correlation_start=ADFTClock::now();
-            Species *si=sys->species[is],*sj=sys->species[js];
-            if (js==is)
+            const ADFTClock::time_point exchange_start=ADFTClock::now();
+            Species *sp=sys->species[is];
+            std::fill(potential[is].begin(),potential[is].end(),0.0);
+            for (int spin=0;spin<sp->ActiveSpinBlocks();spin++)
             {
-              for (int spin=0;spin<si->ActiveSpinBlocks();spin++)
-                potential[is][spin]+=
-                  cfunctional[si->type][si->type]->Potential(PolFloor(si,ALPHA,rho[is][ALPHA],rho[is][BETA]),PolFloor(si,BETA,rho[is][BETA],rho[is][ALPHA]),spin);
+              const double eloc=xfunctional[sp->type]->Energy(rho[is][spin]);
+              const double contribution=0.5*sp->SpinWeight(spin)*gw[igp]*eloc;
+              P.ex+=contribution; P.ex_species[is]+=contribution;
+              potential[is][spin]+=xfunctional[sp->type]->Potential(rho[is][spin]);
+              P.grid_exchange_evaluations[is]++;
             }
-            else
-            {
-              const double vpair=cfunctional[si->type][sj->type]->Potential(total[is],total[js],0);
-              for (int spin=0;spin<si->ActiveSpinBlocks();spin++) potential[is][spin]+=vpair;
-            }
-            // This ordered loop builds the potential of species is.  Charge
-            // the work to that species so no pair operation is counted twice.
-            time_grid_correlation_species[is]+=ADFTSeconds(correlation_start);
-            grid_correlation_evaluations[is]++;
+            P.time_grid_exchange_species[is]+=ADFTSeconds(exchange_start);
           }
-
-        // EPC17-2 is spin-summed and has two independent functional derivatives.
-        if (use_epc)
-          for (size_t ie=0;ie<ns;ie++) if (sys->species[ie]->type==ELECTRON)
-            for (size_t ip=0;ip<ns;ip++)
-              if (EPCPartner(epc_kind,sys->species[ip]->type))
+  
+          // Same-species and installed generic pair correlation functionals.
+          for (size_t is=0;is<ns;is++)
+            for (size_t js=is;js<ns;js++)
+            {
+              const ADFTClock::time_point correlation_start=ADFTClock::now();
+              double eloc=0.0;
+              if (js==is)
+                eloc=cfunctional[sys->species[is]->type][sys->species[is]->type]
+                      ->Energy(PolFloor(sys->species[is],ALPHA,rho[is][ALPHA],rho[is][BETA]),PolFloor(sys->species[is],BETA,rho[is][BETA],rho[is][ALPHA]));
+              else
+                eloc=cfunctional[sys->species[is]->type][sys->species[js]->type]
+                      ->Energy(total[is],total[js]);
+              const double contribution=gw[igp]*eloc;
+              P.ec+=contribution;
+              if (js==is) P.ec_same_species[is]+=contribution;
+              else { P.ec_pair[is][js]+=contribution; P.ec_pair[js][is]+=contribution; }
+              const double elapsed=ADFTSeconds(correlation_start);
+              if (js==is) P.time_grid_correlation_species[is]+=elapsed;
+              else
               {
-                const ADFTClock::time_point epc_start=ADFTClock::now();
-                double dn[3]={0.0,0.0,0.0};
-                if (epc_kind==3 && total[ie]>=1.0e-12)
-                  DensityGradient(ie,gx[igp],gy[igp],gz[igp],&dbas[0],dn);
-                const EPCResult r=EPCFunctional::Pair(epc_kind,total[ie],total[ip],
-                                                      dn[0]*dn[0]+dn[1]*dn[1]+dn[2]*dn[2]);
-                if (r.electron_gradient!=0.0)
-                  for (int spin=0;spin<sys->species[ie]->ActiveSpinBlocks();spin++)
-                    for (int k=0;k<dabas;k++)
-                      sys->species[ie]->z[spin]->ShiftValue(k,gw[igp]*r.electron_gradient*
-                        (dn[0]*dbas[k]+dn[1]*dbas[dabas+k]+dn[2]*dbas[2*dabas+k]));
-                const double contribution=gw[igp]*r.energy_density;
-                epc_energy+=contribution; ec+=contribution;
-                epc_species[ie]+=0.5*contribution;
-                epc_species[ip]+=0.5*contribution;
-                ec_pair[ie][ip]+=contribution; ec_pair[ip][ie]+=contribution;
-                for (int spin=0;spin<sys->species[ie]->ActiveSpinBlocks();spin++)
-                  potential[ie][spin]+=r.electron_potential;
-                for (int spin=0;spin<sys->species[ip]->ActiveSpinBlocks();spin++)
-                  potential[ip][spin]+=r.proton_potential;
-                const double elapsed=ADFTSeconds(epc_start);
-                time_grid_epc_species[ie]+=0.5*elapsed;
-                time_grid_epc_species[ip]+=0.5*elapsed;
-                grid_epc_evaluations[ie]++;
-                grid_epc_evaluations[ip]++;
+                P.time_grid_correlation_species[is]+=0.5*elapsed;
+                P.time_grid_correlation_species[js]+=0.5*elapsed;
               }
-
-        for (size_t is=0;is<ns;is++)
-          for (int spin=0;spin<sys->species[is]->ActiveSpinBlocks();spin++)
-          {
-            const double weighted=gw[igp]*potential[is][spin];
-            for (int k=0;k<dabas;k++)
-              sys->species[is]->z[spin]->ShiftValue(k,abas[k]*weighted);
-          }
-      }
-      }
+              P.grid_correlation_evaluations[is]++;
+              if (js!=is) P.grid_correlation_evaluations[js]++;
+            }
+  
+          for (size_t is=0;is<ns;is++)
+            for (size_t js=0;js<ns;js++)
+            {
+              const ADFTClock::time_point correlation_start=ADFTClock::now();
+              Species *si=sys->species[is],*sj=sys->species[js];
+              if (js==is)
+              {
+                for (int spin=0;spin<si->ActiveSpinBlocks();spin++)
+                  potential[is][spin]+=
+                    cfunctional[si->type][si->type]->Potential(PolFloor(si,ALPHA,rho[is][ALPHA],rho[is][BETA]),PolFloor(si,BETA,rho[is][BETA],rho[is][ALPHA]),spin);
+              }
+              else
+              {
+                const double vpair=cfunctional[si->type][sj->type]->Potential(total[is],total[js],0);
+                for (int spin=0;spin<si->ActiveSpinBlocks();spin++) potential[is][spin]+=vpair;
+              }
+              // This ordered loop builds the potential of species is.  Charge
+              // the work to that species so no pair operation is counted twice.
+              P.time_grid_correlation_species[is]+=ADFTSeconds(correlation_start);
+              P.grid_correlation_evaluations[is]++;
+            }
+  
+          // EPC17-2 is spin-summed and has two independent functional derivatives.
+          if (use_epc)
+            for (size_t ie=0;ie<ns;ie++) if (sys->species[ie]->type==ELECTRON)
+              for (size_t ip=0;ip<ns;ip++)
+                if (EPCPartner(epc_kind,sys->species[ip]->type))
+                {
+                  const ADFTClock::time_point epc_start=ADFTClock::now();
+                  double dn[3]={0.0,0.0,0.0};
+                  if (epc_kind==3 && total[ie]>=1.0e-12)
+                    DensityGradient(ie,gx[igp],gy[igp],gz[igp],&dbas[0],dn);
+                  const EPCResult r=EPCFunctional::Pair(epc_kind,total[ie],total[ip],
+                                                        dn[0]*dn[0]+dn[1]*dn[1]+dn[2]*dn[2]);
+                  if (r.electron_gradient!=0.0)
+                    for (int spin=0;spin<sys->species[ie]->ActiveSpinBlocks();spin++)
+                      for (int k=0;k<dabas;k++)
+                        P.z[zoff[ie]+spin][k]+=(gw[igp]*r.electron_gradient*
+                          (dn[0]*dbas[k]+dn[1]*dbas[dabas+k]+dn[2]*dbas[2*dabas+k]));
+                  const double contribution=gw[igp]*r.energy_density;
+                  P.epc_energy+=contribution; P.ec+=contribution;
+                  P.epc_species[ie]+=0.5*contribution;
+                  P.epc_species[ip]+=0.5*contribution;
+                  P.ec_pair[ie][ip]+=contribution; P.ec_pair[ip][ie]+=contribution;
+                  for (int spin=0;spin<sys->species[ie]->ActiveSpinBlocks();spin++)
+                    potential[ie][spin]+=r.electron_potential;
+                  for (int spin=0;spin<sys->species[ip]->ActiveSpinBlocks();spin++)
+                    potential[ip][spin]+=r.proton_potential;
+                  const double elapsed=ADFTSeconds(epc_start);
+                  P.time_grid_epc_species[ie]+=0.5*elapsed;
+                  P.time_grid_epc_species[ip]+=0.5*elapsed;
+                  P.grid_epc_evaluations[ie]++;
+                  P.grid_epc_evaluations[ip]++;
+                }
+  
+          for (size_t is=0;is<ns;is++)
+            for (int spin=0;spin<sys->species[is]->ActiveSpinBlocks();spin++)
+            {
+              const double weighted=gw[igp]*potential[is][spin];
+              for (int k=0;k<dabas;k++)
+                P.z[zoff[is]+spin][k]+=(abas[k]*weighted);
+            }
+        }
+        }
+        }
     }
+    for (int irad=0;irad<nradp;irad++) part[irad].MergeInto(this,zoff,dabas);
   }
   Neighbors(0,0,sys->auxis_unique,"clear");
   for (size_t is=0;is<ns;is++)
