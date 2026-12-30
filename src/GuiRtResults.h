@@ -87,6 +87,7 @@ public:
     title(tr("ABSORPTION SPECTRUM S(ω) / Eh⁻¹"),col);
     spectrum=chart("RtSpectrum",col,tr("energy / eV"));
     peaks=label("RtPeaks",col);
+    linear=label("RtLinearNote",col); linear->hide();
     title(tr("STEPS"),col);
     list=new QListWidget(this); list->setObjectName("RTSteps"); list->setMinimumHeight(160); col->addWidget(list);
     Reset(0,0,1,0,QString());
@@ -99,6 +100,12 @@ public:
     list->clear();
     status->setText(info.isEmpty()?tr("Not prepared"):tr("Prepared · %1").arg(info));
     Fill(); Draw();
+  }
+  // el kick cambia de signo la densidad ajustada en n puntos
+  void SetSignChanges(long long n)
+  {
+    linear->setVisible(n>0);
+    if (n>0) linear->setText(tr("⚠ The kick changes the sign of the fitted density at %1 or more grid points: the response may not be linear. Repeat with κ/2 and compare the peaks.").arg(n));
   }
   void SetField(bool gaussianField) { gaussian=gaussianField; }
   void SetTolerances(double f,double e,int it) { tolF=f; tolE=e; maxIt=it; }
@@ -204,7 +211,7 @@ private:
   int maxIt=50;
   bool gaussian=false;
   QString context;
-  QLabel *status,*peaks;
+  QLabel *status,*peaks,*linear;
   QTableWidget *table;
   QCheckBox *show[3];
   RtChart *dipole,*energy,*applied,*spectrum;

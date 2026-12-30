@@ -32,7 +32,7 @@ Comparar primero con lo que ya trae la unión de `visualizacion`.
 ## 5. Plan para la primera versión de R13 (2026-12-28, aprobado)
 - [x] RT-ADFT en hilo aparte (2026-12-29).
 - [x] Guardar excitaciones TD-DFT en `.agvchk` (2026-12-29).
-- [ ] Triplete H2 en x fuera de cota; pruebas del agente en la rama `worktree-agent-af3b6b0b2b1ff8498` (1-2 h).
+- [x] Triplete H2 en x: era el impulso de la prueba, no el codigo; RT avisa si el impulso es grande (2026-12-30).
 - [ ] Batería completa sin carga; `raman` y `ts_rutas` excedieron 900 s (2 h).
 - [ ] Comprobar en la GUI las notas del usuario (1 h).
 - [x] Properties y Angular según la hoja aprobada (2026-12-29): propagador, MP2 y tablas de Angular.

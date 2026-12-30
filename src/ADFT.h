@@ -37,6 +37,7 @@ class ADFT : public DFT
     double exc;
     double ex;   // exchange energy contribution
     double ec;   // correlation energy contribution
+    long long negative_points=0;   // densidad ajustada de espin < MINRHO: xc nulo
     // Decomposition infrastructure shared by present LDA and future e-p/p-p functionals.
     vector<double> ex_species;
     vector<double> ec_same_species;
