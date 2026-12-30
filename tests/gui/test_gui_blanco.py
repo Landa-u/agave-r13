@@ -40,7 +40,7 @@ def group(cases,boot_wait=8000):
     """Corre los casos en una GUI; si un caso cuelga la GUI, lo anota y sigue con los demás en otra. Devuelve [(caso,blanco,visible,estado)]."""
     out=[];todo=list(cases)
     while todo:
-        st=[{'do':'wait','ms':boot_wait},{'do':'tab','text':'ADPT'},{'do':'click','target':'ConceptualCompute','ms':3000},{'do':'wait','ms':1500},{'do':'dump','file':'{W}/ui.json'}]
+        st=[{'do':'wait','ms':boot_wait},{'do':'tab','text':'ADPT'},{'do':'click','target':'ConceptualCompute'},{'do':'waitfor','target':'ConceptualStatus','contains':'Energías en eV','timeout':180000},{'do':'wait','ms':1500},{'do':'dump','file':'{W}/ui.json'}]
         for i,c in enumerate(todo): st+=steps(i,c,True)
         w=boot_wait
         while True:

@@ -13,7 +13,7 @@ shutil.copy(ROOT/'tests/baseline/data/BASIS_ADPT',w/'BASIS');shutil.copy(ROOT/'t
 env=dict(os.environ,OMP_NUM_THREADS='2',QT_QPA_PLATFORM='offscreen',AGAVE_BASIS=str(w/'BASIS'),AGAVE_NUCLEAR_BASIS=str(ROOT/'data/NUCLEAR_BASIS/PB45_AGAVE'))
 subprocess.run([str(BATCH),'job.inp'],cwd=w,env=env,check=True,capture_output=True,timeout=600)
 original=(w/'res.agvchk').read_bytes()
-adpt=[{'do':'set','target':'AdptOrbital','value':'3'},{'do':'click','target':'AdptOrbitalGo','ms':3000},{'do':'dump','file':str(w/'ui.json')}]
+adpt=[{'do':'set','target':'AdptOrbital','value':'3'},{'do':'click','target':'AdptOrbitalGo'},{'do':'waitfor','target':'AdptOrbitalResult','contains':'ADPT =','timeout':180000},{'do':'wait','ms':500},{'do':'dump','file':str(w/'ui.json')}]
 def run(steps):
     (w/'res.agvchk').write_bytes(original)
     (w/'s.json').write_text(json.dumps([{'do':'open','file':str(w/'res.agvchk')}]+steps+adpt))

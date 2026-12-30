@@ -631,12 +631,12 @@ int main(int argc, char **argv)
       QTableWidget* ta = wpr->findChild<QTableWidget*>("ConceptualAtoms"); QTableWidget* ts = wpr->findChild<QTableWidget*>("ConceptualSpecies");
       if (!b || !tr || !ta || !ts) { std::cerr << "CDFT missing" << std::endl; return 1; }
       if (QCheckBox* dc = wpr->findChild<QCheckBox*>("ConceptualDelta")) dc->setChecked(std::string(getenv("AGAVE_SELFTEST_CDFT")) == "delta");
-      b->click(); QCoreApplication::processEvents();
+      b->click(); QCoreApplication::processEvents(); while (agv.winqm->TaskRunning()) QCoreApplication::processEvents(QEventLoop::WaitForMoreEvents);
       { WinPlot* wp = agv.winplot; QPushButton* build = wp->findChild<QPushButton*>("PlotBuild"); wp->LoadedCheckpoint(); MoleculeBox(wp);
         for (const char* f : {"FUKUI REMOVAL", "FUKUI ADDITION", "SOFTNESS REMOVAL", "SOFTNESS ADDITION", "SOFTNESS AVERAGE"}) { const size_t before = wp->layers.size(); std::cerr << "CDFT select " << f << " " << wp->SelectField(f) << std::endl; wp->findChild<QDoubleSpinBox*>("PlotIsoPositive")->setValue(0.02); if (build) build->click(); QCoreApplication::processEvents();
           std::cerr << "CDFT field " << f << " built " << (wp->layers.size() > before) << std::endl; } }
-      if (QPushButton* og = wpr->findChild<QPushButton*>("AdptOrbitalGo")) { if (QSpinBox* ob = wpr->findChild<QSpinBox*>("AdptOrbital")) ob->setValue(5); og->click(); }
-      if (QPushButton* pg = wpr->findChild<QPushButton*>("AdptPolarGo")) pg->click();
+      if (QPushButton* og = wpr->findChild<QPushButton*>("AdptOrbitalGo")) { if (QSpinBox* ob = wpr->findChild<QSpinBox*>("AdptOrbital")) ob->setValue(5); og->click(); while (agv.winqm->TaskRunning()) QCoreApplication::processEvents(QEventLoop::WaitForMoreEvents); }
+      if (QPushButton* pg = wpr->findChild<QPushButton*>("AdptPolarGo")) { pg->click(); while (agv.winqm->TaskRunning()) QCoreApplication::processEvents(QEventLoop::WaitForMoreEvents); }
       if (QLabel* l = wpr->findChild<QLabel*>("AdptOrbitalResult")) std::cerr << "CDFT orbital | " << l->text().toStdString() << std::endl;
       if (QLabel* l = wpr->findChild<QLabel*>("AdptAlphaResult")) std::cerr << "CDFT alpha | " << l->text().toStdString() << std::endl;
       std::function<void(QTreeWidgetItem*,int)> dump = [&](QTreeWidgetItem* it, int d) {

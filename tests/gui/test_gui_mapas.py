@@ -12,7 +12,7 @@ steps=[{'do':'select','item':'PARTICLE DENSITY'},{'do':'set','target':'PlotType'
        {'do':'click','target':'PlotBuild','ms':3000},{'do':'dump','file':'{W}/empty.json'},{'do':'click','target':'LayerClear'},
        {'do':'select','item':'EXTERNAL POTENTIAL'},{'do':'click','target':'PlotBuild','ms':3000},{'do':'dump','file':'{W}/pot.json'},
        {'do':'tab','text':'ADPT'},{'do':'set','target':'ConceptualDelta','value':'true'},
-       {'do':'click','target':'ConceptualCompute','ms':20000},{'do':'dump','file':'{W}/adpt.json'}]
+       {'do':'click','target':'ConceptualCompute'},{'do':'waitfor','target':'ConceptualStatus','contains':'Energías en eV','timeout':180000},{'do':'dump','file':'{W}/adpt.json'}]
 r=Run('dft',steps,timeout=420)
 assert not r.timeout and not r.failed(),r.failed()
 o=r.widget('LayerOpacity','plane')['value'] if 'value' in r.widget('LayerOpacity','plane') else None

@@ -306,15 +306,15 @@
     "semantic_hash": ""
   },
   "Hessian.cpp": {
-    "mtime": 1798440923.0,
-    "seen": 1798568601.6635118,
-    "ast_hash": "a61c06ca1c71ed18d1c720b00a072756",
+    "mtime": 1798578784.9462886,
+    "seen": 1798591598.3072064,
+    "ast_hash": "ad1e1f42ea902a220b13347d22c183ed",
     "semantic_hash": ""
   },
   "Hessian.h": {
-    "mtime": 1798440923.0,
-    "seen": 1798568601.6635156,
-    "ast_hash": "5de591d4519d1405e2afbfd1d9699538",
+    "mtime": 1798578784.945992,
+    "seen": 1798591598.307213,
+    "ast_hash": "050a00bccd10c8f2e746196674cacf2a",
     "semantic_hash": ""
   },
   "Integrator.cpp": {
@@ -1158,9 +1158,9 @@
     "semantic_hash": ""
   },
   "main.cpp": {
-    "mtime": 1798518927.349012,
-    "seen": 1798568601.6641636,
-    "ast_hash": "4254e4e392d69c2ba12e385679e6a724",
+    "mtime": 1798579036.5680985,
+    "seen": 1798591598.3081048,
+    "ast_hash": "0640ead2a1c6dd3381047bd86c28c42c",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -1416,15 +1416,15 @@
     "semantic_hash": ""
   },
   "WinADPT.cpp": {
-    "mtime": 1798480650.0696297,
-    "seen": 1798568601.6640499,
-    "ast_hash": "9d4f6a2e7b8289b23f690c416e9f71f9",
+    "mtime": 1798590728.6447675,
+    "seen": 1798591598.3079522,
+    "ast_hash": "7acf250f90843a0fd82107346e978ed6",
     "semantic_hash": ""
   },
   "WinADPT.h": {
-    "mtime": 1798440923.0,
-    "seen": 1798568601.6640534,
-    "ast_hash": "8344e8ed9c9e41b32d0d353e921f5111",
+    "mtime": 1798579036.5656502,
+    "seen": 1798591598.3079565,
+    "ast_hash": "9dc733351cf554da630aab8c712e882b",
     "semantic_hash": ""
   },
   "equations/adpt_acople.png": {
@@ -1842,15 +1842,15 @@
     "semantic_hash": ""
   },
   "WinFreq.cpp": {
-    "mtime": 1798481166.4115431,
-    "seen": 1798568601.6640728,
-    "ast_hash": "6d2bab600c4982b54b196cafb3550716",
+    "mtime": 1798578784.9475627,
+    "seen": 1798591598.3079815,
+    "ast_hash": "ae0366a742d710921bffa75eaddbd5e1",
     "semantic_hash": ""
   },
   "WinFreq.h": {
-    "mtime": 1798440923.0,
-    "seen": 1798568601.6640766,
-    "ast_hash": "ebb33701d0d50432168a9ec68a5ef471",
+    "mtime": 1798590728.6449306,
+    "seen": 1798591598.3079863,
+    "ast_hash": "d06dfa6ae22260af1a554720c58b338e",
     "semantic_hash": ""
   },
   "GuiCoordPlot.h": {

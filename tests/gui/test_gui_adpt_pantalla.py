@@ -10,12 +10,14 @@ from recorrido_lib import Run,SYSTEMS
 SYSTEMS['dftu']=SYSTEMS['dft'].replace('REFERENCE R','REFERENCE U')   # ΔSCF necesita capa abierta (N−1 y N+1 no caben en un R)
 
 steps=[{'do':'resize','w':1366,'h':768},{'do':'click','target':'text:Fit workspace','ms':500},{'do':'tab','text':'ADPT'},
-       {'do':'set','target':'ConceptualDelta','value':'true'},{'do':'click','target':'ConceptualCompute','ms':60000},{'do':'wait','ms':1000},
-       {'do':'set','target':'AdptOrbital','value':'5'},{'do':'click','target':'AdptOrbitalGo','ms':3000},{'do':'click','target':'AdptPolarGo','ms':5000},
+       {'do':'set','target':'ConceptualDelta','value':'true'},{'do':'click','target':'ConceptualCompute','ms':0},{'do':'dump','file':'{W}/corre.json'},{'do':'waitfor','target':'ConceptualStatus','contains':'Energías en eV','timeout':180000},{'do':'wait','ms':1000},
+       {'do':'set','target':'AdptOrbital','value':'5'},{'do':'click','target':'AdptOrbitalGo'},{'do':'waitfor','target':'AdptOrbitalResult','contains':'ADPT =','timeout':180000},{'do':'click','target':'AdptPolarGo'},{'do':'waitfor','target':'AdptAlphaResult','contains':'Tr(α)','timeout':180000},
        {'do':'dump','file':'{W}/conceptual.json'},{'do':'shot','file':'{W}/conceptual.png','target':'class:WinADPT'},
        {'do':'tab','text':'Energía de enlace de orbital'},{'do':'wait','ms':300},{'do':'dump','file':'{W}/orbital.json'},{'do':'shot','file':'{W}/orbital.png','target':'class:WinADPT'},
        {'do':'tab','text':'Polarizabilidad'},{'do':'wait','ms':300},{'do':'dump','file':'{W}/polar.json'},{'do':'shot','file':'{W}/polar.png','target':'class:WinADPT'},
-       {'do':'tab','text':'DFT conceptual'}]
+       {'do':'tab','text':'DFT conceptual'},
+       # Detener: descarta el resultado y libera la ventana
+       {'do':'click','target':'ConceptualCompute','ms':0},{'do':'click','target':'AdptStop','ms':0},{'do':'waitfor','target':'ConceptualStatus','contains':'Detenido','timeout':180000},{'do':'dump','file':'{W}/detenido.json'}]
 w=6000
 while True:
     r=Run('dftu',steps,timeout=420,boot_wait=w)
@@ -23,6 +25,8 @@ while True:
     break
 assert not r.timeout,'la GUI no terminó'
 assert not r.failed(),r.failed()
+for name,on in (('ConceptualCompute',False),('AdptStop',True),('ScfGo',False)): assert r.widget(name,'corre')['enabled']==on,(name,r.widget(name,'corre'))
+assert r.widget('ConceptualCompute','detenido')['enabled'] and r.widget('ScfGo','detenido')['enabled'],'sigue bloqueado'
 bad=[]
 for name in ('conceptual','orbital','polar'):
     ui=r.dump(name)

@@ -21,6 +21,7 @@ R. Flores-Moreno, Agave 2, Guadalajara Jal. (2026)
 #ifndef AGV_HESSIAN_H
 #define AGV_HESSIAN_H
 
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -41,6 +42,7 @@ class Hessian
     std::vector<int> fixed;     // 0-based atoms that stay put: their rows and columns are zero
 
     bool Compute(void);
+    std::function<bool(int,int)> progress;   // hechos, total; false: detener
     int N(void) const { return int(x0.size()); }
     bool Write(const char*) const;
 

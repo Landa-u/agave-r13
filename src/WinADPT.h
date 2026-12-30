@@ -16,6 +16,9 @@ R. Flores-Moreno, Agave 2, Guadalajara Jal. (2026)
 
 #include <QtGui>
 #include <QtWidgets>
+#include <atomic>
+#include <functional>
+#include <thread>
 
 class Agave;
 class QM;
@@ -27,6 +30,7 @@ class WinADPT : public QWidget
 
   public:
     WinADPT( Agave*, QM* );
+    ~WinADPT();
 
     Agave *agv;
     QM *qm;
@@ -35,8 +39,27 @@ class WinADPT : public QWidget
     void ComputeConceptual(void);
     void ComputeOrbital(void);
     void ComputePolarizability(void);
+    void Stop(void);
 
   protected:
+    // cada calculo corre en su hilo; done se ejecuta en la ventana al terminar
+    void Launch(QLabel* out,const QString& stage,std::function<void()> work,std::function<void()> done);
+    void Stage(const QString&);   // se puede llamar desde el hilo
+    void ShowStage(void);
+    void Finish(void);
+    void Lock(bool);
+    void Join(void);
+    std::thread worker;
+    std::atomic<bool> cancel{false};
+    bool running=false;
+    std::function<void()> after;
+    std::string failure;
+    QString stageText;
+    QElapsedTimer since;
+    QTimer *clock;
+    QLabel *out=nullptr;
+    QPushButton *stopButton;
+    QList<QWidget*> controls;
     int typea=0,spina=0;
     QComboBox *speciesBox,*spinBox;
     QSpinBox *orbitalBox;

@@ -16,10 +16,14 @@ R. Flores-Moreno, Agave 2, Guadalajara Jal. (2026)
 
 #include <QtGui>
 #include <QtWidgets>
+#include <atomic>
+#include <memory>
+#include <thread>
 #include <vector>
 
 class Agave;
 class QM;
+struct FreqRun;
 
 // espectro ir: curva lorentziana (area = suma de intensidades)
 class SpectrumView : public QWidget
@@ -46,15 +50,26 @@ class WinFreq : public QWidget
 
   public:
     WinFreq( Agave*, QM* );
+    ~WinFreq();
 
     Agave *agv;
     QM *qm;
 
   public slots:
     void Compute(void);
+    void Stop(void);
     void SaveImage(void);
 
   protected:
+    // el calculo corre en su hilo; la ventana muestra avance y resultado
+    void Finish(void);
+    void Lock(bool);
+    void Join(void);
+    std::thread worker;
+    std::atomic<bool> cancel{false};
+    bool running=false;
+    std::unique_ptr<FreqRun> job;
+    QPushButton *goButton,*stopButton,*pngButton;
     QDoubleSpinBox *stepBox,*forceBox,*fwhmBox,*tempBox,*presBox,*omegaBox;
     QSpinBox *sigmaBox;
     QTableWidget *thermo;

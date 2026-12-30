@@ -48,4 +48,7 @@ Comparar primero con lo que ya trae la unión de `visualizacion`.
 ## Regla (2026-12-28, usuario)
 Todo cálculo corre en su propio hilo (o proceso): la ventana nunca se bloquea. Vale para cada método o ruta nueva,
 con avance visible, «Detener», y bloqueo de lo que el cálculo está usando.
-- [ ] Hoy bloquean la ventana: Frecuencias (1-2 h), ADPT (1-2 h), energía orbital de Green (30 min).
+- [ ] Hoy bloquean la ventana: energía orbital de Green (30 min).
+- [x] Frecuencias y ADPT en hilo propio (2026-12-29).
+- [ ] ADPT: «Detener» actúa al terminar la etapa; el motor no tiene puntos de interrupción.
+- [ ] Autoprueba `AGAVE_SELFTEST_CDFT`: agotó 200 s sin salida (causa sin revisar).

@@ -5,7 +5,7 @@ no hace falta que el puntero vuelva a entrar en el dock.
 Hoy: Response=0 (deshabilitada, vacia) hasta que llega un evento Enter a WinPlot; el ADPT no avisa que termino.
 Causa probable: WinPlot::event (src/WinPlot.cpp:565, comentario 'Not every calculation tells this window when it ends') y ConceptualCompute (src/WinADPT.cpp) sin llamar RefreshFields."""
 from recorrido_lib import *
-r=Run('dft',[{'do':'tab','text':'ADPT'},{'do':'click','target':'ConceptualCompute','ms':3000},{'do':'wait','ms':3000},{'do':'dump','file':'{W}/ui.json'}])
+r=Run('dft',[{'do':'tab','text':'ADPT'},{'do':'click','target':'ConceptualCompute'},{'do':'waitfor','target':'ConceptualStatus','contains':'Energías en eV','timeout':180000},{'do':'wait','ms':3000},{'do':'dump','file':'{W}/ui.json'}])
 assert not r.failed(),r.failed()
 ui=r.dump()
 assert not [o for o in ui if o['name']=='CritMod' and o['shown'] and 'Fukui' in o['text'] and 'WinPlot' in o['path']],'la pregunta de Fukui sigue pidiendo ADPT'

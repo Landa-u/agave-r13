@@ -71,13 +71,19 @@ bool Hessian::Compute()
   dalpha.assign(polarizability?size_t(n)*9:0,0.0);
   engine->want_dipole=dipole_derivatives;
   engine->want_polar=polarizability;
+  int total=1;
+  for (int i=0;i<n;i++) if (!frozen[i/3]) total+=2;
+  const auto go_on=[&]{ return !progress || progress(evaluations,total); };
+  bool stopped=false;
   for (int i=0;i<n && ok;i++)
   {
     if (frozen[i/3]) continue;
+    if (!go_on()) { stopped=true; break; }
     EnergyGradient rp,rm;
     vector<double> x=x0;
     x[i]=x0[i]+d; ok=engine->Evaluate(x,true,rp);
     if (!ok) { failure=rp.failure; break; }
+    if (!go_on()) { stopped=true; break; }
     x[i]=x0[i]-d; ok=engine->Evaluate(x,true,rm);
     if (!ok) { failure=rm.failure; break; }
     evaluations+=2;
@@ -88,6 +94,13 @@ bool Hessian::Compute()
       for (int k=0;k<9;k++) dalpha[size_t(i)*9+k]=(rp.polar[k]-rm.polar[k])/(2.0*d);
   }
   engine->want_polar=0;
+  if (stopped)   // volver a la geometria de referencia
+  {
+    tight.Release();
+    engine->want_dipole=false;
+    EnergyGradient back; engine->Evaluate(x0,false,back);
+    failure="stopped"; ok=false;
+  }
   if (ok)
   {
     asymmetry=0.0;

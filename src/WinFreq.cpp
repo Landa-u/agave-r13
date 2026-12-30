@@ -21,6 +21,10 @@ R. Flores-Moreno, Agave 2, Guadalajara Jal. (2026)
 #include <Engine.h>
 #include <Hessian.h>
 #include <Vibrations.h>
+#include <WinQM.h>
+#include <WinPlot.h>
+#include <WinGeo.h>
+#include <Viewer.h>
 #include <Thermo.h>
 #include <Species.h>
 #include <Global.h>
@@ -94,6 +98,19 @@ void SpectrumView::Paint(QPainter& p,const QRect& r,bool light,bool paper) const
     if (freq[k]>0.0 && smax>0.0) p.drawLine(QPointF(X(freq[k]),a.bottom()),QPointF(X(freq[k]),Y(imax*inten[k]/smax*0.35)));
 }
 
+// lo que el hilo necesita y lo que devuelve
+struct FreqRun
+{
+  explicit FreqRun(QM* qm):engine(qm),hs(&engine) {}
+  QMEngine engine;
+  Hessian hs;
+  Vibrations vib;
+  vector<int> fixed,z;
+  int retry=0,attempt=0;
+  bool good=false;
+  string failure;
+};
+
 WinFreq::WinFreq( Agave *ix , QM *iqm ) : QWidget( 0 )
 {
   agv=ix;qm=iqm;
@@ -114,7 +131,9 @@ WinFreq::WinFreq( Agave *ix , QM *iqm ) : QWidget( 0 )
   QPushButton *go=new QPushButton(tr("Calcular frecuencias"),this);go->setObjectName("FreqCompute");
   QPushButton *png=new QPushButton(tr("Guardar PNG"),this);png->setObjectName("FreqSavePng");
   row->addWidget(stepBox);row->addWidget(forceBox);row->addWidget(retryBox);row->addWidget(fixBox);
-  row->addWidget(tempBox);row->addWidget(presBox);row->addWidget(sigmaBox);row->addWidget(omegaBox);row->addWidget(go);
+  QPushButton *halt=new QPushButton(tr("Detener"),this);halt->setObjectName("FreqStop");halt->setEnabled(false);
+  goButton=go;stopButton=halt;pngButton=png;
+  row->addWidget(tempBox);row->addWidget(presBox);row->addWidget(sigmaBox);row->addWidget(omegaBox);row->addWidget(go);row->addWidget(halt);
   lay->addLayout(row);
   status=new QLabel(tr("Requiere una referencia convergida; con átomos fijos solo se mueve el resto."),this);
   status->setObjectName("FreqStatus");status->setWordWrap(true);lay->addWidget(status);
@@ -131,12 +150,43 @@ WinFreq::WinFreq( Agave *ix , QM *iqm ) : QWidget( 0 )
   view=new SpectrumView(this);lay->addWidget(view,1);
   QHBoxLayout *r2=new QHBoxLayout;r2->addWidget(fwhmBox);r2->addStretch(1);r2->addWidget(png);lay->addLayout(r2);
   connect(go,&QPushButton::clicked,this,&WinFreq::Compute);
+  connect(halt,&QPushButton::clicked,this,&WinFreq::Stop);
+  connect(qApp,&QCoreApplication::aboutToQuit,this,[this]{ cancel=true; Join(); });
   connect(png,&QPushButton::clicked,this,&WinFreq::SaveImage);
   connect(fwhmBox,QOverload<double>::of(&QDoubleSpinBox::valueChanged),view,&SpectrumView::SetFWHM);
 }
 
+WinFreq::~WinFreq()
+{
+  cancel=true;
+  Join();
+}
+
+void WinFreq::Join()
+{
+  if(worker.joinable()) worker.join();
+}
+
+void WinFreq::Lock(bool on)
+{
+  for(QWidget* w:{(QWidget*)stepBox,(QWidget*)forceBox,(QWidget*)retryBox,(QWidget*)fixBox,(QWidget*)tempBox,(QWidget*)presBox,
+                  (QWidget*)sigmaBox,(QWidget*)omegaBox,(QWidget*)goButton,(QWidget*)pngButton}) w->setEnabled(!on);
+  stopButton->setEnabled(on);
+  if(agv->wingeo) agv->wingeo->setEnabled(!on);
+  if(agv->winplot) agv->winplot->setEnabled(!on);   // el hilo escribe las matrices
+  if(agv->winqm) agv->winqm->SetTaskMode(this,on);
+}
+
+void WinFreq::Stop()
+{
+  if(!running) return;
+  cancel=true;
+  status->setText(tr("Deteniendo al terminar el gradiente en curso…"));
+}
+
 void WinFreq::Compute()
 {
+  if(running || (agv->winqm && agv->winqm->TaskRunning())) return;
   if(!qm->setup || !qm->scf->Converged()){
     QMessageBox::warning(this,tr("Frecuencias"),tr("Se requiere una referencia convergida."));return;
   }
@@ -152,26 +202,58 @@ void WinFreq::Compute()
     {"THERMO_T",QString::number(tempBox->value())},{"THERMO_P",QString::number(presBox->value())},{"THERMO_SIGMA",QString::number(sigmaBox->value())},
     {"THERMO_OMEGA0",QString::number(omegaBox->value())}};
   for(const auto& kv:used) GuiInput::Remember(kv.first,kv.second.toStdString());
-  QApplication::setOverrideCursor(Qt::WaitCursor);
-  QMEngine engine(qm);
-  Hessian hs(&engine);
-  hs.step=stepBox->value();hs.fixed=fixed;hs.dipole_derivatives=true;hs.max_force=forceBox->value();
-  bool done=false;QString note;
-  for(int attempt=0;;attempt++){
-    done=hs.Compute();
-    if(done||!hs.not_stationary) break;
-    note=tr("Punto no estacionario: fuerza máxima %1 > %2 Eh/bohr (intento %3 de %4).").arg(hs.gmax,0,'e',2).arg(hs.max_force,0,'e',1).arg(attempt).arg(retryBox->value());
-    if(attempt>=retryBox->value()) break;
-    qm->opt->Setup();
-    while(!qm->opt->Converged() && !qm->opt->Stopped() && qm->opt->Cycle()<qm->opt->MaxCycles()) qm->opt->Step();
-    if(!qm->scf->Converged()) break;
-  }
-  Vibrations vib;
-  vector<int> z;for(int a=0;a<qm->sys->mol->Natom();a++) z.push_back(qm->sys->mol->atom[a]->atomic_number);
-  const bool good=done && vib.Compute(z,hs.x0,hs.h,fixed,&hs.dmu);
-  QApplication::restoreOverrideCursor();
+  job.reset(new FreqRun(qm));
+  FreqRun* r=job.get();
+  r->hs.step=stepBox->value();r->hs.fixed=fixed;r->hs.dipole_derivatives=true;r->hs.max_force=forceBox->value();
+  r->fixed=fixed;r->retry=retryBox->value();
+  r->hs.progress=[this](int done,int total){
+    QMetaObject::invokeMethod(this,[=]{ if(running && !cancel) status->setText(tr("Calculando: gradiente %1 de %2.").arg(done).arg(total)); },Qt::QueuedConnection);
+    return !cancel.load();
+  };
   table->setRowCount(0);view->SetModes(vector<double>(),vector<double>());thermo->clearContents();
-  if(!good){status->setText(note.isEmpty()?tr("Falló: %1").arg(QString::fromStdString(done?vib.failure:hs.failure)):note);return;}
+  cancel=false;running=true;
+  status->setText(tr("Calculando…"));
+  Lock(true);
+  Join();
+  worker=std::thread([this,r]{
+    try {
+      bool done=false;
+      for(r->attempt=0;;r->attempt++){
+        done=r->hs.Compute();
+        if(done||!r->hs.not_stationary||r->attempt>=r->retry||cancel) break;
+        const int n=r->attempt+1;
+        QMetaObject::invokeMethod(this,[=]{ if(running && !cancel) status->setText(tr("Punto no estacionario: re-optimizando (%1).").arg(n)); },Qt::QueuedConnection);
+        qm->opt->Setup();
+        while(!cancel && !qm->opt->Converged() && !qm->opt->Stopped() && qm->opt->Cycle()<qm->opt->MaxCycles()) qm->opt->Step();
+        if(cancel||!qm->scf->Converged()) break;
+      }
+      for(int a=0;a<qm->sys->mol->Natom();a++) r->z.push_back(qm->sys->mol->atom[a]->atomic_number);
+      r->good=done && r->vib.Compute(r->z,r->hs.x0,r->hs.h,r->fixed,&r->hs.dmu);
+      if(!r->good) r->failure=done?r->vib.failure:r->hs.failure;
+    }
+    catch(const exception& e) { r->good=false;r->failure=e.what(); }
+    QMetaObject::invokeMethod(this,[this]{ Finish(); },Qt::QueuedConnection);
+  });
+}
+
+void WinFreq::Finish()
+{
+  Join();
+  running=false;
+  Lock(false);
+  if(agv->wingeo) agv->wingeo->Update();   // una re-OPT mueve los atomos
+  if(agv->winplot) { agv->winplot->RebuildLayers(false); agv->winplot->RefreshFields(); }
+  agv->viewer->Redraw();
+  Hessian& hs=job->hs;
+  Vibrations& vib=job->vib;
+  const vector<int>& z=job->z;
+  const vector<int>& fixed=job->fixed;
+  const bool good=job->good;
+  QString note;
+  if(!good && hs.not_stationary)
+    note=tr("Punto no estacionario: fuerza máxima %1 > %2 Eh/bohr (intento %3 de %4).").arg(hs.gmax,0,'e',2).arg(hs.max_force,0,'e',1).arg(job->attempt).arg(job->retry);
+  if(cancel && !good) note=tr("■ Detenido: no hay frecuencias.");
+  if(!good){status->setText(note.isEmpty()?tr("Falló: %1").arg(QString::fromStdString(job->failure)):note);return;}
   table->setRowCount(int(vib.frequency.size()));
   for(size_t k=0;k<vib.frequency.size();k++){
     table->setItem(int(k),0,new QTableWidgetItem(QString::number(k+1)));

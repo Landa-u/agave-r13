@@ -1,6 +1,7 @@
 #if not defined(BATCH)
 #include <GuiFitTabs.h>
 #include <cmath>
+#include <memory>
 #include <QtWidgets>
 #include <ADPT.h>
 #include <Agave.h>
@@ -19,6 +20,8 @@
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <WinADPT.h>
+#include <WinGeo.h>
+#include <WinQM.h>
 #include <WinPlot.h>
 #include <Equation.h>
 
@@ -42,6 +45,11 @@ WinADPT::WinADPT( Agave *ix , QM *iqm ) : QWidget( 0 )
   connect(go,&QPushButton::clicked,this,&WinADPT::ComputeConceptual);
   row->addWidget(speciesBox);row->addWidget(spinBox);row->addWidget(deltaBox);row->addWidget(go);
   lay->addLayout(row);
+  stopButton=new QPushButton(tr("Detener"),this);stopButton->setObjectName("AdptStop");stopButton->setVisible(false);
+  stopButton->setToolTip(tr("Detiene al terminar la etapa en curso y descarta el resultado."));
+  connect(stopButton,&QPushButton::clicked,this,&WinADPT::Stop);lay->addWidget(stopButton,0,Qt::AlignLeft);
+  clock=new QTimer(this);connect(clock,&QTimer::timeout,this,&WinADPT::ShowStage);
+  connect(qApp,&QCoreApplication::aboutToQuit,this,[this]{ cancel=true; Join(); });
   status=new QLabel(tr("Elige la especie y el espín cuyo HOMO y LUMO se perturban."),this);
   status->setObjectName("ConceptualStatus");status->setWordWrap(true);lay->addWidget(status);
 
@@ -94,6 +102,67 @@ WinADPT::WinADPT( Agave *ix , QM *iqm ) : QWidget( 0 )
   alphaResult=new QLabel(pl);alphaResult->setWordWrap(true);alphaResult->setObjectName("AdptAlphaResult");pll->addWidget(alphaResult);
   tabs->addTab(pl,tr("Polarizabilidad"));
   lay->addWidget(tabs,1);
+  controls={speciesBox,spinBox,deltaBox,go,orbitalBox,og,pg};
+}
+
+WinADPT::~WinADPT()
+{
+  cancel=true;
+  Join();
+}
+
+void WinADPT::Join()
+{
+  if(worker.joinable()) worker.join();
+}
+
+void WinADPT::Lock(bool on)
+{
+  for(QWidget* w:controls) w->setEnabled(!on);
+  stopButton->setVisible(on);stopButton->setEnabled(on);
+  if(agv->wingeo) agv->wingeo->setEnabled(!on);
+  if(agv->winplot) agv->winplot->setEnabled(!on);   // el hilo escribe las matrices
+  if(agv->winqm) agv->winqm->SetTaskMode(this,on);
+}
+
+void WinADPT::ShowStage()
+{
+  if(running && !cancel) out->setText(tr("Calculando: %1 · %2 s").arg(stageText).arg(since.elapsed()/1000));
+}
+
+void WinADPT::Stage(const QString& text)
+{
+  QMetaObject::invokeMethod(this,[=]{ stageText=text;ShowStage(); },Qt::QueuedConnection);
+}
+
+void WinADPT::Stop()
+{
+  if(!running) return;
+  cancel=true;stopButton->setEnabled(false);
+  out->setText(tr("Deteniendo al terminar la etapa en curso…"));
+}
+
+void WinADPT::Launch(QLabel* label,const QString& stage,std::function<void()> work,std::function<void()> done)
+{
+  Join();
+  out=label;stageText=stage;after=done;failure.clear();cancel=false;running=true;
+  since.start();ShowStage();clock->start(500);
+  Lock(true);
+  worker=std::thread([this,work]{
+    try { work(); }
+    catch(const std::exception& e) { failure=e.what(); }
+    QMetaObject::invokeMethod(this,[this]{ Finish(); },Qt::QueuedConnection);
+  });
+}
+
+void WinADPT::Finish()
+{
+  Join();
+  running=false;clock->stop();
+  Lock(false);
+  if(cancel) out->setText(tr("■ Detenido: no se muestran valores."));
+  else if(!failure.empty()) out->setText(tr("Falló: %1").arg(QString::fromStdString(failure)));
+  else after();
 }
 
 bool WinADPT::Ready(QString& why)
@@ -130,63 +199,82 @@ QString WinADPT::Persist(const QString& what,bool fukui)
 
 void WinADPT::ComputeOrbital()
 {
+  if(running || (agv->winqm && agv->winqm->TaskRunning())) return;
   QString why;
   if(!Ready(why)){QMessageBox::warning(this,tr("ADPT"),why);return;}
   const int sa=qm->sys->FindSpeciesIndex(typea);Species *sp=qm->sys->species[sa];
   const int orb=orbitalBox->value()-1;
   if(spina<0||spina>=(int)sp->nspin||orb>=sp->nmo[spina]){orbitalResult->setText(tr("Orbital o espín fuera de rango."));return;}
-  QApplication::setOverrideCursor(Qt::WaitCursor);
-  if(!qm->adpt) qm->PrepareForADPT();
-  double v=0.0;
-  bool ok=qm->adpt!=0;
-  if(ok){ qm->adpt->keep_fukui=false; ok=qm->ParticleBindingEnergy(typea,spina,orb,&v);qm->adpt->keep_fukui=true; }
-  const QString saved=Persist(QString::number(orb+1),false);
-  QApplication::restoreOverrideCursor();
-  if(!ok){orbitalResult->setText(Refusal()+"\n"+saved);return;}
-  orbitalResult->setText(tr("Orbital %1: ε = %2 eV, Koopmans −ε = %3 eV, ADPT = %4 eV")
-    .arg(orb+1).arg(HartreeToeV(sp->moe[spina][orb]),0,'f',4).arg(-HartreeToeV(sp->moe[spina][orb]),0,'f',4).arg(HartreeToeV(v),0,'f',4)+"\n"+saved);
+  struct R { double v=0.0; bool ok=false; };
+  auto r=std::make_shared<R>();
+  const int type=typea,spin=spina;
+  Launch(orbitalResult,tr("respuesta ADPT del orbital %1").arg(orb+1),
+    [this,r,type,spin,orb]{
+      if(!qm->adpt) qm->PrepareForADPT();
+      r->ok=qm->adpt!=0;
+      if(r->ok){ qm->adpt->keep_fukui=false; r->ok=qm->ParticleBindingEnergy(type,spin,orb,&r->v);qm->adpt->keep_fukui=true; }
+    },
+    [this,r,sp,spin,orb]{
+      const QString saved=Persist(QString::number(orb+1),false);
+      if(!r->ok){orbitalResult->setText(Refusal()+"\n"+saved);return;}
+      orbitalResult->setText(tr("Orbital %1: ε = %2 eV, Koopmans −ε = %3 eV, ADPT = %4 eV")
+        .arg(orb+1).arg(HartreeToeV(sp->moe[spin][orb]),0,'f',4).arg(-HartreeToeV(sp->moe[spin][orb]),0,'f',4).arg(HartreeToeV(r->v),0,'f',4)+"\n"+saved);
+    });
 }
 
 void WinADPT::ComputePolarizability()
 {
+  if(running || (agv->winqm && agv->winqm->TaskRunning())) return;
   QString why;
   if(!Ready(why)){QMessageBox::warning(this,tr("ADPT"),why);return;}
-  QApplication::setOverrideCursor(Qt::WaitCursor);
-  if(!qm->adpt) qm->PrepareForADPT();
-  double al[3][3];
-  const bool ok=qm->adpt && qm->adpt->Polarizability(al);
-  QString saved;
-  if(qm->adpt){
-    for(size_t js=0;js<qm->sys->species.size();js++) qm->sys->species[js]->response_status[2]=ok?1:2;
-    saved=Persist("HOMO,LUMO polarizability",false);
-  }
-  QApplication::restoreOverrideCursor();
-  if(!ok){alphaTable->clearContents();alphaResult->setText(Refusal()+"\n"+saved);return;}
-  for(int i=0;i<3;i++) for(int j=0;j<3;j++) alphaTable->setItem(i,j,new QTableWidgetItem(QString::number(al[i][j],'f',5)));
-  if (agv->winplot) agv->winplot->SetPolarizability(al);
-  alphaResult->setText(tr("α media = Tr(α)/3 = %1 u.a.").arg((al[0][0]+al[1][1]+al[2][2])/3.0,0,'f',5)+"\n"+saved);
+  struct R { double al[3][3]; bool ok=false; };
+  auto r=std::make_shared<R>();
+  alphaTable->clearContents();
+  Launch(alphaResult,tr("respuesta ADPT al campo eléctrico"),
+    [this,r]{
+      if(!qm->adpt) qm->PrepareForADPT();
+      r->ok=qm->adpt && qm->adpt->Polarizability(r->al);
+    },
+    [this,r]{
+      QString saved;
+      if(qm->adpt){
+        for(size_t js=0;js<qm->sys->species.size();js++) qm->sys->species[js]->response_status[2]=r->ok?1:2;
+        saved=Persist("HOMO,LUMO polarizability",false);
+      }
+      if(!r->ok){alphaResult->setText(Refusal()+"\n"+saved);return;}
+      for(int i=0;i<3;i++) for(int j=0;j<3;j++) alphaTable->setItem(i,j,new QTableWidgetItem(QString::number(r->al[i][j],'f',5)));
+      if (agv->winplot) agv->winplot->SetPolarizability(r->al);
+      alphaResult->setText(tr("α media = Tr(α)/3 = %1 u.a.").arg((r->al[0][0]+r->al[1][1]+r->al[2][2])/3.0,0,'f',5)+"\n"+saved);
+    });
 }
 
 void WinADPT::ComputeConceptual()
 {
+  if(running || (agv->winqm && agv->winqm->TaskRunning())) return;
   const int sa=qm->sys->FindSpeciesIndex(typea);
   if(!qm->setup || !qm->scf->Converged() || sa<0){
     QMessageBox::warning(this,tr("DFT conceptual"),tr("Se requiere una referencia convergida y una especie disponible."));return;
   }
-  QApplication::setOverrideCursor(Qt::WaitCursor);
-  double e0=0.0,em=NAN,ep=NAN;QString deltaNote;
+  struct R { double e0=0.0,em=NAN,ep=NAN; std::string why; bool deltaOk=false,ok=false; ConceptualSet cs; };
+  auto r=std::make_shared<R>();
   const bool wantDelta=deltaBox && deltaBox->isChecked() && qm->sys->species[sa]->type==ELECTRON;
-  bool deltaOk=false;
-  if(wantDelta){   // before ADPT: it restores the reference by a new SCF, which leaves the old ADPT object stale
-    std::string why;
-    deltaOk=DeltaSCF::ElectronEnergies(qm,spina,e0,em,ep,why);
-    if(!deltaOk) deltaNote=QString::fromStdString(why);
-    if(qm->adpt){ delete qm->adpt; qm->adpt=0; }
-  }
-  if(!qm->adpt) qm->PrepareForADPT();
-  ConceptualSet cs;
-  const bool ok=qm->adpt && qm->adpt->Conceptual(typea,spina,cs);
-  QApplication::restoreOverrideCursor();
+  const int type=typea,spin=spina;
+  Launch(status,wantDelta?tr("ΔSCF (N−1 y N+1)"):tr("respuesta ADPT"),
+    [this,r,type,spin,wantDelta]{
+      if(wantDelta){   // dscf rehace el scf: el adpt anterior ya no vale
+        r->deltaOk=DeltaSCF::ElectronEnergies(qm,spin,r->e0,r->em,r->ep,r->why);
+        if(qm->adpt){ delete qm->adpt; qm->adpt=0; }
+        if(cancel) return;
+        Stage(tr("respuesta ADPT"));
+      }
+      if(!qm->adpt) qm->PrepareForADPT();
+      r->ok=qm->adpt && qm->adpt->Conceptual(type,spin,r->cs);
+    },
+    [this,r,sa,wantDelta]{
+  const double em=r->em,ep=r->ep;
+  const bool deltaOk=r->deltaOk,ok=r->ok;
+  const QString deltaNote=QString::fromStdString(r->why);
+  const ConceptualSet& cs=r->cs;
   const QString saved=qm->adpt ? Persist("HOMO,LUMO",true) : QString();   // Fukui and softness are plottable now
   if(!ok){
     status->setText(Refusal()+"\n"+saved);
@@ -267,6 +355,7 @@ void WinADPT::ComputeConceptual()
       .arg(qm->sys->species[sa]->type==ELECTRON?"electrón":(qm->sys->species[sa]->type==PROTON?"protón":qm->sys->species[sa]->type==POSITRON?"positrón":QString("hidrógeno (átomo %1)").arg(qm->sys->species[sa]->hydrogen_atom_index+1))).arg(spina==0?"α":"β");
   if(wantDelta && !deltaOk) msg+=tr(" ΔSCF falló: %1.").arg(deltaNote);
   status->setText(msg+"\n"+saved);
+    });
 }
 
 #endif
