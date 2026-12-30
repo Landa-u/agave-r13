@@ -541,6 +541,8 @@ void WinSCF::OnRunFinished(int id,int reason)
           tr("Certified by an automatic retry with %1.").arg(qm->scf->RetryName()));
       if (!qm->scf->AufbauWarning().empty()) statusLabel->setText(statusLabel->text()+" "+
           tr("Warning: non-aufbau solution; a lower state may exist."));
+      if (!qm->scf->HalfFilledWarning().empty()) statusLabel->setText(statusLabel->text()+" "+
+          tr("Warning: near-degenerate orbitals are partly filled; a lower state may exist. Repeat with Level shift 0.2 or without DIIS."));
       break;
     case SCFWorker::FAILED:
       statusLabel->setText(tr("SCF stopped: %1").arg(qm->scf->FailureReason()));

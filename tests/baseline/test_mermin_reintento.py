@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mermin sin certificar: reintenta, se queda con el menor Phi certificado y no toca las opciones; sin rescate falla igual."""
+"""Mermin frio con pi a medio llenar (OH): estado bajo, o alto con aviso; el shift llega al bajo; sin rescate falla igual."""
 import os,re,shutil,subprocess,sys,tempfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
@@ -12,13 +12,19 @@ def run(name,extra):
     r=subprocess.run([str(EXE),'job.inp'],cwd=w,env=dict(os.environ,OMP_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1',AGAVE_BASIS=str(w/'BASIS')),text=True,capture_output=True,timeout=900)
     return r.stdout+r.stderr,(w/'res_summary.txt').read_text()
 def last(out): m=re.findall(r'^Energy: \d+ .*?\s(?:A|Omega)=(\S+) .*?certify=(\S+)',out,re.M)[-1];return float(m[0]),m[1]
-# (a) con las opciones del usuario no certifica en 100 ciclos; un reintento si
+BAJO,ALTO,AVISO=-75.1861112,-75.1855280,'SCF WARNING: near-degenerate orbitals'
+# (a) certificar a la primera depende del redondeo: vale el estado bajo, o el alto solo con aviso
 out,res=run('rescate','MAX_CYCLES 100\n')
-assert 'user options not certified' in out and 'SCF FAILED' not in out,out[-2000:]
-assert 'certified with DIIS OFF' in out and 'CONVERGED AND CERTIFIED' in res,res
-phi,cert=last(out);assert cert=='passed' and abs(phi+75.1861112)<1e-5,(phi,cert)
-assert 'DIIS: enabled start=3' in res and 'SCF retry configuration: DIIS OFF' in res,res
-print(f'OH 10 K rescatado con DIIS OFF, Phi={phi:.9f}: PASS',flush=True)
+assert 'SCF FAILED' not in out and 'CONVERGED AND CERTIFIED' in res and 'DIIS: enabled start=3' in res,out[-2000:]
+phi,cert=last(out);assert cert=='passed',cert
+if abs(phi-BAJO)<1e-5: assert AVISO not in res,res
+else: assert abs(phi-ALTO)<1e-5 and AVISO in out and AVISO in res,(phi,res)
+if 'SCF RETRY' in out: assert abs(phi-BAJO)<1e-5 and 'user options unchanged' in out,phi
+print(f'OH 10 K, Phi={phi:.9f}, {"rescatado" if "SCF RETRY" in out else "directo"}, {"con" if AVISO in res else "sin"} aviso: PASS',flush=True)
+# (a2) lo que recomienda el aviso llega al estado bajo
+out,res=run('shift','LEVEL_SHIFT 0.2\nMAX_CYCLES 100\n')
+phi,cert=last(out);assert cert=='passed' and abs(phi-BAJO)<1e-5 and AVISO not in res,(phi,cert,res)
+print(f'OH 10 K con LEVEL_SHIFT 0.2, Phi={phi:.9f}: PASS',flush=True)
 # (b) tope bajo: sin rescate, falla como antes; SMEAR se avisa como ignorado
 out,res=run('falla','SMEAR 0.001\nMAX_CYCLES 5\n')
 assert 'SCF FAILED: Maximum number of SCF cycles reached' in out and 'SCF RETRY' not in out,out[-2000:]

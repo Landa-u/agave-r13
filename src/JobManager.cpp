@@ -1545,7 +1545,7 @@ void JobManager::Run()
     f << "Orbital stability  : " << (qm->scf->stability_status.empty()?"NOT EVALUATED":qm->scf->stability_status) << "\n";
   if (qm->scf->Failed()) f << "Reason             : " << qm->scf->FailureReason() << "\n";
   if (*qm->scf->RetryName()) f << "SCF retry          : " << qm->scf->RetryName() << "\n";
-  f << qm->scf->AufbauWarning();
+  f << qm->scf->AufbauWarning() << qm->scf->HalfFilledWarning();
   qm->scf->PrintSmearing(f);
   const string warning=RunArchive::ModelWarning(qm);
   if (!warning.empty())

@@ -36,7 +36,10 @@ Comparar primero con lo que ya trae la unión de `visualizacion`.
 - [ ] Batería completa sin carga; `raman` y `ts_rutas` excedieron 900 s (2 h).
 - [ ] Comprobar en la GUI las notas del usuario (1 h).
 - [ ] Revisar hojas de Properties y Angular (30 min; 3-5 h si falta construirlas).
-- [ ] Scan lento y CSV de 156 MB (1-2 h).
+- [x] Scan lento: el SCF estancado pasa antes al rescate (rama `tarea/scan`, 513 s a 286 s; CSV 32 MB a 17 MB).
+- [x] `mermin_reintento`: OH a 10 K certificaba por azar un estado 5.8e-4 Eh más alto (π a medio llenar). Ahora avisa;
+      `LEVEL_SHIFT 0.2` (campo nuevo en Convergence) o `DIIS OFF` llegan al bajo. El algoritmo no cambia.
+- [ ] OH a 10 K: la energía de ese estado oscila ~1e-7 Eh entre ciclos con residuo 1e-8 (causa sin encontrar).
 - Obsidian y ciencia: fuera de momento; se decide al cerrar la primera versión.
 
 ## 6. Métodos por migrar o ampliar (después de la primera versión)

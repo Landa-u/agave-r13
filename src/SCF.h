@@ -119,6 +119,7 @@ class SCF
     bool rescue=true;
     bool Fractional(void) const;   // smear dejo ocupaciones fraccionarias
     std::string AufbauWarning(void) const;   // "" si es aufbau o no hubo shift
+    std::string HalfFilledWarning(void) const;   // solo informa
     void PrintSmearing(std::ostream&) const;
 
     double Energy(void);

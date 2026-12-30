@@ -259,6 +259,28 @@ void SCF::PrintSmearing(ostream& out) const
   }
 }
 
+// mermin frio con orbitales degenerados a medias: puede no ser el minimo
+std::string SCF::HalfFilledWarning() const
+{
+  if (!certified || !MerminEnabled() || qm->pbc || thermal->Temperature()>300.0) return "";
+  for (size_t i=0;i<sys->species.size();i++)
+  {
+    Species *sp=sys->species[i];
+    if (sp->type!=ELECTRON) continue;
+    for (int s=0;s<sp->ActiveSpinBlocks();s++)
+      for (int p=0;p+1<sp->nmo[s];p++)
+      {
+        const double a=sp->oo[s][p],b=sp->oo[s][p+1];
+        if (std::min(a,b)<0.05 || std::max(a,b)>0.95 || ABS(sp->moe[s][p]-sp->moe[s][p+1])>1.0e-3) continue;
+        std::ostringstream out;
+        out << "SCF WARNING: near-degenerate orbitals " << p+1 << " and " << p+2 << " (spin " << s
+            << ") are partly filled; a lower state may exist. Repeat with LEVEL_SHIFT 0.2 or DIIS OFF\n";
+        return out.str();
+      }
+  }
+  return "";
+}
+
 // con desplazamiento el scf puede parar con un virtual bajo un ocupado
 std::string SCF::AufbauWarning() const
 {
@@ -832,6 +854,7 @@ void SCF::Step()
     PrintSmearing(cout);
     cout << AufbauWarning();
   }
+  if (certified) cout << HalfFilledWarning();
   if (failed) matrix_cache_cycle=-1; // NewMOs may have run after the per-cycle measurement: report the state the run stopped in, as FINAL does
 
   energy_history.push_back(energy);
@@ -2080,7 +2103,7 @@ bool SCF::SaveResults(const char* base_name)
   if (stability) out << "Orbital stability: " << (stability_status.empty()?"NOT EVALUATED":stability_status) << "\n";
   if (retry_config) out << "SCF retry configuration: " << RetryName() << "\n";
   PrintSmearing(out);
-  out << AufbauWarning();
+  out << AufbauWarning() << HalfFilledWarning();
   if (smear_width>0.0 && MerminEnabled()) out << "SMEAR ignored: Mermin uses Fermi-Dirac occupations\n";
   if (failed) out << "Failure reason: " << failure_reason << "\n";
   out << "Cycles: " << cycle << " / " << max_cycles << "\n";

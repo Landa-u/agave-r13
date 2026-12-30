@@ -356,7 +356,7 @@ bool IsWord(const string& k)
   return false;
 }
 bool IsCount(const string& k) { return k=="RT_STEPS" || k=="RT_INNER_MAX" || k=="ANGULAR_LMAX" || k=="MP2_MAXIMUM_EXPORT_ROWS"; }
-bool IsZeroFine(const string& k) { return k=="ANGULAR_LMAX" || k=="ANGULAR_DEGENERACY_TOL" || k=="MP2_AMPLITUDE_EXPORT"; }
+bool IsZeroFine(const string& k) { return k=="LEVEL_SHIFT" || k=="ANGULAR_LMAX" || k=="ANGULAR_DEGENERACY_TOL" || k=="MP2_AMPLITUDE_EXPORT"; }
 // Setters ignore bad numbers silently, so the number is checked here: finite and positive (MIXING in [0,1]).
 bool Numeric(const string& key,const string& value,string& error)
 {
