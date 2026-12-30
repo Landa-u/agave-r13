@@ -181,14 +181,16 @@ void AddExchangeBlock(const ShellRef& a,const ShellRef& b,
 const char* AgaveBasisLibraryPath()
 {
   static char path[MAXSTR];
-  const char* candidates[5];
+  const string packaged=AgavePackagedBasisPath();
+  const char* candidates[6];
   candidates[0] = getenv("AGAVE_BASIS");
   candidates[1] = getenv("AGAVE_BASIS_FILE");
   candidates[2] = "./BASIS";
   candidates[3] = "../BASIS";
-  candidates[4] = "/usr/local/BASIS";
+  candidates[4] = packaged.c_str();
+  candidates[5] = "/usr/local/BASIS";
 
-  for (int i=0;i<5;i++)
+  for (int i=0;i<6;i++)
   {
     if (!candidates[i]) continue;
     ifstream f(candidates[i]);

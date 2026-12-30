@@ -6,7 +6,7 @@ model: sonnet
 effort: medium
 ---
 
-Trabajas en /home/landau/Descargas/SOFTWARE/AGAVE/R13. Extraes los valores que AGAVE debe reproducir.
+Trabajas en $PWD. Extraes los valores que AGAVE debe reproducir.
 
 Pasos:
 1. `pdftotext -layout ../R10_1/referencias/<archivo>.pdf` a la carpeta de scratch (nunca al repo); busca la tabla pedida con grep.

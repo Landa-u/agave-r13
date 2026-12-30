@@ -4,7 +4,7 @@ import csv,os,subprocess,sys,tempfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 EXE=Path(sys.argv[1] if len(sys.argv)>1 else ROOT/'src/build-batch/agave_batch').resolve()
-BASIS=os.environ.get('AGAVE_BASIS') or str(ROOT.parents[1]/'Nagual/BASIS')
+BASIS=os.environ.get('AGAVE_BASIS') or str(ROOT/'data/BASIS')
 def drift(steps,dt):
     w=Path(tempfile.mkdtemp(prefix='agave-md-mermin-'))
     (w/'m.xyz').write_text('2\nh2\nH 0 0 0\nH 0 0 0.9\n')

@@ -57,12 +57,8 @@ class ParticleSpin : public QDoubleSpinBox
 
 QString PrimaryBasisLibraryPath()
 {
-  const char *candidates[]={getenv("AGAVE_BASIS"),getenv("AGAVE_BASIS_FILE"),
-                            "./BASIS","../BASIS","/usr/local/BASIS"};
-  for(size_t i=0;i<sizeof(candidates)/sizeof(candidates[0]);++i)
-    if(candidates[i] && QFileInfo(QString::fromLocal8Bit(candidates[i])).isReadable())
-      return QString::fromLocal8Bit(candidates[i]);
-  return QString();
+  const QString path=QString::fromLocal8Bit(AgaveBasisLibraryPath());
+  return QFileInfo(path).isReadable() ? path : QString();
 }
 
 QStringList ReadBasisNames(const QString &path)

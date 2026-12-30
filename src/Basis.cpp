@@ -36,35 +36,33 @@ R. Flores-Moreno, Agave 2, Guadalajara Jal. (2026)
 
 using namespace std;
 
-namespace
+// env, data/ junto al ejecutable o al directorio actual, o instalado
+static string DataFile(const char *env,const string &name)
 {
-string FindNuclearBasisLibrary()
-{
-  const char *env=getenv("AGAVE_NUCLEAR_BASIS");
-  const char *candidates[]={env,"data/NUCLEAR_BASIS/PB45_AGAVE",
-    "../data/NUCLEAR_BASIS/PB45_AGAVE","../../data/NUCLEAR_BASIS/PB45_AGAVE",
-    "/usr/local/share/agave/NUCLEAR_BASIS/PB45_AGAVE"};
-  for (size_t i=0;i<sizeof(candidates)/sizeof(candidates[0]);i++)
-    if (candidates[i]) { ifstream in(candidates[i]); if (in.good()) return candidates[i]; }
-  return string();
-}
-
-}
-
-// data/ junto al ejecutable, al directorio actual o instalado
-std::string AgavePositronBasisPath()
-{
-  const string tail="data/POSITRON_BASIS/ET_AGAVE";
   vector<string> places;
-  if (getenv("AGAVE_POSITRON_BASIS")) places.push_back(getenv("AGAVE_POSITRON_BASIS"));
+  if (env && getenv(env)) places.push_back(getenv(env));
+  const string tail="data/"+name;
   char exe[4096]; const ssize_t n=readlink("/proc/self/exe",exe,sizeof(exe));
   string dir=n>0 ? string(exe,n) : string();
   for (int up=0;up<3 && dir.rfind('/')!=string::npos;up++)
   { dir.erase(dir.rfind('/')); places.push_back(dir+"/"+tail); }
   places.push_back(tail); places.push_back("../"+tail); places.push_back("../../"+tail);
-  places.push_back("/usr/local/share/agave/POSITRON_BASIS/ET_AGAVE");
+  places.push_back("/usr/local/share/agave/"+name);
   for (size_t i=0;i<places.size();i++) { ifstream in(places[i].c_str()); if (in.good()) return places[i]; }
   return string();
+}
+
+std::string AgavePositronBasisPath()
+{ return DataFile("AGAVE_POSITRON_BASIS","POSITRON_BASIS/ET_AGAVE"); }
+
+std::string AgavePackagedBasisPath()
+{ return DataFile(0,"BASIS"); }
+
+namespace
+{
+string FindNuclearBasisLibrary()
+{ return DataFile("AGAVE_NUCLEAR_BASIS","NUCLEAR_BASIS/PB45_AGAVE"); }
+
 }
 
 namespace

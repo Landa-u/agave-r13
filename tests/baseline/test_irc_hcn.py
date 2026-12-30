@@ -4,7 +4,7 @@ import csv,math,os,re,subprocess,sys,tempfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 EXE=Path(sys.argv[1] if len(sys.argv)>1 else ROOT/'src/build-batch/agave_batch').resolve()
-BASIS=os.environ.get('AGAVE_BASIS') or str(ROOT.parents[1]/'Nagual/BASIS')
+BASIS=os.environ.get('AGAVE_BASIS') or str(ROOT/'data/BASIS')
 WORK=Path(tempfile.mkdtemp(prefix='agave-irc-hcn-'))
 def run(name,xyz,extra,pairs):
     w=WORK/name;w.mkdir();(w/'m.xyz').write_text(xyz)

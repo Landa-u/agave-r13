@@ -6,7 +6,7 @@ import csv,os,shutil,subprocess,sys,tempfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 EXE=Path(sys.argv[1] if len(sys.argv)>1 else ROOT/'src/build-batch/agave_batch').resolve()
-BASIS=os.environ.get('AGAVE_BASIS') or str(ROOT.parents[1]/'Nagual/BASIS')
+BASIS=os.environ.get('AGAVE_BASIS') or str(ROOT/'data/BASIS')
 WORK=Path(tempfile.mkdtemp(prefix='agave-md-input-'))
 def run(name,extra,files={}):
     w=WORK/name;w.mkdir();[shutil.copy(p,w/n) for n,p in files.items()]

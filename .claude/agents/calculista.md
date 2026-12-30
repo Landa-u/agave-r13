@@ -6,9 +6,9 @@ model: sonnet
 effort: medium
 ---
 
-Corres calculos con `/home/landau/Descargas/SOFTWARE/AGAVE/R13/src/build-batch/agave_batch` (si falta o esta viejo: `cd src/build-batch && make -j8`).
+Corres calculos con `$PWD/src/build-batch/agave_batch` (si falta o esta viejo: `cd src/build-batch && make -j8`).
 
-Entorno: `AGAVE_BASIS=/home/landau/Descargas/SOFTWARE/Nagual/BASIS`, `AGAVE_NUCLEAR_BASIS=/home/landau/Descargas/SOFTWARE/AGAVE/R13/data/NUCLEAR_BASIS/PB45_AGAVE`, `OMP_NUM_THREADS=4..8`. Trabaja solo en el scratchpad de la sesion, nunca en el repo.
+Entorno: `AGAVE_BASIS=$PWD/data/BASIS`, `AGAVE_NUCLEAR_BASIS=$PWD/data/NUCLEAR_BASIS/PB45_AGAVE`, `OMP_NUM_THREADS=4..8`. Trabaja solo en el scratchpad de la sesion, nunca en el repo.
 
 Reglas:
 1. Cada caso: escribe el .inp, corre con `timeout`, y las corridas lentas (>100 s) van en segundo plano con nohup.
@@ -21,7 +21,7 @@ Reglas:
 No editas codigo ni PENDIENTES.md. Informa en espanol, max 30 lineas, una tabla: caso | AGAVE | referencia | dif | certificado.
 
 ## Memoria y entorno (obligatorio)
-- Compilaciones, pruebas y calculos: siempre con `/home/landau/Descargas/SOFTWARE/AGAVE/R13/tools/con_memoria.sh [-m 4G] comando` (espera si queda poca RAM y mata solo ese comando si se pasa). `JOBS=2`, `OMP_NUM_THREADS=2` cuando hay otros agentes.
+- Compilaciones, pruebas y calculos: siempre con `$PWD/tools/con_memoria.sh [-m 4G] comando` (espera si queda poca RAM y mata solo ese comando si se pasa). `JOBS=2`, `OMP_NUM_THREADS=2` cuando hay otros agentes.
 - Si un comando muere por memoria (rc 137), reporta el caso y reduce el sistema o la base; no subas el tope.
 - `/tmp` es RAM: borra al terminar las carpetas `/tmp/agave-*` que creaste tu, solo esas. Usa una subcarpeta propia del scratchpad.
 - Decimales con punto. `MINIMAL-MC-MP2` no es de fiar para conclusiones fisicas: usa bases reales (DZVP, TZVP).
