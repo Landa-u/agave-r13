@@ -65,12 +65,6 @@ bool GAPP::Diagonal(const char* imethod,int speca,int specb,int spina,int spinb,
     cerr << "GAPP: invalid method, species, spin or orbital selection" << endl;
     return false;
   }
-  // SOERI desfasa las integrales si hay especies despues de la elegida
-  if (speca+1<(int)sys->species.size() || specb+1<(int)sys->species.size())
-  {
-    cerr << "GAPP: diagonal propagator only for the last species" << endl;
-    return false;
-  }
   strncpy(method,imethod,MAXSTR-1);method[MAXSTR-1]='\0';
 
   cout << "GAPP::Diagonal "<<endl;
@@ -383,14 +377,16 @@ void GAPP::SOERI(int speca,int spina,int orba,vector<Matrix>& ERIs)
 
   fo = 0; 
   fu = domos;
-  for (ispec=0;ispec<sys->species.size();ispec++)
+  bool found = false;
+  for (ispec=0;!found && ispec<sys->species.size();ispec++)
   {
     for (ispin=0;ispin<sys->species[ispec]->nspin;ispin++)
     {
       domo2 = sys->species[ispec]->npart[ispin];
       dorb2 = sys->species[ispec]->basis->nco;
       dumo2 = dorb2 - domo2;
-      if ((speca==ispec)&&(spina==ispin)) break;
+      found = (speca==(int)ispec)&&(spina==(int)ispin);
+      if (found) break;
       fo += domo2;
       fu += dumo2;
     }

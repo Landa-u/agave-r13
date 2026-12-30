@@ -49,8 +49,8 @@ Comparar primero con lo que ya trae la unión de `visualizacion`.
 Todo cálculo corre en su propio hilo (o proceso): la ventana nunca se bloquea. Vale para cada método o ruta nueva,
 con avance visible, «Detener», y bloqueo de lo que el cálculo está usando.
 - [x] Green en hilo propio y hoja `green-sheet` construida (2026-12-29).
-- [ ] GAPP::SOERI desfasa las integrales de una especie que no es la última (`GAPP.cpp`, el `break` solo sale del espín).
-      Mientras tanto G1PP diagonal se bloquea para esas especies (incluye el electrón en multicomponente).
+- [x] GAPP::SOERI: desfase multiespecie corregido (2026-12-29). Afectaba al electrón en todos los G1PP
+      y al protón en P3, G1PP-3 y P4; esos valores anteriores no sirven. Prueba `gapp_especies`.
 - [ ] Green: el resultado no se guarda en el `.agvchk`.
 - [x] Frecuencias y ADPT en hilo propio (2026-12-29).
 - [ ] ADPT: «Detener» actúa al terminar la etapa; el motor no tiene puntos de interrupción.

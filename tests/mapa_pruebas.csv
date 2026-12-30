@@ -41,3 +41,4 @@ tests/baseline/positron_*,positron_scf positron_bn
 data/POSITRON_BASIS/*,positron_scf
 tests/baseline/md_modelo.cpp,md_termostatos
 tests/baseline/adpt_util.py,adpt_ia_difusa adpt_ia_roks adpt_hf adpt_tesis adpt_2005 rt_adft tddft
+src/GAPP.*,gapp_especies proton_affinity

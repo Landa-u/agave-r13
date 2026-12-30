@@ -357,12 +357,6 @@ void WinProp::Evaluate()
         QMessageBox::warning(this,tr("Funciones de Green"),tr("G1PP requiere una referencia Hartree–Fock."));
         return;
       }
-      if(speciesA+1<int(qm->sys->species.size()))
-      {
-        QMessageBox::warning(this,tr("Funciones de Green"),
-          tr("G1PP con varias especies solo está disponible para la última: las integrales de las demás salen desfasadas."));
-        return;
-      }
       if(qm->scf->Fractional())
       {
         QMessageBox::warning(this,tr("Funciones de Green"),
