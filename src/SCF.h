@@ -314,6 +314,8 @@ class SCF
     enum { USER,SHIFT,SMEAR,SMEAR_SHIFT,DENSITY_MIX,DIIS_NONE,SLOW,NCONFIG };
     int retry_config=USER,retry_next=-1,retry_best=-1;
     bool retry_rerun=false;
+    double stag_best=99999.0;   // mejor residuo del intento
+    int stag_cycle=0;           // ciclo de esa mejora
     double retry_phi=0.0;
     vector<vector<double> > mix_in,mix_res;   // historia de anderson sobre P
     double density_gap=0.0;                   // |P de F nueva - P previa|
