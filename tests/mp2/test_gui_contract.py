@@ -132,7 +132,7 @@ for claimed in ("Exact ⟨L⁴⟩", "proton–proton distance distribution", "li
     assert claimed not in win_angular, f"Angular promises something the engine lacks: {claimed}"
 
 # Bases can be typed and searched in the active BASIS library.
-for token in ("setEditable(true)", "QCompleter", "availableBasisNames", "AGAVE_BASIS_FILE"):
+for token in ("setEditable(true)", "QCompleter", "availableBasisNames", "PrimaryBasisLibraryPath"):
     assert token in win_species, f"missing free basis search token: {token}"
 
 # Batch remains post-SCF and numerical gradients have been removed entirely.

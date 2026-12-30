@@ -6,6 +6,7 @@ This file is part of Agave software.
 #include <GuiFock.h>
 #include <GuiInput.h>
 #include <Agave.h>
+#include <Equation.h>
 #include <Propagator.h>
 #include <PropagatorRun.h>
 #include <QM.h>
@@ -29,6 +30,7 @@ This file is part of Agave software.
 #include <QLineEdit>
 #include <QPointer>
 #include <QPushButton>
+#include <QRadioButton>
 #include <QTemporaryDir>
 #include <QToolButton>
 #include <QVBoxLayout>
@@ -40,8 +42,8 @@ namespace {
 const char* FoldOf(const string& key)
 {
   // the Fock selector writes these, so they have no editor of their own
-  static const char* fock=" PROCESS INITIAL_MULTIPLETS INITIAL_MS_COMPONENTS PARTICLE_SPIN FINAL_MULTIPLETS ROUTE_MODE ACTIVE_PROTON_ORBITALS ";
-  static const char* theory=" METHOD REFERENCE_METHOD CI_LEVEL SPECIES MOLECULE INITIAL_PARTICLES INITIAL_STATE_SOURCE SPIN_ADAPTATION"
+  static const char* fock=" PROCESS INITIAL_PARTICLES INITIAL_MULTIPLETS INITIAL_MS_COMPONENTS PARTICLE_SPIN FINAL_MULTIPLETS ROUTE_MODE ACTIVE_PROTON_ORBITALS ";
+  static const char* theory=" METHOD REFERENCE_METHOD CI_LEVEL SPECIES MOLECULE INITIAL_STATE_SOURCE SPIN_ADAPTATION"
     " ACTIVE_ELECTRON_ORBITALS ORBITAL_POLICY ORBITAL_SOURCE FOCK_MAX_DETERMINANTS ";
   static const char* convergence=" NROOTS_INITIAL NROOTS_FINAL EIGENSOLVER ROOT_ENERGY_WINDOW POLE_SOLVER"
     " OMEGA_MIN OMEGA_MAX OMEGA_POINTS ETA ETA_SCAN ACTIVE_SPACE_SCAN ";
@@ -51,6 +53,40 @@ const char* FoldOf(const string& key)
   return strstr(fock,k.c_str())?"Fock space":strstr(theory,k.c_str())?"Theory":strstr(convergence,k.c_str())?"Convergence":strstr(thresholds,k.c_str())?"Post-SCF":"Output";
 }
 
+// claves que el motor lee pero no usa: sin editor visible
+bool Idle(const string& key)
+{
+  static const char* idle=" SPIN_ADAPTATION ACTIVE_ELECTRON_ORBITALS ORBITAL_SOURCE NROOTS_INITIAL NROOTS_FINAL EIGENSOLVER"
+    " ROOT_ENERGY_WINDOW SELF_ENERGY_CHANNELS ";
+  return key.compare(0,6,"STORE_")==0 || key.compare(0,6,"PRINT_")==0 || strstr(idle,(" "+key+" ").c_str());
+}
+
+// cada opcion se ve y se explica, tambien la que falta
+struct Option { const char *key,*value; bool ready; const char *name,*help; };
+const Option options[]={
+  {"METHOD","EXACT_LEHMANN_ACTIVE_SPACE",true,QT_TR_NOOP("Exact Lehmann in an active space"),
+   QT_TR_NOOP("Diagonalizes the sectors with N and N±1 protons; exact within the chosen orbitals.")},
+  {"METHOD","PROPAGATOR_PP2",false,QT_TR_NOOP("Second-order propagator (PP2)"),
+   QT_TR_NOOP("Would solve ω with a second-order self-energy: cheaper, approximate.")},
+  {"CI_LEVEL","PROTON_CI",true,QT_TR_NOOP("Frozen electrons (PROTON_CI)"),
+   QT_TR_NOOP("One electronic determinant, the Hartree–Fock one; only the protons are correlated.")},
+  {"CI_LEVEL","MC_CASCI",false,QT_TR_NOOP("Multicomponent CI (MC_CASCI)"),
+   QT_TR_NOOP("Would also correlate the electrons in an active space, with fixed orbitals.")},
+  {"CI_LEVEL","MC_CASSCF",false,QT_TR_NOOP("CI with optimized orbitals (MC_CASSCF)"),
+   QT_TR_NOOP("Like MC_CASCI, also optimizing the orbitals.")}};
+
+// nombre legible; la clave queda en la ayuda
+const char* Label(const string& key,const char* raw)
+{
+  static const map<string,const char*> names={
+    {"SPECIES",QT_TR_NOOP("Particle")},{"MOLECULE",QT_TR_NOOP("Molecule label")},{"INITIAL_PARTICLES",QT_TR_NOOP("Initial protons")},
+    {"INITIAL_STATE_SOURCE",QT_TR_NOOP("Initial states")},{"REFERENCE_METHOD",QT_TR_NOOP("Reference")},{"ORBITAL_POLICY",QT_TR_NOOP("Orbitals")},
+    {"FOCK_MAX_DETERMINANTS",QT_TR_NOOP("Max determinants")},{"POLE_SOLVER",QT_TR_NOOP("Pole solver")},{"OMEGA_MIN",QT_TR_NOOP("ω from (eV)")},
+    {"OMEGA_MAX",QT_TR_NOOP("ω to (eV)")},{"OMEGA_POINTS",QT_TR_NOOP("Points in ω")},{"ETA",QT_TR_NOOP("Broadening η (eV)")},
+    {"ETA_SCAN",QT_TR_NOOP("η scan")},{"ACTIVE_SPACE_SCAN",QT_TR_NOOP("Active-space scan")},{"OUTPUT_UNITS",QT_TR_NOOP("Units")}};
+  const auto it=names.find(key); return it==names.end()?raw:it->second;
+}
+
 struct Panel
 {
   Agave* agv=0;
@@ -58,6 +94,10 @@ struct Panel
   QWidget* fock=0;
   QLabel* status=0;
   QToolButton* enable=0;
+  QWidget* body=0;                       // lo que solo sirve activado
+  QLabel* why=0;                         // veredicto de la ultima corrida y sus motivos
+  QLabel* missing=0;                     // por que no se puede calcular
+  vector<pair<const Option*,QRadioButton*> > choices;
   QPushButton *go=0,*stop=0,*save=0;
   vector<pair<string,QWidget*> > editors;
   QFutureWatcher<bool>* watcher=0;
@@ -75,14 +115,26 @@ void Sync(Panel* p)
 {
   PropagatorSettings s; string error;
   if (!GuiInput::Propagator(s,error)) { p->status->setText(QString::fromStdString(error)); return; }
-  { QSignalBlocker b(p->enable); p->enable->setChecked(s.Flag("ENABLE")); p->enable->setText(s.Flag("ENABLE")?"G1PP ON":"G1PP OFF"); }
+  { QSignalBlocker b(p->enable); p->enable->setChecked(s.Flag("ENABLE")); p->enable->setText(s.Flag("ENABLE")?QObject::tr("Propagator on: YES"):QObject::tr("Propagator on: NO")); }
+  p->body->setVisible(s.Flag("ENABLE"));
+  QString missing;
+  for (const auto& c:p->choices)
+  {
+    const bool chosen=s.Text(c.first->key)==c.first->value;
+    QSignalBlocker b(c.second); c.second->setChecked(chosen);
+    if (chosen && !c.first->ready) missing=QObject::tr("%1 is not implemented yet.").arg(QObject::tr(c.first->name));
+  }
+  if (s.Text("REFERENCE_METHOD")!="HF") missing=QObject::tr("Only the HF reference is implemented.");
+  if (s.Text("ORBITAL_POLICY")!="COMMON") missing=QObject::tr("Only COMMON orbitals are implemented.");
+  p->missing->setText(missing); p->missing->setVisible(!missing.isEmpty());
+  if (!p->watcher || !p->watcher->isRunning()) p->go->setEnabled(missing.isEmpty() && s.Flag("ENABLE"));
   for (const auto& e:p->editors)
   {
     QSignalBlocker b(e.second);
     const QString v=QString::fromStdString(s.Text(e.first));
     if (QCheckBox* c=qobject_cast<QCheckBox*>(e.second)) c->setChecked(s.Flag(e.first));
     else if (QComboBox* c=qobject_cast<QComboBox*>(e.second)) c->setCurrentIndex(c->findText(v));
-    else if (QLineEdit* c=qobject_cast<QLineEdit*>(e.second)) c->setText(v);
+    else if (QLineEdit* c=qobject_cast<QLineEdit*>(e.second)) c->setText(v=="UNSET"?QString():v);
   }
   GuiFock::Sync(p->fock);
 }
@@ -106,7 +158,7 @@ void Set(Panel* p,const string& key,const QString& value)
 
 void Running(Panel* p,bool on)
 {
-  p->go->setEnabled(!on); p->stop->setEnabled(on); p->save->setEnabled(!on && p->have);
+  p->go->setEnabled(!on && p->missing->text().isEmpty() && p->enable->isChecked()); p->stop->setEnabled(on); p->save->setEnabled(!on && p->have);
   p->enable->setEnabled(!on); p->fock->setEnabled(!on);
   for (const auto& e:p->editors) e.second->setEnabled(!on);
   if (p->agv->wingeo) p->agv->wingeo->setEnabled(!on);
@@ -128,14 +180,14 @@ void Go(Panel* p)
   // every task that runs on the QM (SCF, OPT, MP2) locks the geometry editor first
   if (p->agv->wingeo && !p->agv->wingeo->isEnabled()) { p->status->setText(QObject::tr("Another calculation is running.")); return; }
   if (!GuiInput::Propagator(*settings,error)) { p->status->setText(QString::fromStdString(error)); return; }
-  if (!settings->Flag("ENABLE")) { p->status->setText(QObject::tr("Switch G1PP ON first.")); return; }
+  if (!settings->Flag("ENABLE")) { p->status->setText(QObject::tr("Switch the propagator on first.")); return; }
   if (!BuildPropagatorPlan(*settings,*plan,error)) { p->status->setText(QString::fromStdString(error)); return; }
   bool any=false;
   for (const RouteDefinition& r:plan->routes) any=any || r.status=="READY";
   if (!any) { p->status->setText(QObject::tr("Nothing is selected in Fock space: choose an initial state.")); return; }
   if (!qm || !qm->scf || !qm->scf->Converged()) { p->status->setText(QObject::tr("Converge a Hartree–Fock reference first.")); return; }
   if (!p->scratch.isValid()) { p->status->setText(QObject::tr("Cannot create a scratch folder for the run.")); return; }
-  p->cancel=false; p->have=false; p->run_status.clear();
+  p->cancel=false; p->have=false; p->run_status.clear(); p->why->hide();
   Running(p,true);
   p->status->setText(QObject::tr("G1PP running"));
   if (p->tell)
@@ -156,11 +208,30 @@ void Go(Panel* p)
   }));
 }
 
+// las notas del resumen, sin repetir
+QString Verdict(Panel* p)
+{
+  QString text=p->run_status=="Certified"?QObject::tr("Finished and certified."):p->run_status=="Warning"?QObject::tr("Finished with warnings:"):QString();
+  QFile f(p->Base()+"_propagator_summary.txt"); QStringList notes;
+  if (text.isEmpty() || !f.open(QIODevice::ReadOnly)) return text;
+  for (const QString& line:QString::fromUtf8(f.readAll()).split('\n'))
+  {
+    QString n=line.trimmed(); if (!n.startsWith("note: ")) continue;
+    n=n.mid(6);
+    if (n.startsWith("initial root degenerate")) n=QObject::tr("The initial state is degenerate: which one is used is arbitrary.");
+    else if (n.startsWith("total sum rule add+remove")) n=QObject::tr("The total sum rule needs Addition and Removal together; it was not evaluated.");
+    if (!notes.contains(n)) notes << n;
+  }
+  for (const QString& n:notes) text+=QString::fromUtf8("\n• ")+n;
+  return text;
+}
+
 void Finished(Panel* p)
 {
   p->have=p->watcher->future().result();
   Running(p,false);
   p->status->setText(QString("G1PP: %1").arg(QString::fromStdString(p->run_status)));
+  p->why->setText(p->have?Verdict(p):QString()); p->why->setVisible(!p->why->text().isEmpty());
   if (p->tell) p->tell("finished",p->Base(),QString::fromStdString(p->run_status));
 }
 
@@ -193,12 +264,33 @@ QWidget* Create(Agave* agv,QWidget* parent,Tell tell)
   Panel* p=&page->panel;
   p->agv=agv; p->page=page; p->tell=tell;
   QVBoxLayout* root=new QVBoxLayout(page);
+  root->addWidget(Equation::Header(QObject::tr("Proton propagator"),
+    QObject::tr("Energies to add or remove a proton, each with its intensity. Relaxed: the protons, with every configuration of the active space. Frozen: the electrons and the orbitals."),page));
+  root->addWidget(Equation::Block("lehmann",page));
   p->status=new QLabel(QObject::tr("Proton propagator (G1PP). Runs after a converged Hartree–Fock reference."),page);
   p->status->setObjectName("G1ppStatus"); p->status->setWordWrap(true);
-  root->addWidget(p->status);
   p->enable=new QToolButton(page); p->enable->setObjectName("G1ppEnable"); p->enable->setCheckable(true);
   root->addWidget(p->enable);
   QObject::connect(p->enable,&QToolButton::toggled,page,[p](bool on){ Set(p,"ENABLE",on?"YES":"NO"); });
+
+  p->body=new QWidget(page); root->addWidget(p->body);
+  QVBoxLayout* inner=new QVBoxLayout(p->body); inner->setContentsMargins(0,0,0,0);
+  QWidget* group=0;
+  for (const Option& o:options)
+  {
+    if (!group || group->property("key").toString()!=o.key)   // un grupo exclusivo por clave
+    {
+      group=new QWidget(p->body); group->setProperty("key",o.key); (new QVBoxLayout(group))->setContentsMargins(0,0,0,0);
+      QLabel* head=new QLabel(string(o.key)=="METHOD"?QObject::tr("How the poles are built"):QObject::tr("How the electrons are treated"),group);
+      head->setObjectName("CriteriaHead"); group->layout()->addWidget(head); inner->addWidget(group);
+    }
+    QRadioButton* r=new QRadioButton(QObject::tr(o.name),group); r->setObjectName(QString("Option_%1").arg(o.value)); r->setToolTip(o.value);
+    QLabel* text=new QLabel((o.ready?QString():QObject::tr("Not implemented.")+" ")+QObject::tr(o.help),group);
+    text->setObjectName("MetricCaption"); text->setWordWrap(true);
+    group->layout()->addWidget(r); group->layout()->addWidget(text);
+    const Option* choice=&o; p->choices.push_back(make_pair(choice,r));
+    QObject::connect(r,&QRadioButton::clicked,page,[p,choice](){ Set(p,choice->key,choice->value); });
+  }
 
   map<string,QFormLayout*> folds;
   for (const char* name:{"Fock space","Theory","Convergence","Output"})
@@ -212,15 +304,15 @@ QWidget* Create(Agave* agv,QWidget* parent,Tell tell)
     const bool open=string(name)=="Fock space";
     head->setChecked(open); head->setArrowType(open?Qt::DownArrow:Qt::RightArrow); body->setVisible(open);
     QObject::connect(head,&QToolButton::toggled,body,[head,body](bool on){ body->setVisible(on); head->setArrowType(on?Qt::DownArrow:Qt::RightArrow); });
-    root->addWidget(head); root->addWidget(body);
+    inner->addWidget(head); inner->addWidget(body);
   }
-  root->addWidget(GuiCriteria::Thresholds(agv,"PROPAGATOR"));
+  inner->addWidget(GuiCriteria::Thresholds(agv,"PROPAGATOR"));
   p->fock=GuiFock::Create(agv,page,[p](const QString& what){ p->status->setText(what); Sync(p); });
   folds["Fock space"]->addRow(p->fock);
   for (const Keyword& k:PropagatorKeywords())
   {
     const string key=k.name;
-    if (key=="ENABLE" || string(FoldOf(key))=="Fock space" || string(FoldOf(key))=="Post-SCF") continue;   // umbrales: GuiCriteria::Thresholds
+    if (key=="ENABLE" || (string(FoldOf(key))=="Fock space" && key!="INITIAL_PARTICLES") || string(FoldOf(key))=="Post-SCF") continue;   // umbrales: GuiCriteria::Thresholds
     QWidget* editor=0;
     if (k.type==KeywordType::Bool)
     {
@@ -237,22 +329,27 @@ QWidget* Create(Agave* agv,QWidget* parent,Tell tell)
     {
       QLineEdit* c=new QLineEdit(page); editor=c;
       c->setProperty("decimal",k.type==KeywordType::Real || k.type==KeywordType::PositiveReal || k.type==KeywordType::NonNegativeReal);
-      c->setPlaceholderText(QString("%1 %2").arg(k.default_value,k.unit).trimmed());
+      c->setPlaceholderText(key=="INITIAL_PARTICLES"?QObject::tr("required"):QString("%1 %2").arg(k.default_value,k.unit).trimmed());
       QObject::connect(c,&QLineEdit::editingFinished,page,[p,key,c](){ if (c->isModified()) Set(p,key,c->text()); });   // empty: back to the default
     }
     editor->setObjectName(QString("G1pp_%1").arg(k.name));
-    QString tip=k.help;
+    QString tip=QString("%1: %2").arg(k.name,k.help);
     if (*k.unit) tip+=QString(" [%1]").arg(k.unit);
     if (*k.dependency) tip+=QString("\n%1").arg(k.dependency);
     if (*k.allowed && k.type!=KeywordType::Enum) tip+=QString("\n%1").arg(k.allowed);
     editor->setToolTip(tip);
-    QLabel* label=new QLabel(k.name,page); label->setToolTip(tip);
-    folds[FoldOf(key)]->addRow(label,editor);
+    QLabel* label=new QLabel(QObject::tr(Label(key,k.name)),page); label->setToolTip(tip);
+    if (key=="INITIAL_PARTICLES") folds["Fock space"]->insertRow(0,label,editor);   // sin el no hay estados
+    else folds[FoldOf(key)]->addRow(label,editor);
+    if (Idle(key) || key=="METHOD" || key=="CI_LEVEL") { label->hide(); editor->hide(); }   // las dos ultimas, arriba como opciones
     p->editors.push_back(make_pair(key,editor));
   }
 
+  p->missing=new QLabel(page); p->missing->setObjectName("G1ppMissing"); p->missing->setWordWrap(true); p->missing->hide(); root->addWidget(p->missing);
+  root->addWidget(p->status);   // junto al boton que lo cambia
+  p->why=new QLabel(page); p->why->setObjectName("G1ppWhy"); p->why->setWordWrap(true); p->why->hide(); root->addWidget(p->why);
   QHBoxLayout* keys=new QHBoxLayout;
-  p->go=new QPushButton(QObject::tr("Go"),page); p->go->setObjectName("G1ppGo");
+  p->go=new QPushButton(QObject::tr("Calculate"),page); p->go->setObjectName("G1ppGo");
   p->stop=new QPushButton(QObject::tr("Stop"),page); p->stop->setObjectName("G1ppStop");
   p->save=new QPushButton(QObject::tr("Save results"),page); p->save->setObjectName("G1ppSave");
   p->stop->setEnabled(false); p->save->setEnabled(false);

@@ -1002,9 +1002,9 @@
     "semantic_hash": ""
   },
   "WinAngular.cpp": {
-    "mtime": 1798440923.0,
-    "seen": 1798568601.6640573,
-    "ast_hash": "f24a08322b66e1b48d81ff3f080263b6",
+    "mtime": 1798608837.144858,
+    "seen": 1798608895.574722,
+    "ast_hash": "37b05aa2ccf5fb0470d6f8622df5a834",
     "semantic_hash": ""
   },
   "WinAngular.h": {
@@ -1062,9 +1062,9 @@
     "semantic_hash": ""
   },
   "WinProp.cpp": {
-    "mtime": 1798600828.0247223,
-    "seen": 1798604797.43577,
-    "ast_hash": "91b44f3715468ba8841ac33e9859f3af",
+    "mtime": 1798607887.6973872,
+    "seen": 1798608418.808807,
+    "ast_hash": "e158a6bbbd489f958e86ea083501a150",
     "semantic_hash": ""
   },
   "WinProp.h": {
@@ -1338,9 +1338,9 @@
     "semantic_hash": ""
   },
   "GuiPropagator.cpp": {
-    "mtime": 1798515566.878757,
-    "seen": 1798568601.6634712,
-    "ast_hash": "3c75db066c384ecca2ce6aeddd2e030e",
+    "mtime": 1798608651.4329932,
+    "seen": 1798608895.5742745,
+    "ast_hash": "2debb60ccf39ee3aa2c10b4ac230accf",
     "semantic_hash": ""
   },
   "GuiPropagator.h": {
@@ -1350,9 +1350,9 @@
     "semantic_hash": ""
   },
   "GuiFock.cpp": {
-    "mtime": 1798517192.1117263,
-    "seen": 1798568601.663448,
-    "ast_hash": "d13d42edb8a1c174bb1653520739b98f",
+    "mtime": 1798608651.4310966,
+    "seen": 1798608895.5742574,
+    "ast_hash": "830b4c3067d1164d36feaab0ed81eed5",
     "semantic_hash": ""
   },
   "GuiFock.h": {
@@ -1362,9 +1362,9 @@
     "semantic_hash": ""
   },
   "GuiRadial.cpp": {
-    "mtime": 1798440923.0,
-    "seen": 1798568601.6634789,
-    "ast_hash": "27e35fca07e6380cd780d1f24896a9af",
+    "mtime": 1798607614.5901177,
+    "seen": 1798608418.8082898,
+    "ast_hash": "e1413b7b96a84bad855ace117d4e20d4",
     "semantic_hash": ""
   },
   "GuiRadial.h": {
@@ -1398,9 +1398,9 @@
     "semantic_hash": ""
   },
   "EquationTable.inc": {
-    "mtime": 1798594849.2254336,
-    "seen": 1798595712.032131,
-    "ast_hash": "b1c99ab08bf50b6e2e903c98d12e3ca5",
+    "mtime": 1798607618.376186,
+    "seen": 1798608418.8081882,
+    "ast_hash": "3c352eecb23d81fc4e9d7def8228315d",
     "semantic_hash": ""
   },
   "FrameChrome.cpp": {
@@ -1428,206 +1428,206 @@
     "semantic_hash": ""
   },
   "equations/adpt_acople.png": {
-    "mtime": 1798595241.6204545,
-    "seen": 1798595712.0332968,
+    "mtime": 1798607618.5434163,
+    "seen": 1798608418.808858,
     "ast_hash": "bc755bf07d413539814e4e8a74e49ed1",
     "semantic_hash": ""
   },
   "equations/adpt_fukui.png": {
-    "mtime": 1798595241.6234546,
-    "seen": 1798595712.033302,
+    "mtime": 1798607618.5434163,
+    "seen": 1798608418.8088603,
     "ast_hash": "339b8d4830b8dc667e21235eb27cdaa7",
     "semantic_hash": ""
   },
   "equations/adpt_nucleo.png": {
-    "mtime": 1798595241.6234546,
-    "seen": 1798595712.033307,
+    "mtime": 1798607618.5434163,
+    "seen": 1798608418.8088632,
     "ast_hash": "f7ea8275a74a725ef40f582d87f1a573",
     "semantic_hash": ""
   },
   "equations/adpt_orbital.png": {
-    "mtime": 1798595241.6234546,
-    "seen": 1798595712.0333126,
+    "mtime": 1798607618.5434163,
+    "seen": 1798608418.8088655,
     "ast_hash": "7db375641f1e986a7736f9af63a3c8ac",
     "semantic_hash": ""
   },
   "equations/adpt_polar.png": {
-    "mtime": 1798595241.6234546,
-    "seen": 1798595712.0333176,
+    "mtime": 1798607618.5434163,
+    "seen": 1798608418.808874,
     "ast_hash": "5f5dd2ec80f6934b757d22b08cf29bc2",
     "semantic_hash": ""
   },
   "equations/adpt_respuesta.png": {
-    "mtime": 1798595241.6234546,
-    "seen": 1798595712.0333226,
+    "mtime": 1798607618.5434163,
+    "seen": 1798608418.8088768,
     "ast_hash": "2e4e08acd8917a0c218282ce7184f906",
     "semantic_hash": ""
   },
   "equations/ang_L2.png": {
-    "mtime": 1798595241.6244545,
-    "seen": 1798595712.0333276,
+    "mtime": 1798607618.5434163,
+    "seen": 1798608418.8088794,
     "ast_hash": "f8641bf04e2d7420871c42ae17f4210d",
     "semantic_hash": ""
   },
   "equations/ang_N.png": {
-    "mtime": 1798595241.6244545,
-    "seen": 1798595712.0333326,
+    "mtime": 1798607618.5434163,
+    "seen": 1798608418.8088822,
     "ast_hash": "67f7f57c7a78e244009313d5b2d1283b",
     "semantic_hash": ""
   },
   "equations/ang_Tang.png": {
-    "mtime": 1798595241.6244545,
-    "seen": 1798595712.0333376,
+    "mtime": 1798607618.5434163,
+    "seen": 1798608418.8088846,
     "ast_hash": "92041e34e9ef9bc72569781aaa95e93d",
     "semantic_hash": ""
   },
   "equations/ang_Tgrid.png": {
-    "mtime": 1798595241.6244545,
-    "seen": 1798595712.0333428,
+    "mtime": 1798607618.5444164,
+    "seen": 1798608418.8088872,
     "ast_hash": "d040048a4d25ee2793b56666b48d1e2d",
     "semantic_hash": ""
   },
   "equations/ang_Tp.png": {
-    "mtime": 1798595241.6244545,
-    "seen": 1798595712.0333476,
+    "mtime": 1798607618.5444164,
+    "seen": 1798608418.8088906,
     "ast_hash": "54c98662c61e49843015d6a6bc3bcd2d",
     "semantic_hash": ""
   },
   "equations/ang_Trad.png": {
-    "mtime": 1798595241.6254547,
-    "seen": 1798595712.0333526,
+    "mtime": 1798607618.5444164,
+    "seen": 1798608418.8088934,
     "ast_hash": "b87b2e45f6c50d02e34a381d766a67d5",
     "semantic_hash": ""
   },
   "equations/ang_Tw.png": {
-    "mtime": 1798595241.6254547,
-    "seen": 1798595712.0333579,
+    "mtime": 1798607618.5444164,
+    "seen": 1798608418.8088963,
     "ast_hash": "79e6e888d57b6be5f422afbd1cc302fc",
     "semantic_hash": ""
   },
   "equations/ang_aniso.png": {
-    "mtime": 1798595241.6254547,
-    "seen": 1798595712.0333626,
+    "mtime": 1798607618.5444164,
+    "seen": 1798608418.808899,
     "ast_hash": "45b7040df81dc01e7057d491f39af338",
     "semantic_hash": ""
   },
   "equations/ang_contacto.png": {
-    "mtime": 1798595241.6254547,
-    "seen": 1798595712.0333672,
+    "mtime": 1798607618.5444164,
+    "seen": 1798608418.8089015,
     "ast_hash": "159816d71310074c3a2d4ad95e555b0b",
     "semantic_hash": ""
   },
   "equations/ang_cuadru.png": {
-    "mtime": 1798595241.6294546,
-    "seen": 1798595712.0333717,
+    "mtime": 1798607618.5444164,
+    "seen": 1798608418.8089044,
     "ast_hash": "9b10a7a34cdd1899c6bde6e33a837e83",
     "semantic_hash": ""
   },
   "equations/ang_dipolo.png": {
-    "mtime": 1798595241.6294546,
-    "seen": 1798595712.0333765,
+    "mtime": 1798607618.5444164,
+    "seen": 1798608418.808907,
     "ast_hash": "c3fa79d3b29574a9fba6c2efce5d654e",
     "semantic_hash": ""
   },
   "equations/ang_l2.png": {
-    "mtime": 1798595241.6294546,
-    "seen": 1798595712.0333815,
+    "mtime": 1798607618.5444164,
+    "seen": 1798608418.80891,
     "ast_hash": "30fbe9526084aeb3a77e3e188b1664a9",
     "semantic_hash": ""
   },
   "equations/ang_norma.png": {
-    "mtime": 1798595241.6304548,
-    "seen": 1798595712.0333865,
+    "mtime": 1798607618.5444164,
+    "seen": 1798608418.8089123,
     "ast_hash": "82ebed9d737a183ab1fa24cf65aa585b",
     "semantic_hash": ""
   },
   "equations/ang_r.png": {
-    "mtime": 1798595241.6304548,
-    "seen": 1798595712.033391,
+    "mtime": 1798607618.5444164,
+    "seen": 1798608418.808915,
     "ast_hash": "32cb6293c7c34e64787034e328bba4a0",
     "semantic_hash": ""
   },
   "equations/ang_r2.png": {
-    "mtime": 1798595241.6304548,
-    "seen": 1798595712.033396,
+    "mtime": 1798607618.5454164,
+    "seen": 1798608418.8089175,
     "ast_hash": "593aebf14a21e98405d7a6914c52f715",
     "semantic_hash": ""
   },
   "equations/ang_r999.png": {
-    "mtime": 1798595241.6304548,
-    "seen": 1798595712.0334008,
+    "mtime": 1798607618.5454164,
+    "seen": 1798608418.8089201,
     "ast_hash": "94e5278298d9dab61b083d151014f46a",
     "semantic_hash": ""
   },
   "equations/ang_resid.png": {
-    "mtime": 1798595241.6304548,
-    "seen": 1798595712.0334058,
+    "mtime": 1798607618.5454164,
+    "seen": 1798608418.8089225,
     "ast_hash": "2545ef6348e10afc960e6a8e7fa59dbc",
     "semantic_hash": ""
   },
   "equations/ang_rho2.png": {
-    "mtime": 1798595241.6304548,
-    "seen": 1798595712.0334105,
+    "mtime": 1798607618.5454164,
+    "seen": 1798608418.8089252,
     "ast_hash": "158658f7b02be0bfbfa3feebb20866b9",
     "semantic_hash": ""
   },
   "equations/ang_rmax.png": {
-    "mtime": 1798595241.6314547,
-    "seen": 1798595712.0334158,
+    "mtime": 1798607618.5454164,
+    "seen": 1798608418.808928,
     "ast_hash": "72ea6f731d3b35987490177b3781156c",
     "semantic_hash": ""
   },
   "equations/ang_sigma.png": {
-    "mtime": 1798595241.6314547,
-    "seen": 1798595712.0334208,
+    "mtime": 1798607618.5454164,
+    "seen": 1798608418.8089306,
     "ast_hash": "9677f20031fa9af4a40f11066f82f872",
     "semantic_hash": ""
   },
   "equations/ang_ylm.png": {
-    "mtime": 1798595241.6314547,
-    "seen": 1798595712.0334268,
+    "mtime": 1798607618.5454164,
+    "seen": 1798608418.8089333,
     "ast_hash": "95a34f9cff3288ebdb55f72158e28c45",
     "semantic_hash": ""
   },
   "equations/cdft_dureza.png": {
-    "mtime": 1798595241.6314547,
-    "seen": 1798595712.033436,
+    "mtime": 1798607618.5454164,
+    "seen": 1798608418.8089385,
     "ast_hash": "e886dc4a6a5e9fb96336af4c04276ba5",
     "semantic_hash": ""
   },
   "equations/cdft_electro.png": {
-    "mtime": 1798595241.6324546,
-    "seen": 1798595712.0334408,
+    "mtime": 1798607618.5454164,
+    "seen": 1798608418.8089411,
     "ast_hash": "13ad21368dece68ed2a0fed6907e42d1",
     "semantic_hash": ""
   },
   "equations/cdft_locales.png": {
-    "mtime": 1798595241.635455,
-    "seen": 1798595712.0334556,
+    "mtime": 1798607618.5464163,
+    "seen": 1798608418.808949,
     "ast_hash": "183986e9232d33e853d84242eba9754e",
     "semantic_hash": ""
   },
   "equations/cdft_potencial.png": {
-    "mtime": 1798595241.635455,
-    "seen": 1798595712.0334601,
+    "mtime": 1798607618.5464163,
+    "seen": 1798608418.8089519,
     "ast_hash": "61c960e57ca4ba01c679b7f3233b56ae",
     "semantic_hash": ""
   },
   "equations/koopmans.png": {
-    "mtime": 1798595241.6364548,
-    "seen": 1798595712.0334907,
+    "mtime": 1798607618.5464163,
+    "seen": 1798608418.8089678,
     "ast_hash": "788cae46cfb37876734b2c472eb4acc0",
     "semantic_hash": ""
   },
   "equations/mp2.png": {
-    "mtime": 1798595241.6364548,
-    "seen": 1798595712.0334952,
+    "mtime": 1798607618.5464163,
+    "seen": 1798608418.8089743,
     "ast_hash": "b4df924b86d1fb06a508af0926aab315",
     "semantic_hash": ""
   },
   "equations/propagador.png": {
-    "mtime": 1798595241.6364548,
-    "seen": 1798595712.0334997,
+    "mtime": 1798607618.5464163,
+    "seen": 1798608418.808977,
     "ast_hash": "473b3dc39b834937d5c22f6d331840e2",
     "semantic_hash": ""
   },
@@ -1878,20 +1878,20 @@
     "semantic_hash": ""
   },
   "equations/cdft_adpt_ia.png": {
-    "mtime": 1798595241.6314547,
-    "seen": 1798595712.0334315,
+    "mtime": 1798607618.5454164,
+    "seen": 1798608418.8089359,
     "ast_hash": "f337e26e37e7e16d89ad11387347fa37",
     "semantic_hash": ""
   },
   "equations/cdft_gran.png": {
-    "mtime": 1798595241.635455,
-    "seen": 1798595712.033446,
+    "mtime": 1798607618.5464163,
+    "seen": 1798608418.808944,
     "ast_hash": "f6c0d0af1103a8d666b8e7054e533160",
     "semantic_hash": ""
   },
   "equations/cdft_koopmans.png": {
-    "mtime": 1798595241.635455,
-    "seen": 1798595712.0334508,
+    "mtime": 1798607618.5464163,
+    "seen": 1798608418.8089464,
     "ast_hash": "9a095f812a4364389b18cc01016a7e1c",
     "semantic_hash": ""
   },
@@ -1908,81 +1908,87 @@
     "semantic_hash": ""
   },
   "equations/tddft_alpha.png": {
-    "mtime": 1798595241.6364548,
-    "seen": 1798595712.0335045,
+    "mtime": 1798607618.5464163,
+    "seen": 1798608418.8089797,
     "ast_hash": "b604f16ae86b79cc067ad2ed5fd556ab",
     "semantic_hash": ""
   },
   "equations/tddft_casida.png": {
-    "mtime": 1798595241.6364548,
-    "seen": 1798595712.0335097,
+    "mtime": 1798607618.5464163,
+    "seen": 1798608418.8089824,
     "ast_hash": "2bf351747062181fcf6be4b2822717df",
     "semantic_hash": ""
   },
   "equations/tddft_davidson.png": {
-    "mtime": 1798595241.6374547,
-    "seen": 1798595712.0335147,
+    "mtime": 1798607618.5474164,
+    "seen": 1798608418.8089848,
     "ast_hash": "cdd299f29d9573da16b2f16f28323746",
     "semantic_hash": ""
   },
   "equations/tddft_f.png": {
-    "mtime": 1798595241.6374547,
-    "seen": 1798595712.03352,
+    "mtime": 1798607618.5474164,
+    "seen": 1798608418.8089876,
     "ast_hash": "e18da5e725a43cbd0d0c2cad9ce5ae2e",
     "semantic_hash": ""
   },
   "equations/tddft_gap.png": {
-    "mtime": 1798595241.6374547,
-    "seen": 1798595712.033525,
+    "mtime": 1798607618.5474164,
+    "seen": 1798608418.8089902,
     "ast_hash": "f98ec66d105c9c5acb641b17a072b13b",
     "semantic_hash": ""
   },
   "equations/tddft_kernel.png": {
-    "mtime": 1798595241.6374547,
-    "seen": 1798595712.033531,
+    "mtime": 1798607618.5474164,
+    "seen": 1798608418.8089933,
     "ast_hash": "3102ca5e68433e013036877b62a9253e",
     "semantic_hash": ""
   },
   "equations/tddft_spectrum.png": {
-    "mtime": 1798595241.6404548,
-    "seen": 1798595712.033536,
+    "mtime": 1798607618.5474164,
+    "seen": 1798608418.8089962,
     "ast_hash": "7cbb4afffb3711835185041a11929d53",
     "semantic_hash": ""
   },
   "equations/tddft_tda.png": {
-    "mtime": 1798595241.6404548,
-    "seen": 1798595712.033541,
+    "mtime": 1798607618.5474164,
+    "seen": 1798608418.8089988,
     "ast_hash": "7af812fae6111e703d52ff22e9140ba5",
     "semantic_hash": ""
   },
   "equations/g1pp2.png": {
-    "mtime": 1798594847.0865295,
-    "seen": 1798595712.0334656,
+    "mtime": 1798607616.914395,
+    "seen": 1798608418.8089547,
     "ast_hash": "7df25f910d5f335dff8dd5d311abe30d",
     "semantic_hash": ""
   },
   "equations/g1pp3.png": {
-    "mtime": 1798594847.3585343,
-    "seen": 1798595712.0334709,
+    "mtime": 1798607617.068397,
+    "seen": 1798608418.808957,
     "ast_hash": "1a3f58f737b83789ee4dd054b6767b8c",
     "semantic_hash": ""
   },
   "equations/g1pp3p.png": {
-    "mtime": 1798594847.1535306,
-    "seen": 1798595712.0334759,
+    "mtime": 1798607616.9513955,
+    "seen": 1798608418.8089597,
     "ast_hash": "ce7f201639fa08a403862c62ab5418cf",
     "semantic_hash": ""
   },
   "equations/g1pp3p_multi.png": {
-    "mtime": 1798594847.2805328,
-    "seen": 1798595712.0334804,
+    "mtime": 1798607617.0263965,
+    "seen": 1798608418.8089626,
     "ast_hash": "2dd8247dfceb165ca78a0a7eec0d3711",
     "semantic_hash": ""
   },
   "equations/g1pp4.png": {
-    "mtime": 1798594847.4475358,
-    "seen": 1798595712.0334854,
+    "mtime": 1798607617.1203978,
+    "seen": 1798608418.8089654,
     "ast_hash": "85e49b31d286e64b8d1959d8d63a9d3d",
+    "semantic_hash": ""
+  },
+  "equations/lehmann.png": {
+    "mtime": 1798607617.1833985,
+    "seen": 1798608418.808971,
+    "ast_hash": "c2b958a24a721dd21deb5c2c81e04c38",
     "semantic_hash": ""
   }
 }

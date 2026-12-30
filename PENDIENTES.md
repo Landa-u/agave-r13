@@ -24,10 +24,10 @@ Comparar primero con lo que ya trae la unión de `visualizacion`.
 - [ ] Usuario: ADFT e-p EPC17 (O + 2 protones alfa, cc-pVTZ, mixing 0.6) oscila. No reproducido; falta su .inp.
 - [ ] ADPT protónico: 18 eV contra 7.8 eV de ΔSCF (medido 2026-12-18); validar positrón.
 - [ ] ADPT: Fukui condensado y polarizabilidad por especie; α(H) +7 %.
-- [ ] OPT multicomponente; campo eléctrico estático.
+- [ ] OPT multicomponente: pruebas con protón y positrón unidas (2026-12-29); falta el campo eléctrico estático.
 - [ ] Multicomponente: HYDROGEN contra referencia; BN y BN-GGA experimentales.
 - [ ] MD multicomponente; IRC y Raman sin GUI.
-- [ ] Malla ADFT sin paralelizar.
+- [x] Malla ADFT en paralelo (unida 2026-12-29); el motor de integrales no escala más allá de 2 hilos.
 
 ## 5. Plan para la primera versión de R13 (2026-12-28, aprobado)
 - [x] RT-ADFT en hilo aparte (2026-12-29).
@@ -35,7 +35,7 @@ Comparar primero con lo que ya trae la unión de `visualizacion`.
 - [ ] Triplete H2 en x fuera de cota; pruebas del agente en la rama `worktree-agent-af3b6b0b2b1ff8498` (1-2 h).
 - [ ] Batería completa sin carga; `raman` y `ts_rutas` excedieron 900 s (2 h).
 - [ ] Comprobar en la GUI las notas del usuario (1 h).
-- [ ] Revisar hojas de Properties y Angular (30 min; 3-5 h si falta construirlas).
+- [x] Properties y Angular según la hoja aprobada (2026-12-29): propagador, MP2 y tablas de Angular.
 - [x] Scan lento: el SCF estancado pasa antes al rescate (rama `tarea/scan`, 513 s a 286 s; CSV 32 MB a 17 MB).
 - [x] `mermin_reintento`: OH a 10 K certificaba por azar un estado 5.8e-4 Eh más alto (π a medio llenar). Ahora avisa;
       `LEVEL_SHIFT 0.2` (campo nuevo en Convergence) o `DIIS OFF` llegan al bajo. El algoritmo no cambia.

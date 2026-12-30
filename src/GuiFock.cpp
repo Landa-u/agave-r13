@@ -49,6 +49,13 @@ struct Item
 };
 struct Arrow { int from,to; bool add,alpha; };
 
+// el motivo del motor; el que toda sesion nueva ve, en claro
+QString Said(const string& e)
+{
+  if (e.find("CI_LEVEL MC_CASSCF")!=string::npos) return QObject::tr("The states come back when an implemented option is chosen.");
+  return e.find("INITIAL_PARTICLES is required")!=string::npos?QObject::tr("Set the number of initial protons to see the states."):QString::fromStdString(e);
+}
+
 // No Q_OBJECT: it paints and takes the mouse, the session is its only state.
 struct Canvas : QWidget
 {
@@ -131,7 +138,7 @@ struct Canvas : QWidget
     if (!mine) parked.clear();   // the session changed elsewhere
     mine=false;
     const bool ok=GuiInput::Propagator(s,e) && ReadFockSelection(s,all,now,chosen,e);
-    error=QString::fromStdString(e);
+    error=Said(e);
     if (ok)
     {
       np=s.Int("INITIAL_PARTICLES"); norb=all.proton_orbitals;
@@ -224,6 +231,7 @@ struct Canvas : QWidget
       height=max(height,y);
     }
     setMinimumSize(n?16+n*cw+(n-1)*120:200,items.empty()?3*line:height+6);
+    if (QScrollArea* area=qobject_cast<QScrollArea*>(parentWidget()?parentWidget()->parentWidget():0)) area->setFixedHeight(min(300,minimumHeight()+16));
     updateGeometry();
   }
   void resizeEvent(QResizeEvent*) override { Layout(); }
@@ -372,7 +380,7 @@ struct Canvas : QWidget
   {
     PropagatorSettings before,s; string e;
     mine=true;
-    if (!GuiInput::Propagator(before,e) || !WriteFockSelection(s=before,chosen,e)) { if (changed) changed(QString::fromStdString(e)); return; }
+    if (!GuiInput::Propagator(before,e) || !WriteFockSelection(s=before,chosen,e)) { if (changed) changed(Said(e)); return; }
     bool reset=false;
     for (const char* key:{"INITIAL_MULTIPLETS","INITIAL_MS_COMPONENTS","PARTICLE_SPIN","FINAL_MULTIPLETS","ROUTE_MODE"})
       if (before.Text(key)!=s.Text(key)) { reset=reset || string(key)!="INITIAL_MULTIPLETS"; GuiInput::SetKey(agv,key,s.Text(key),e); }

@@ -62,6 +62,23 @@ namespace
 {
 }
 
+// la altura sigue a la pestaña visible
+// (la oculta contaria por su alto segun el ancho: se guarda en un marco vacio)
+static void FitTabs(QTabWidget *tabs)
+{
+  QVector<QWidget*> pages;
+  const int now=tabs->currentIndex();
+  for (int i=0;i<tabs->count();i++)
+  {
+    QWidget *page=tabs->widget(i),*holder=new QWidget; const QString name=tabs->tabText(i);
+    QVBoxLayout *in=new QVBoxLayout(holder);in->setContentsMargins(0,0,0,0);
+    tabs->removeTab(i);in->addWidget(page);tabs->insertTab(i,holder,name);pages<<page;
+  }
+  tabs->setCurrentIndex(now);
+  const auto fit=[tabs,pages](int k){ for (int i=0;i<pages.size();i++) pages[i]->setVisible(i==k); tabs->adjustSize(); };
+  QObject::connect(tabs,&QTabWidget::currentChanged,tabs,fit); fit(now);
+}
+
 WinProp::WinProp( Agave *ix , QM *iqm)
       : QWidget( 0 )
 {
@@ -122,7 +139,8 @@ WinProp::WinProp( Agave *ix , QM *iqm)
   connect(mp2Button,SIGNAL(toggled(bool)),this,SLOT(MP2Toggled(bool)));
   mp2CoreBox=new QComboBox(this);mp2CoreBox->addItems({tr("TODOS LOS ELECTRONES"),tr("NÚCLEO CONGELADO")});
   connect(mp2CoreBox,SIGNAL(activated(const QString&)),this,SLOT(ChangeMP2Core(const QString&)));
-  mp2RunButton=new QPushButton(tr("Ejecutar MP2 y guardar resultados"),this);
+  mp2RunButton=new QPushButton(tr("Calcular"),this); mp2RunButton->setObjectName("MP2Run");
+  mp2RunButton->setToolTip(tr("Pide un nombre, guarda la referencia Hartree–Fock y calcula MP2. Requiere MP2 SÍ y un SCF convergido."));
   connect(mp2RunButton,SIGNAL(clicked()),this,SLOT(RunMP2()));
   mp2CancelButton=new QPushButton(tr("Cancelar"),this);mp2CancelButton->setEnabled(false);
   connect(mp2CancelButton,SIGNAL(clicked()),this,SLOT(CancelMP2()));
@@ -143,7 +161,7 @@ WinProp::WinProp( Agave *ix , QM *iqm)
   QTabWidget *mp2Tabs=new QTabWidget(this); mp2Tabs->setObjectName("MP2Tabs");
   mp2Tabs->addTab(mp2Page,"MP2");
   mp2Tabs->addTab(GuiCriteria::Thresholds(agv,"MP2"),tr("Criteria"));
-  correlation->col->addWidget(mp2Tabs);
+  correlation->col->addWidget(mp2Tabs); FitTabs(mp2Tabs);
   QWidget *selectors=new QWidget(this);selectors->setLayout(mainLayout);
   QWidget *narrow=new QWidget(this); (new QVBoxLayout(narrow))->addWidget(tabWidget);
   narrow->layout()->setContentsMargins(0,0,0,0); GuiReflow::Rewrap(narrow);   // no ensancha el input builder
@@ -197,10 +215,7 @@ WinProp::WinProp( Agave *ix , QM *iqm)
   });
   connect(qApp,&QCoreApplication::aboutToQuit,this,[this]{ greenCancel=true; greenWatcher->waitForFinished(); });
   layout->addStretch(1);
-  // la altura sigue a la pestaña visible
-  const auto fit=[this](int now){ for (int i=0;i<tabWidget->count();i++)
-    tabWidget->widget(i)->setSizePolicy(QSizePolicy::Preferred,i==now?QSizePolicy::Preferred:QSizePolicy::Ignored); tabWidget->adjustSize(); };
-  connect(tabWidget,&QTabWidget::currentChanged,this,fit); fit(0);
+  FitTabs(tabWidget);
   frame->setLayout( layout );
   MP2Toggled(qm && qm->mppt && qm->mppt->Enabled());
 }
@@ -210,7 +225,7 @@ void WinProp::AddAngular(WinAngular *angular)
   QTabWidget *tabs=new QTabWidget(this); tabs->setObjectName("AngularTabs");
   tabs->addTab(angular,"Angular");
   tabs->addTab(GuiCriteria::Thresholds(agv,"ANGULAR"),tr("Criteria"));
-  spatial->col->addWidget(tabs);
+  spatial->col->addWidget(tabs); FitTabs(tabs);
   // mientras Angular escribe, los otros bloques no se tocan
   connect(angular,&WinAngular::progressChanged,this,[this](const AngularSnapshot& a){
     energies->setEnabled(a.done);correlation->setEnabled(a.done); });
@@ -243,7 +258,7 @@ void WinProp::SyncMP2FromModel()
   QSignalBlocker buttonBlock(mp2Button);
   mp2Button->setChecked(enabled);
   mp2Button->setText(enabled?tr("MP2 SÍ"):tr("MP2 NO"));
-  mp2CoreBox->setEnabled(enabled);
+  mp2CoreBox->setEnabled(enabled);mp2RunButton->setEnabled(enabled && !mp2Watcher->isRunning());
   mp2CoreBox->setCurrentIndex(qm->mppt->configuration.frozen_core?1:0);
 }
 
@@ -252,7 +267,8 @@ void WinProp::MP2Toggled(bool enabled)
   if (!qm || !qm->mppt || !qm->scf) return;
   qm->mppt->SetEnabled(enabled);mp2Button->setChecked(enabled);
   mp2Button->setText(enabled?tr("MP2 SÍ"):tr("MP2 NO"));
-  mp2CoreBox->setEnabled(enabled);
+  mp2CoreBox->setEnabled(enabled);mp2RunButton->setEnabled(enabled && !mp2Watcher->isRunning());
+  mp2Status->setText(enabled?tr("MP2 activado: falta calcular."):tr("MP2 desactivado."));
   // la referencia se elige en Theory: solo AUTO pasa a U, y vuelve al apagar
   const char* ref=qm->scf->ReferenceModeName();
   if (enabled)
@@ -303,7 +319,7 @@ void WinProp::MP2Finished()
   const bool calculated=mp2Watcher->future().result();
   const bool cancelled=qm && qm->mppt && qm->mppt->CancellationRequested();
   const bool saved=qm && qm->scf && qm->scf->SaveResults(mp2OutputBase.toLocal8Bit().constData());
-  mp2RunButton->setEnabled(true);mp2CancelButton->setEnabled(false);mp2Button->setEnabled(true);
+  mp2RunButton->setEnabled(mp2Button->isChecked());mp2CancelButton->setEnabled(false);mp2Button->setEnabled(true);
   if (agv && agv->wingeo) agv->wingeo->setEnabled(true);
   if (agv && agv->winqm) agv->winqm->SetTaskMode(this,false);
   if (cancelled)

@@ -23,7 +23,7 @@ assert r.returncode==0,r.stderr[-800:]
 g={l.split(' | ')[0].split()[1]:l.split(' | ')[1:] for l in r.stderr.splitlines() if l.startswith('G1P ') and ' | ' in l}
 one={m.group(1):m.group(2) for m in re.finditer(r'(?m)^G1P (editors|bad-kept|scf|fock-locked|telemetry rows) (.+)$',r.stderr)}
 assert 'no editor' not in r.stderr and one['editors']=='33',one                    # every key but ENABLE (the toggle), the 7 of the Fock selector and the 9 thresholds of Post-SCF
-assert g['idle'][1]=='go 1 stop 0 save 0',g['idle']
+assert g['idle'][1]=='go 0 stop 0 save 0',g['idle']
 print('G1PP page: one editor per PROPAGATOR key that is not a threshold, idle keys: PASS',flush=True)
 
 saved=(w/'saved.inp').read_text()

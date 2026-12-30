@@ -274,12 +274,17 @@ void Show(QWidget* tab,const string& radial,const string& analysis)
       if (key=="radial_norm_residual") sp.second.passed=At(row,"status")=="GRID_CHECK_PASSED";
     }
   for (auto& sp:t->species) if (sp.second.alpha.size()!=sp.second.r.size()) { sp.second.alpha.clear(); sp.second.beta.clear(); }
-  const QString was=t->pick->currentText();
+  const QString was=t->pick->currentData().toString();
   { const QSignalBlocker quiet(t->pick);
     t->pick->clear();
-    for (const auto& sp:t->species) t->pick->addItem(QString::fromStdString(sp.first));
-    int k=t->pick->findText(was);
-    if (k<0) for (int i=0;i<t->pick->count() && k<0;i++) if (t->pick->itemText(i).startsWith("ELECTRON")) k=i;   // electrons by default
+    for (const auto& sp:t->species)
+    {
+      const QString key=QString::fromStdString(sp.first);
+      t->pick->addItem(key.startsWith("ELECTRON")?QObject::tr("Electrones"):key.startsWith("PROTON")?QObject::tr("Protones")
+        :key.startsWith("POSITRON")?QObject::tr("Positrones"):key.startsWith("HYDROGEN")?QObject::tr("H cuántico %1").arg(key.section('_',-1)):key,key);
+    }
+    int k=t->pick->findData(was);
+    if (k<0) for (int i=0;i<t->pick->count() && k<0;i++) if (t->pick->itemData(i).toString().startsWith("ELECTRON")) k=i;   // electrons by default
     t->pick->setCurrentIndex(t->species.empty()?-1:max(0,k)); }
   t->Draw();
 }
@@ -296,7 +301,7 @@ string Describe(QWidget* tab)
       .arg(p->log).arg(p->xunit,p->yunit,marks.join(";"))
       .arg(p->series.empty()?0.0:*max_element(p->series[0].y.begin(),p->series[0].y.end()),0,'g',6); };
   return QString("species %1 | shown %2 | density %3 | distribution %4 | check %5 | badge %6 | readout %7")
-    .arg(names.join(","),t->pick->currentText(),plot(t->density),plot(t->distribution),t->check->text(),
+    .arg(names.join(","),t->pick->currentData().toString(),plot(t->density),plot(t->distribution),t->check->text(),
          t->badge->isHidden()?QString("-"):t->badge->text(),t->distribution->Readout(0.5*t->distribution->xmax)).toStdString();
 }
 }

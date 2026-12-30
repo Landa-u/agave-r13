@@ -20,7 +20,7 @@ Switches every route off.	Apaga todas las rutas.
 Input preview (.inp)	Vista previa del input (.inp)
 AGAVE input (*.inp)	Input de AGAVE (*.inp)
 %1 written to the PROPAGATOR block.	%1 escrito en el bloque PROPAGATOR.
-Switch G1PP ON first.	Primero activa G1PP.
+Switch the propagator on first.	Primero activa el propagador.
 Nothing is selected in Fock space: choose an initial state.	No hay nada seleccionado en el espacio de Fock: elige un estado inicial.
 Converge a Hartree–Fock reference first.	Primero converge una referencia Hartree–Fock.
 Cannot create a scratch folder for the run.	No se puede crear una carpeta temporal para el cálculo.
@@ -1098,8 +1098,8 @@ Kinetic	Cinética
 Response	Respuesta
 Potentials	Potenciales
 … Propagating: geometry, basis and SCF are locked	… Propagando: geometría, base y SCF bloqueados
-Orbital energy (Green)	Energía orbital (Green)
-Proton propagator	Propagador de protones
+Orbital energy (Green)	Orbital (Green)
+Proton propagator	Propagador protónico
 Criteria	Criterios
 Continuous	Continuo
 %1 bands	%1 bandas
@@ -1212,3 +1212,48 @@ Transition dipole of the excited state n (arrow)	Dipolo de transición del estad
 Polarization of the light that excites state n. Compute it in TD-DFT.	Polarización de la luz que excita el estado n. Se calcula en TD-DFT.
 Transition dipole of state %1 (a.u.): %2, %3, %4	Dipolo de transición del estado %1 (u.a.): %2, %3, %4
 Compute the TD-DFT excitations first.	Calcule primero las excitaciones TD-DFT.
+Propagator on: YES	Propagador activado: SÍ
+Propagator on: NO	Propagador activado: NO
+%1 is not implemented yet.	%1: aún no está implementado.
+Only the HF reference is implemented.	Solo está implementada la referencia HF.
+Only COMMON orbitals are implemented.	Solo están implementados los orbitales COMMON.
+Energies to add or remove a proton, each with its intensity. Relaxed: the protons, with every configuration of the active space. Frozen: the electrons and the orbitals.	Energías de añadir o quitar un protón, cada una con su intensidad. Relaja: los protones, con todas las configuraciones del espacio activo. Congela: los electrones y los orbitales.
+How the poles are built	Cómo se construyen los polos
+How the electrons are treated	Cómo se tratan los electrones
+Not implemented.	No implementado.
+Exact Lehmann in an active space	Lehmann exacto en espacio activo
+Diagonalizes the sectors with N and N±1 protons; exact within the chosen orbitals.	Diagonaliza los sectores con N y N±1 protones; exacto dentro de los orbitales elegidos.
+Second-order propagator (PP2)	Propagador de segundo orden (PP2)
+Would solve ω with a second-order self-energy: cheaper, approximate.	Resolvería ω con una autoenergía de segundo orden: más barato, aproximado.
+Frozen electrons (PROTON_CI)	Electrones congelados (PROTON_CI)
+One electronic determinant, the Hartree–Fock one; only the protons are correlated.	Un solo determinante electrónico, el de Hartree–Fock; solo se correlacionan los protones.
+Multicomponent CI (MC_CASCI)	CI multicomponente (MC_CASCI)
+Would also correlate the electrons in an active space, with fixed orbitals.	También correlacionaría los electrones en un espacio activo, con orbitales fijos.
+CI with optimized orbitals (MC_CASSCF)	CI con orbitales optimizados (MC_CASSCF)
+Like MC_CASCI, also optimizing the orbitals.	Como MC_CASCI, optimizando además los orbitales.
+Calculate	Calcular
+Fock space	Estados
+Output	Salida
+Addition	Añadir
+Removal	Quitar
+Both	Ambos
+Molecule label	Nombre de la molécula
+Initial protons	Protones iniciales
+Initial states	Estados iniciales
+Reference	Referencia
+Max determinants	Máx. determinantes
+Pole solver	Cálculo de polos
+ω from (eV)	ω desde (eV)
+ω to (eV)	ω hasta (eV)
+Points in ω	Puntos en ω
+Broadening η (eV)	Ensanchamiento η (eV)
+η scan	Barrido de η
+Active-space scan	Barrido de espacio activo
+Units	Unidades
+Set the number of initial protons to see the states.	Indica cuántos protones iniciales hay para ver los estados.
+required	obligatorio
+The states come back when an implemented option is chosen.	Los estados vuelven al elegir una opción implementada.
+Finished and certified.	Terminado y certificado.
+Finished with warnings:	Terminado con avisos:
+The initial state is degenerate: which one is used is arbitrary.	El estado inicial es degenerado: cuál se usa es arbitrario.
+The total sum rule needs Addition and Removal together; it was not evaluated.	La regla de suma total necesita Añadir y Quitar juntos; no se evaluó.

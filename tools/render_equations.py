@@ -36,6 +36,7 @@ EQ = [
  ("g1pp3p_multi", "P3 multiespecie (incluye 2ph)", r"\omega=\varepsilon_p+\Sigma^{(2)};;\qquad+\left[v^\dagger Du+v^\dagger DVDv\right]_{2hp+2ph}"),
  ("g1pp3", "Tercer orden", r"\omega=\varepsilon_p+\Sigma^{(3)}(\infty)+\Sigma^{(2)};;\qquad+v^\dagger Du+u^\dagger Dv+v^\dagger DVDv"),
  ("g1pp4", "Cuarto orden parcial", r"\omega=\varepsilon_p+\Sigma_{G1PP-3};;\qquad+u^\dagger Du+u^\dagger DVDv;;\qquad+v^\dagger DVDu+v^\dagger DVDVDv"),
+ ("lehmann", "Polos exactos en el espacio activo", r"\omega_n^{+}=E_n(N+1)-E_0(N);;\omega_n^{-}=E_0(N)-E_n(N-1);;Z_n=|\langle n,N\pm1|b^{(\dagger)}|0,N\rangle|^2"),
  ("mp2", "Energía de correlación de segundo orden", r"E_2=\frac{1}{4}\sum_{i,j\in\mathrm{oc}}\;\sum_{a,b\in\mathrm{vir}}\frac{|\langle ij\|ab\rangle|^2}{\varepsilon_i+\varepsilon_j-\varepsilon_a-\varepsilon_b},\qquad E_{\mathrm{MP2}}=E_{\mathrm{HF}}+E_2"),
  # Angular
  ("ang_N", "Número de partículas", r"N=\int\rho\,dV,\qquad \rho=\sum_{\mu\nu}P_{\mu\nu}\,\varphi_\mu\varphi_\nu"),

@@ -22,6 +22,7 @@ This file is part of Agave software.
 #include <Equation.h>
 #include <GuiRadial.h>
 #include <GuiInput.h>
+#include <QTimer>
 #include <WinGeo.h>
 #include <WinPlot.h>
 #include <WinQM.h>
@@ -73,7 +74,7 @@ class Bar : public QWidget
 {
 public:
   std::vector<Part> parts;
-  Bar(const std::vector<Part>& p,QWidget *parent,int height=16) : QWidget(parent),parts(p) { setFixedHeight(height);setMinimumWidth(120); }
+  Bar(const std::vector<Part>& p,QWidget *parent,int height=16) : QWidget(parent),parts(p) { setFixedHeight(height);setMinimumWidth(60); }
 protected:
   void paintEvent(QPaintEvent*) override
   {
@@ -95,19 +96,23 @@ protected:
 
 const char *const LTone[6]={"accent","proton","green","amber","beta","ink"};
 
-// tabla sin barra propia: alto justo, el dock ya desplaza
-QTableWidget *Grid(const QStringList& heads,QWidget *parent)
+// alto justo, el dock ya desplaza; wide: la columna que cede y parte linea
+void Fit(QTableWidget *t);
+QTableWidget *Grid(const QStringList& heads,QWidget *parent,int wide=-1)
 {
   QTableWidget *t=new QTableWidget(0,heads.size(),parent);
   t->setHorizontalHeaderLabels(heads);t->verticalHeader()->setVisible(false);
-  t->setEditTriggers(QAbstractItemView::NoEditTriggers);t->setWordWrap(false);
-  t->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+  t->setEditTriggers(QAbstractItemView::NoEditTriggers);t->setWordWrap(true);
+  t->horizontalHeader()->setSectionResizeMode(wide<0?QHeaderView::Stretch:QHeaderView::ResizeToContents);
+  if (wide>=0) t->horizontalHeader()->setSectionResizeMode(wide,QHeaderView::Stretch);
+  QObject::connect(t->horizontalHeader(),&QHeaderView::sectionResized,t,[t]{ QTimer::singleShot(0,t,[t]{ Fit(t); }); });   // con todas las columnas ya en su ancho
   t->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
   return t;
 }
 void Fit(QTableWidget *t)
 {
   t->resizeRowsToContents();
+  for (int r=0;r<t->rowCount();r++) t->setRowHeight(r,t->rowHeight(r)+4);   // los superindices piden mas alto
   int h=(t->horizontalHeader()->isHidden()?0:t->horizontalHeader()->sizeHint().height())+4;
   for (int r=0;r<t->rowCount();r++) h+=t->rowHeight(r);
   t->setFixedHeight(h);
@@ -217,7 +222,7 @@ void WinAngular::Render()
   for (QVBoxLayout *l:{distance,shape,density,kinetic,momentum,deformation,trust,shapeClusters}) Empty(l);
   groups->setVisible(!values.empty());
   if (values.empty()) return;
-  const std::string species=pick->currentText().toStdString(),prefix=species+".";
+  const std::string species=pick->currentData().toString().toStdString(),prefix=species+".";
   const auto find=[&](const std::string& key){ const auto it=values.find(prefix+key); return it==values.end()?nullptr:&it->second; };
   const auto problem=[&](const StaticObservable *v){
     return !v || v->status=="GRID_CHECK_PASSED"?QString():tr("No pasa la malla de control: cambio %1, tolerancia %2.").arg(v->error,0,'g',3).arg(v->tol,0,'g',3); };
@@ -228,7 +233,7 @@ void WinAngular::Render()
   // propiedad y valor; una clave ausente se muestra como —
   struct Row { QString name; std::string key; QString unit; };
   const auto props=[&](QVBoxLayout *into,const std::vector<Row>& rows){
-    QTableWidget *t=Grid({tr("Propiedad"),tr("Valor")},groups);t->horizontalHeader()->setVisible(false);t->setRowCount(int(rows.size()));
+    QTableWidget *t=Grid({tr("Propiedad"),tr("Valor")},groups,0);t->horizontalHeader()->setVisible(false);t->setRowCount(int(rows.size()));
     for (size_t i=0;i<rows.size();i++)
     {
       const StaticObservable *v=find(rows[i].key);
@@ -251,7 +256,8 @@ void WinAngular::Render()
     QString legend;for (int l=0;l<5;l++) legend+=QString("<span style='color:%1'>■</span> %2 &nbsp; ").arg(Theme::Color(LTone[l],Theme::Light()).name(),letter[l]);
     legend+=QString("<span style='color:%1'>■</span> %2").arg(Theme::Color(LTone[5],Theme::Light()).name(),tr("resto"));
     shape->addWidget(Say(legend,groups));
-    QTableWidget *t=Grid({tr("Orbital"),tr("Peso por l"),tr("Lectura")},groups);
+    QTableWidget *t=Grid({tr("Orbital"),tr("Peso por l"),tr("Lectura")},groups,0);
+    t->horizontalHeader()->setSectionResizeMode(1,QHeaderView::Fixed);t->setColumnWidth(1,80);
     for (const StaticOrbitalRow& r:orbitals)
     {
       if (r.species!=prefix) continue;
@@ -261,7 +267,7 @@ void WinAngular::Render()
       const QString unit=species.compare(0,8,"ELECTRON")==0?QStringLiteral("e⁻"):species.compare(0,6,"PROTON")==0?QStringLiteral("p⁺"):QString();
       QString role=QString::fromStdString(r.role);role.replace("occupied",tr("ocupado"));
       const QString bad=r.bad?tr("La malla de control cambia estos pesos en %1.").arg(r.error,0,'g',3):QString();
-      Cell(t,i,0,number+'\n'+role+(r.members.size()>1?tr(", degenerado"):QString())+QString(" · %1 Eh · %2 %3").arg(F6(r.energy),F6(r.occupation),unit),bad);
+      Cell(t,i,0,number+'\n'+role+(r.members.size()>1?tr(", degenerado"):QString())+QString("\n%1 Eh\n%2 %3").arg(F6(r.energy),F6(r.occupation),unit),bad);
       if (!resolved) { Cell(t,i,1,QStringLiteral("—"),unresolved);Cell(t,i,2,number+": —",unresolved);continue; }
       std::vector<Part> parts;std::vector<std::pair<double,QString> > order;
       for (size_t l=0;l<r.weight.size() && l<5;l++) { parts.push_back({r.weight[l],LTone[l],QString()});order.push_back({r.weight[l],letter[l]}); }
@@ -269,7 +275,9 @@ void WinAngular::Render()
       std::sort(order.begin(),order.end(),[](const std::pair<double,QString>& x,const std::pair<double,QString>& y){ return x.first>y.first; });
       QString text=number+": ";
       for (size_t k=0;k<order.size() && k<(order[0].first<0.75?2u:1u);k++) text+=(k?", ":"")+QString("%1 % %2").arg(std::lround(100*order[k].first)).arg(order[k].second);
-      t->setCellWidget(i,1,new Bar(parts,t));
+      // marco sin alto fijo: el de la barra recortaria la fila
+      QWidget *hold=new QWidget(t);QVBoxLayout *in=new QVBoxLayout(hold);in->setContentsMargins(2,0,2,0);
+      in->addWidget(new Bar(parts,hold));t->setCellWidget(i,1,hold);
       QStringList exact;for (const auto& o:order) exact<<o.second+' '+QString::number(o.first,'f',4);
       Cell(t,i,2,text,bad);t->item(i,2)->setToolTip((bad.isEmpty()?QString():bad+'\n')+exact.join(" · "));
     }
@@ -277,7 +285,7 @@ void WinAngular::Render()
   }
 
   // composicion l de la densidad
-  density->addWidget(Say(tr("Reparte ∫ρ² entre los armónicos esféricos. No cuenta electrones: ρ² pesa las zonas densas."),groups));
+  density->addWidget(Say(tr("Reparte ∫ρ² entre los armónicos esféricos. No cuenta partículas: ρ² pesa las zonas densas."),groups));
   {
     const StaticObservable *total=find("rho2_total");
     QTableWidget *t=Grid({tr("l"),tr("Valor / bohr⁻³"),tr("Parte")},groups);
@@ -329,8 +337,8 @@ void WinAngular::Render()
 
   // fiabilidad de la particula elegida; contactos entre especies aparte
   int failing=0;
-  QTableWidget *bad=Grid({tr("Término que falla"),tr("Cambio"),tr("Tolerancia")},groups);
-  QTableWidget *contacts=Grid({tr("Contacto"),tr("Valor")},groups);
+  QTableWidget *bad=Grid({tr("Término que falla"),tr("Cambio"),tr("Tolerancia")},groups,0);
+  QTableWidget *contacts=Grid({tr("Contacto"),tr("Valor")},groups,0);
   for (const auto& entry:values)
   {
     const StaticObservable& v=entry.second;
@@ -347,7 +355,7 @@ void WinAngular::Render()
     {tr("T en la malla"),"T_grid","Eh"},{tr("Residuo radial + angular − T"),"partition_residual","Eh"}});
   Fit(bad);bad->setVisible(failing);trust->addWidget(bad);
   Fit(contacts);contacts->setVisible(contacts->rowCount());trust->addWidget(contacts);
-  QTableWidget *clumps=Grid({tr("Cúmulos de protones"),tr("Valor")},groups);
+  QTableWidget *clumps=Grid({tr("Cúmulos de protones"),tr("Valor")},groups,0);
   for (const auto& entry:values) if (entry.first.compare(0,16,"PROTON_CLUSTERS.")==0)
   {
     const int i=clumps->rowCount();clumps->insertRow(i);
