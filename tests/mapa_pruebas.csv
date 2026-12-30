@@ -11,7 +11,7 @@ src/QM.*,adpt_rechazos workflows scf_criteria adpt_ia
 src/System.*,adpt_rechazos hydrogen_neo aux_guard scf_criteria workflows scf_ruido
 src/Basis.*,hydrogen_neo aux_guard scf_criteria workflows positron_scf
 src/JobManager.*,adpt_rechazos adpt_polar_ff dump_state input_roundtrip parser_aliases workflows hessian vibrations thermo nmr raman rt_adft tddft
-src/OPT.*,opt_criteria opt_reinicio opt_roks scf_criteria mermin_opt ts ts_rutas
+src/OPT.*,opt_criteria opt_reinicio opt_roks scf_criteria mermin_opt ts ts_rutas opt_proton
 src/PRFO.*,ts ts_rutas
 src/DHS.*,ts_rutas
 src/IRC.*,irc irc_hcn
@@ -22,7 +22,7 @@ src/Dispersion*,md_input
 src/Hessian.*,hessian vibrations vibrations_nh3 raman adpt_guardas
 src/Vibrations.*,vibrations_modelo vibrations vibrations_nh3 raman
 src/Thermo.*,thermo vibrations
-src/Gradient.*,gradient_multicomponent engine opt_criteria scf_criteria mermin_gradient mermin_opt
+src/Gradient.*,gradient_multicomponent engine opt_criteria scf_criteria mermin_gradient mermin_opt opt_proton
 src/Becke.*,grid_radial scf_criteria static_slater
 src/DFT.*,grid_radial scf_criteria static_slater
 src/Checkpoint.*,mermin_checkpoint dump_state workflows positron_scf
