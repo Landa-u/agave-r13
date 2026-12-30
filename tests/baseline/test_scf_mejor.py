@@ -13,7 +13,7 @@ out=p.stdout+p.stderr
 att=[];skip=False
 for l in out.splitlines():
     if 'rejected' in l: skip=True; continue
-    m=re.search(r'SCF RETRY: .*(?:not certified|certified)[^E]*E=(-?\d+\.\d+)',l)
+    m=re.search(r'SCF RETRY: .*(?:not certified|certified).*, E=(-?\d+\.\d+)',l)
     if m:
         if not skip: att.append(float(m.group(1)))
         skip=False

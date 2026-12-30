@@ -85,7 +85,7 @@ class System
     std::string active_method;
     std::string active_epc_functional;
     double auxiliary_metric_threshold;
-    bool g_refine=true;           // aplicar el refinamiento de SolveGxb; no con mermin
+    bool g_refine=true;           // aplicar el refinamiento de SolveGxb (SCF::Step)
     double g_solve_error;         // mayor correccion relativa del ultimo refinamiento de SolveGxb
     double adpt_kernel_rho_min;   // ADPT_KERNEL_RHO_MIN: bajo ella f_xc se suaviza; 0 = apagado
     double g_threshold;

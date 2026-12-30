@@ -670,7 +670,7 @@ void System::SolveGxb(Array* x)
   tmp->Copy(x);
   tmp->Transform(GI,x);
 
-  // con mermin se refina una copia: aplicarlo lo dejaba en puntos silla simetricos
+  // sin g_refine solo se mide la correccion
   Array y(dabas),r(dabas),d(dabas);
   y.Copy(x);
   for (int it=0;it<2;it++)

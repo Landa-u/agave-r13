@@ -467,12 +467,12 @@ void SCF::Retry()
 // misma guess que el primer intento, con una opcion cambiada
 void SCF::Restart(int config)
 {
-  const int best=retry_best;
+  const int best=retry_best,loose=retry_loose;   // Setup los borra
   const double phi=retry_phi;
   const bool rerun=retry_rerun;
   qm->results.CompactRun(qm->results.scf_run);   // el intento que se abandona
   Setup(print);
-  retry_config=config; retry_best=best; retry_phi=phi; retry_rerun=rerun;
+  retry_config=config; retry_best=best; retry_loose=loose; retry_phi=phi; retry_rerun=rerun;
   ConfigureDIIS();
   active_mixing=MixingNow();
   cout << "SCF RETRY: restarting with " << (config?RetryName():"user options") << endl;
@@ -567,9 +567,10 @@ void SCF::BuildFock()
 
 void SCF::Step()
 {
-  sys->g_refine=!MerminEnabled();
   if (!qm || !sys || !qm->setup || sys->species.empty() || failed) return;
   if (retry_next>=0) Restart(retry_next);
+  // con mermin, lejos de converger, refinar lleva a puntos silla
+  sys->g_refine=!MerminEnabled() || previous_residual<1.0e-5;
   if (SmearNow()>0.0)
     for (Species* s:sys->species)
       if (s->type==ELECTRON && (s->IsROKS() || s->frac[ALPHA]>0.0 || s->frac[BETA]>0.0))
