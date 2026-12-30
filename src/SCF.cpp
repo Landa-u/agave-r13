@@ -464,6 +464,7 @@ void SCF::Restart(int config)
   const int best=retry_best;
   const double phi=retry_phi;
   const bool rerun=retry_rerun;
+  qm->results.CompactRun(qm->results.scf_run);   // el intento que se abandona
   Setup(print);
   retry_config=config; retry_best=best; retry_phi=phi; retry_rerun=rerun;
   ConfigureDIIS();
@@ -845,8 +846,8 @@ void SCF::Step()
   for (size_t ispec=0;ispec<sys->species.size();ispec++) sys->species[ispec]->RestoreSpinFock();   // ROKS: F reales otra vez
   time_diagonalization=section.Seconds(); section.Start();
 
-  // 100 ciclos sin bajar el residuo un 10 %: pasa al rescate sin esperar max_cycles
-  const bool stagnant=rescue && !rt && !retry_rerun && max_cycles>=100 && cycle-stag_cycle>=100;
+  // residuo sin bajar 10 % en stag_window ciclos: rescate sin esperar max_cycles
+  const bool stagnant=rescue && !rt && !retry_rerun && max_cycles>=100 && stag_window>0 && cycle-stag_cycle>=stag_window;
   const bool exhausted=!failed && !certified && (cycle>=max_cycles || stagnant);
   if (exhausted || (retry_config && (certified || failed))) Retry();
   if (certified && !MerminEnabled() && !qm->pbc)

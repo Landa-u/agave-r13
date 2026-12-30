@@ -58,6 +58,8 @@ class SCF
     void SetFitTolerance(double);
     void SetMinMaxTolerance(double);
     void SetStreak(int n){if(n>=1)convergence_streak_required=n;}
+    void SetStagnation(int n){if(n>=0)stag_window=n;}
+    int Stagnation(void) const {return stag_window;}
     int Streak(void) const {return convergence_streak_required;}
     // matrix certification limits (keys ORTHONORMALITY_/IDEMPOTENCY_/SYMMETRY_TOLERANCE, SPIN_CONTAMINATION_TOLERANCE)
     double orthonormality_tolerance=1.0e-7,idempotency_tolerance=1.0e-5,symmetry_tolerance=1.0e-9,spin_contamination_tolerance=0.05;
@@ -315,6 +317,7 @@ class SCF
     enum { USER,SHIFT,SMEAR,SMEAR_SHIFT,DENSITY_MIX,DIIS_NONE,SLOW,NCONFIG };
     int retry_config=USER,retry_next=-1,retry_best=-1;
     bool retry_rerun=false;
+    int stag_window=100;        // ciclos sin mejora para pasar al rescate; 0 lo apaga
     double stag_best=99999.0;   // mejor residuo del intento
     int stag_cycle=0;           // ciclo de esa mejora
     double retry_phi=0.0;

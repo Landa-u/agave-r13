@@ -277,6 +277,25 @@ void RunArchive::Add(const string& name,const string& text)
   b.scf_run=scf_run; b.opt_cycle=opt_cycle; b.scan_point=scan_point;
   blocks.push_back(b);
 }
+static int BlockCycle(const string& text)
+{
+  istringstream in(text); string line;
+  while (getline(in,line))
+    if (!line.empty() && isdigit((unsigned char)line[0])) return atoi(line.c_str());
+  return -1;
+}
+void RunArchive::CompactRun(int run)
+{
+  int last=0;
+  for (const ResultBlock& b:blocks) if (b.scf_run==run && b.name.compare(0,4,"scf_")==0) last=max(last,BlockCycle(b.text));
+  vector<ResultBlock> kept; kept.reserve(blocks.size());
+  for (ResultBlock& b:blocks)
+  {
+    const int c=(b.scf_run==run && b.name.compare(0,4,"scf_")==0) ? BlockCycle(b.text) : -1;
+    if (c<0 || c==1 || c%10==0 || c==last) kept.push_back(std::move(b));
+  }
+  blocks.swap(kept);
+}
 void RunArchive::CaptureGeometry(QM* qm,bool accepted,const string& reason)
 {
   GeometryFrame f;

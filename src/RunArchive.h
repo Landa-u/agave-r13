@@ -43,6 +43,7 @@ public:
   void UpdateModel(QM*);
   static std::string ModelWarning(QM*);   // funcional experimental o base de positron corta
   void Add(const std::string&,const std::string&);
+  void CompactRun(int);   // intento de scf abandonado: deja los ciclos 1, multiplos de 10 y el ultimo
   void CaptureGeometry(QM*,bool,const std::string&);
   bool WriteCSV(const std::string&,std::string* error=0) const;
   bool WriteTeX(const std::string&,std::string* error=0) const;
