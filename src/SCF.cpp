@@ -464,6 +464,7 @@ void SCF::Restart(int config)
   const int best=retry_best;
   const double phi=retry_phi;
   const bool rerun=retry_rerun;
+  qm->results.CompactRun(qm->results.scf_run);   // el intento que se abandona
   Setup(print);
   retry_config=config; retry_best=best; retry_phi=phi; retry_rerun=rerun;
   ConfigureDIIS();
