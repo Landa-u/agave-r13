@@ -128,6 +128,7 @@ void SCF::Setup(bool iprint)
   residual_element_max=99999.0;
   previous_residual=99999.0;
   retry_config=USER; retry_next=retry_best=-1; retry_rerun=false;
+  stag_best=99999.0; stag_cycle=0;
   mix_in.clear(); mix_res.clear(); density_gap=0.0;
   active_mixing=mixing;
   convergence_streak=0;
@@ -425,7 +426,7 @@ void SCF::Retry()
   if (!certified && !failed)
   {
     failed=true;
-    strcpy(failure_reason,"Maximum number of SCF cycles reached");
+    strcpy(failure_reason,cycle<max_cycles?"SCF stagnated: residual stopped decreasing":"Maximum number of SCF cycles reached");
   }
   if (retry_config)
     cout << "SCF RETRY: " << (certified?"certified with ":"not certified with ")
@@ -709,6 +710,7 @@ void SCF::Step()
 
   energy_pass=(cycle>2 && ABS(thermodynamic_error)<tolerance);
   global_residual_pass=(residual_error<residual_tolerance);
+  if (residual_error<0.9*stag_best) { stag_best=residual_error; stag_cycle=cycle; }
   block_residual_pass=(residual_error_max<residual_tolerance);
   density_guard_pass=(density_error<density_tolerance);
   adft_fit_pass=(!qm->adft || (qm->adft->fitting_residual_rms<fit_tolerance && sys->g_solve_error<G_SOLVE_LIMIT));
@@ -821,7 +823,9 @@ void SCF::Step()
   for (size_t ispec=0;ispec<sys->species.size();ispec++) sys->species[ispec]->RestoreSpinFock();   // ROKS: F reales otra vez
   time_diagonalization=section.Seconds(); section.Start();
 
-  const bool exhausted=!failed && !certified && cycle>=max_cycles;
+  // 100 ciclos sin bajar el residuo un 10 %: pasa al rescate sin esperar max_cycles
+  const bool stagnant=rescue && !rt && !retry_rerun && max_cycles>=100 && cycle-stag_cycle>=100;
+  const bool exhausted=!failed && !certified && (cycle>=max_cycles || stagnant);
   if (exhausted || (retry_config && (certified || failed))) Retry();
   if (certified && !MerminEnabled() && !qm->pbc)
   {
