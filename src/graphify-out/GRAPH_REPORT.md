@@ -1,17 +1,17 @@
 # Graph Report - src  (2026-12-31)
 
 ## Corpus Check
-- 276 files · ~325,363 words
+- 276 files · ~325,399 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 10 file(s) not represented in the graph (top: .pro 2, .xyz 2, (none) 1)
 
 ## Summary
-- 7863 nodes · 17037 edges · 406 communities (256 shown, 150 thin omitted)
-- Extraction: 85% EXTRACTED · 15% INFERRED · 0% AMBIGUOUS · INFERRED: 2601 edges (avg confidence: 0.85)
+- 7886 nodes · 17022 edges · 401 communities (253 shown, 148 thin omitted)
+- Extraction: 85% EXTRACTED · 15% INFERRED · 0% AMBIGUOUS · INFERRED: 2557 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `21e14462`
+- Built from commit: `69e88526`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -48,14 +48,14 @@
 - Basis
 - JobManager
 - RelaxedScan
-- .ActiveSpinBlocks
+- Observatory::Install
 - WinTDDFT
 - TelemetryPanel
 - FrameChrome.cpp
-- JobManager::Run
+- .InputText
 - Shell
 - WinProp
-- .PrepareForSCF
+- .ReadState
 - Grid.cpp
 - CFP
 - Atom
@@ -71,7 +71,7 @@
 - Vector
 - ObservatoryHeader
 - Matrix.h
-- map
+- WinFreq.h
 - Internals
 - NMR.cpp
 - MDAnalysis
@@ -93,14 +93,14 @@
 - RunData
 - Equation.cpp
 - LCSumKDC
-- Viewer
+- .Report
 - Matrix
 - Observatory.h
 - LCGM
 - ScanAxis
 - Tag
 - EnergyGradient
-- PeriodicFamilyId
+- .OneParticleMatrix
 - Evaluator.cpp
 - GuiMD
 - main.cpp
@@ -116,22 +116,22 @@
 - Set
 - Compute
 - StaticReport
-- .RunInternal
+- vector
 - MD.cpp
 - MP2Snapshot
 - Harmonic.cpp
-- .RebuildLayers
+- main
 - Vibrations
 - LOI
 - LOLOI
-- DeltaSCFRow
-- WinTDDFT::Compute
+- LehmannResult
+- WinSpecies.cpp
 - vector
 - WinPlot.cpp
 - Create
 - CritState
 - Viewer.h
-- Surface::Compute
+- Surface
 - AmplitudeRow
 - CutData
 - SCFSnapshot
@@ -143,7 +143,7 @@
 - KD
 - vector
 - Parameter.h
-- WinPlot::WinPlot
+- CutPanel
 - EPCFunctional.cpp
 - sstream
 - Radial
@@ -151,7 +151,7 @@
 - InputModel
 - LCKDC
 - MDSettings
-- .RequestPlot
+- OPT.h
 - .PrepareForSCF
 - IRC.cpp
 - .PrepareForSCF
@@ -160,12 +160,12 @@
 - WinFreq
 - SE.cpp
 - Panel
-- Group
+- GuiCriteria.h
 - Cells
 - .ReadState
 - RouteDefinition
 - JobManager.cpp
-- ConceptualSet
+- WinElement
 - iostream
 - ModelHessian.cpp
 - AuditRow
@@ -177,12 +177,12 @@
 - WinADPT
 - .Natom
 - BohrToAngstrom
-- AllBasisScope
-- GuiReflow.cpp
+- Field
+- Snapshot
 - MP2Configuration
 - Agave.cpp
 - GM
-- .OneParticleMatrix
+- Matrix
 - .Multiply
 - Symmetry.cpp
 - SCF.cpp
@@ -195,39 +195,40 @@
 - DHS
 - Theme.cpp
 - WinProp::Evaluate
+- Bessel
 - build_batch.sh
 - build_gui.sh
 - CLAUDE.md
-- StaticOrbitalRow
+- WinProp.h
 - WinGeo::RefreshPalette
 - RTADFT
 - ClusterResult
 - IRCSettings
 - .Prepared
 - NoseHoover
-- LehmannState
-- .tr
+- Model.cpp
+- WinADPT::WinADPT
 - FreqRun
 - Model
 - string
 - GeometryFrame
-- Surface::BuildLocalPotential
-- GuiRadial.cpp
+- TDOptions
+- QWidget
 - QMEngine
 - GridResults
-- WinAngular.h
-- ClusterRegion
+- Vector
+- .Extrapolate
 - RunIRC
 - CoordPlot
-- CFP.h
+- AutoViewRange
 - DenominatorRow
 - PairRow
-- SciField
+- Evaluator.h
 - CFunctional.cpp
 - Row
 - EquationImage
 - WinFreq.cpp
-- .LoadSelectors
+- WinPlot::UpdateCut
 - WinADPT::ComputeConceptual
 - SpinRow
 - GuiPropagator.h
@@ -237,7 +238,7 @@
 - .Finish
 - TimerRow
 - DecimalPoint
-- Basis
+- Series
 - Gradient::EvaluateAnalytical
 - GuiMD.h
 - Energy
@@ -247,7 +248,7 @@
 - Every
 - Modal
 - LehmannResult
-- .ShiftValue
+- Mark
 - OPT::Step
 - Cells::Refresh
 - .CaptureGeometry
@@ -256,78 +257,73 @@
 - WinFreq::Compute
 - .tr
 - Point
-- AllBasisScope
+- Species
 - GuiCriteria.cpp
 - FieldType
-- .Step
+- Entry
 - ADFT.h
 - Grid
-- LayerNameButton
-- ResultTable
+- ResultBlock
+- JobManager::Run
 - Step
-- ShellRef
+- .OneParticleMatrix
 - Key
 - TeXSection
 - .CoreMatrixDerivatives
 - Kind
-- Acc
+- State
 - CutCanvas
-- Surface
-- Field
-- .LoadColourMap
-- Fixed
-- Preview
 - Set
+- .Diagonalize
+- .LoadColourMap
+- .Snapshot
+- Agave
 - GuiSection.h
 - GradientTermStatus
 - font
 - GradientShellRef
 - ADFT
-- ClusterPair
 - FrozenOrbitalRow
-- ClusterSweep
+- MulticomponentDIIS::LastStatus
 - EsTranslator
-- .Analyze
 - DFT::~DFT
 - Go
 - LocalDescriptors
-- impl
 - Option
 - Page
 - Kind
 - NumberItem
-- RTADFT.h
 - GuiMD::Finished
 - System.cpp
 
 ## God Nodes (most connected - your core abstractions)
 1. `SCF` - 465 edges
 2. `WinPlot` - 256 edges
-3. `Species` - 203 edges
+3. `Species` - 229 edges
 4. `System` - 184 edges
 5. `TelemetryPanel` - 146 edges
-6. `Plotter` - 124 edges
-7. `OPT` - 120 edges
+6. `OPT` - 120 edges
+7. `Plotter` - 113 edges
 8. `JobManager` - 109 edges
 9. `WinGeo` - 105 edges
 10. `WinProp` - 100 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `TelemetryPanel::TelemetryPanel()` --calls--> `recompute`  [INFERRED]
-  Observatory.cpp → Observatory.h
-- `Viewer::SetObservatoryTheme()` --calls--> `QColor`  [INFERRED]
-  Viewer.cpp → WinPlot.h
 - `WinGeo::Update()` --calls--> `layout`  [INFERRED]
   WinGeo.cpp → WinProp.h
+- `Viewer::SetObservatoryTheme()` --calls--> `QColor`  [INFERRED]
+  Viewer.cpp → WinPlot.h
 - `WinSCF::OpenTheoryDialog()` --calls--> `accepted`  [INFERRED]
   WinSCF.cpp → RunArchive.h
-- `WinRT::WinRT()` --calls--> `text`  [INFERRED]
-  WinRT.cpp → RunArchive.h
+- `main()` --calls--> `PaletteRGB()`  [INFERRED]
+  main.cpp → Plotter.cpp
+- `PaletteGradient()` --calls--> `PaletteRGB()`  [INFERRED]
+  WinPlot.cpp → Plotter.cpp
 
 ## Import Cycles
 - None detected.
 
-## Communities (406 total, 150 thin omitted)
+## Communities (401 total, 148 thin omitted)
 
 ### Community 0 - "SCF"
 Cohesion: 0.01
@@ -335,31 +331,31 @@ Nodes (131): SCF, active_mixing, adft_fit_pass, adft_minmax_pass, block_residual
 
 ### Community 1 - "WinPlot"
 Cohesion: 0.02
-Nodes (122): Agave, WinPlot::LiveEvery(), WinPlot::ShowBoxInfo(), WinPlot::ShowReasons(), CutPanel, GuiSection, PlotFrame, bytes (+114 more)
+Nodes (119): Agave, CutPanel, GuiSection, PlotFrame, bytes, label, surfaces, Plotter (+111 more)
 
 ### Community 2 - "Species"
-Cohesion: 0.02
-Nodes (99): Array, Basis, ComplexMatrix, Species::FockFromCore(), ECP, Matrix, Species, auxis (+91 more)
+Cohesion: 0.01
+Nodes (96): Array, Basis, ComplexMatrix, ECP, Species, auxis, basis, basisname (+88 more)
 
 ### Community 3 - "OPT"
 Cohesion: 0.03
-Nodes (52): SetOpt(), OPT::Converged(), OPT::LastReason(), OPT::Move(), OPT::Stopped(), OPT, armijo, constraints (+44 more)
+Nodes (51): OPT::Converged(), OPT::LastReason(), OPT::Move(), OPT::Stopped(), OPT, armijo, constraints, current_max_force (+43 more)
 
 ### Community 4 - "GuiDriver.cpp"
 Cohesion: 0.25
 Nodes (12): Capture(), Clean(), Find(), FindItem(), FindTab(), GuiDriver::DumpUI(), GuiDriver::Run(), OpenCheckpoint() (+4 more)
 
 ### Community 5 - "Parameter.h"
-Cohesion: 0.14
-Nodes (12): GAPP::NumberOfHoles(), GAPP::NumberOfParticles(), GAPP, GAPP::GAPP(), last_cycles, last_dw, last_residual, last_z (+4 more)
+Cohesion: 0.06
+Nodes (33): Counts(), Csv, DeltaSCF, DeltaSCFRow, converged, cycles, e_final, e_initial (+25 more)
 
 ### Community 6 - "Gradient"
 Cohesion: 0.09
 Nodes (13): Gradient::BuildTermStatus(), Gradient::IsComplete(), Gradient::NuclearRepulsion(), Gradient::Refused(), Gradient, complete, gi, gradient (+5 more)
 
 ### Community 7 - "MD"
-Cohesion: 0.09
-Nodes (19): MD::Temperature(), MD, bath, coupling, dof, engine, first, g (+11 more)
+Cohesion: 0.08
+Nodes (20): MD::Kinetic(), MD::Temperature(), MD, bath, coupling, dof, engine, first (+12 more)
 
 ### Community 8 - "Symmetry"
 Cohesion: 0.07
@@ -367,7 +363,7 @@ Nodes (26): Basis, LOLOI, Matrix, Structure, Symmetry, distanceMatrix, gen, genn
 
 ### Community 9 - "WinSCF"
 Cohesion: 0.03
-Nodes (53): Agave, WinSCF::FlushView(), WinSCF::Go(), WinSCF::LoadedCheckpoint(), WinSCF::ResetForNewGeometry(), WinSCF::SaveResults(), WinSCF::Setup(), WinSCF::ShutdownWorker() (+45 more)
+Nodes (52): Agave, WinSCF::FlushView(), WinSCF::Go(), WinSCF::LoadedCheckpoint(), WinSCF::ResetForNewGeometry(), WinSCF::Setup(), WinSCF::ShutdownWorker(), WinSCF::Step() (+44 more)
 
 ### Community 11 - "Structure"
 Cohesion: 0.10
@@ -375,27 +371,27 @@ Nodes (4): Structure, atom, Symmetry::GASE(), AngstromToBohr()
 
 ### Community 12 - "WinRT"
 Cohesion: 0.04
-Nodes (43): Agave, WinRT::KickEdited(), WinRT::Missing(), WinRT::SaveField(), WinRT::SaveTrace(), WinRT::Signature(), WinRT::SyncField(), QM (+35 more)
+Nodes (42): Agave, WinRT::KickEdited(), WinRT::Missing(), WinRT::SaveField(), WinRT::Signature(), WinRT::SyncField(), QM, RtResults (+34 more)
 
 ### Community 13 - "ThermalOccupations"
-Cohesion: 0.07
-Nodes (19): SCF::Guess(), SCF::MerminEnabled(), SCF::MerminEnsembleName(), SCF::ParticleError(), Species, ThermalOccupations, chemical_potential, Ensemble (+11 more)
+Cohesion: 0.05
+Nodes (24): SCF::FinalMatrixDiagnosticsPass(), SCF::Guess(), SCF::MerminEnabled(), SCF::MerminEnsembleName(), SCF::MerminTemperature(), SCF::ParticleError(), Species, ThermalOccupations (+16 more)
 
 ### Community 14 - "WinQM"
 Cohesion: 0.06
 Nodes (36): Agave, GuiMD, QM, QTabWidget, System, WinADPT, WinAngular, WinFreq (+28 more)
 
 ### Community 15 - "Curve"
-Cohesion: 0.05
-Nodes (32): Curve, antialiased, brush, Curve::Curve(), Curve::HighlightPoint(), Curve::minimumSizeHint(), Curve::paintEvent(), pen (+24 more)
+Cohesion: 0.06
+Nodes (30): Curve, antialiased, brush, Curve::Curve(), Curve::HighlightPoint(), Curve::minimumSizeHint(), Curve::paintEvent(), pen (+22 more)
 
 ### Community 16 - "ComplexMatrix"
-Cohesion: 0.10
-Nodes (9): ComplexMatrix, dim_col, dim_row, ivalues, rvalues, LapackComplexImag(), LapackComplexReal(), MakeLapackComplex() (+1 more)
+Cohesion: 0.11
+Nodes (6): ComplexMatrix, dim_col, dim_row, ivalues, rvalues, Matrix
 
 ### Community 19 - "SCF::Step"
 Cohesion: 0.06
-Nodes (10): SCF::AufbauWarning(), SCF::ConfigureDIIS(), SCF::HalfFilledWarning(), SCF::MerminTemperature(), SCF::NewOccupations(), SCF::Retry(), SCF::SeekConvergence(), SCF::SmearNow() (+2 more)
+Nodes (8): SCF::AufbauWarning(), SCF::ConfigureDIIS(), SCF::HalfFilledWarning(), SCF::Retry(), SCF::SeekConvergence(), SCF::SmearNow(), SCF::Step(), SCF::CheckStability()
 
 ### Community 20 - "WinOPT"
 Cohesion: 0.06
@@ -403,31 +399,31 @@ Nodes (20): Agave, WinOPT::SaveResults(), WinOPT::SetGraphical(), WinOPT::Setup(
 
 ### Community 21 - "Species"
 Cohesion: 0.04
-Nodes (19): SCF::MaximumBlockResidualRMS(), SCF::WriteEnergyTermTimingReport(), SCF::WriteHydrogenReports(), AddCoulombBlock(), AddExchangeBlock(), Species::EnsureSchwarzBounds(), Species::NewMOs(), Species::SelfCoulombEnergy() (+11 more)
+Nodes (31): ADFT::EvaluateFittedCoulombEnergy(), ADFT::GlobalChargeCoefficients(), Gradient::EvaluateADFTAuxiliaryMetricDerivative(), Gradient::EvaluateHFFourCenterDerivative(), SCF::BuildFock(), SCF::NewOccupations(), SCF::WriteEnergyTermTimingReport(), AddCoulombBlock() (+23 more)
 
 ### Community 22 - "System"
 Cohesion: 0.02
 Nodes (43): Basis, Integrator, Matrix, Species, Structure, Symmetry, System, active_epc_functional (+35 more)
 
 ### Community 23 - "ADFT"
-Cohesion: 0.05
+Cohesion: 0.04
 Nodes (38): ADFT, ec, ec_pair, ec_same_species, epc_available, epc_energy, epc_functional_name, epc_species (+30 more)
 
 ### Community 24 - "Viewer.cpp"
-Cohesion: 0.06
-Nodes (21): width, Arrow(), Viewer::ChangeTags(), Viewer::DrawLegend(), Viewer::DrawMoments(), Viewer::FitToScene(), Viewer::initializeGL(), Viewer::keyPressEvent() (+13 more)
+Cohesion: 0.07
+Nodes (13): Arrow(), Viewer::DrawLegend(), Viewer::DrawMoments(), Viewer::keyPressEvent(), Viewer::mouseMoveEvent(), Viewer::mousePressEvent(), Viewer::mouseReleaseEvent(), Viewer::PickAtom() (+5 more)
 
 ### Community 25 - "MulticomponentDIIS"
-Cohesion: 0.05
-Nodes (25): BuildResidual(), MulticomponentDIIS::Enabled(), MulticomponentDIIS::HistorySize(), MulticomponentDIIS::LastCoefficients(), MulticomponentDIIS::LastConditionProxy(), MulticomponentDIIS::LastMaxCoefficient(), MulticomponentDIIS::LastStatus(), MulticomponentDIIS::Reset() (+17 more)
+Cohesion: 0.06
+Nodes (16): MulticomponentDIIS::Enabled(), MulticomponentDIIS::HistorySize(), MulticomponentDIIS::LastConditionProxy(), MulticomponentDIIS::LastMaxCoefficient(), MulticomponentDIIS::Reset(), MulticomponentDIIS, coefficient_limit_, current_cycle_ (+8 more)
 
 ### Community 26 - "PBC"
-Cohesion: 0.06
-Nodes (25): ComplexMatrix, PBC, A1, A2, A3, B1, B2, B3 (+17 more)
+Cohesion: 0.07
+Nodes (24): ComplexMatrix, PBC, A1, A2, A3, B1, B2, B3 (+16 more)
 
 ### Community 27 - "QM"
 Cohesion: 0.04
-Nodes (48): ADFT, ADPT, QM::PrepareForRT(), QM::PrepareForTDDFT(), MPPT, OPT, PBC, QM (+40 more)
+Nodes (49): ADFT, ADPT, QM::PrepareForADPT(), QM::PrepareForRT(), QM::PrepareForTDDFT(), MPPT, OPT, PBC (+41 more)
 
 ### Community 28 - "Lebedev.cpp"
 Cohesion: 0.13
@@ -435,18 +431,18 @@ Nodes (34): gen_oh(), ld0006(), ld0014(), ld0026(), ld0038(), ld0050(), ld0074()
 
 ### Community 29 - "fstream"
 Cohesion: 0.07
-Nodes (22): Hessian, asymmetry, dalpha, dipole_derivatives, dmu, e0, engine, evaluations (+14 more)
+Nodes (23): Hessian::Compute(), Hessian, asymmetry, dalpha, dipole_derivatives, dmu, e0, engine (+15 more)
 
 ### Community 30 - "WinGeo"
 Cohesion: 0.04
-Nodes (38): Agave, WinGeo::ShowSelection(), QAction, QCheckBox, QComboBox, QHideEvent, QLabel, QLineEdit (+30 more)
+Nodes (37): Agave, QAction, QCheckBox, QComboBox, QLabel, QLineEdit, QShowEvent, QToolButton (+29 more)
 
 ### Community 32 - "Reflow"
-Cohesion: 0.11
-Nodes (6): Create(), GuiReflow::Rewrap(), Reflow, ends, items, stretches
+Cohesion: 0.08
+Nodes (9): Reflow::Break(), Reflow::minimumSize(), Reflow::~Reflow(), Reflow::sizeHint(), GuiReflow::Rewrap(), Reflow, ends, items (+1 more)
 
 ### Community 33 - "Basis"
-Cohesion: 0.07
+Cohesion: 0.06
 Nodes (17): AgavePackagedBasisPath(), AgavePositronBasisPath(), Basis, mol, nco, nuclear_basis_hash, proton_template_hash, set (+9 more)
 
 ### Community 34 - "JobManager"
@@ -457,9 +453,9 @@ Nodes (84): JobManager, adpt_orbitals, adpt_polar, adpt_requested, adpt_spin, ad
 Cohesion: 0.07
 Nodes (10): RelaxedScan::Save(), RelaxedScan::Step(), RelaxedScan::Total(), RelaxedScan, axes, next_point, opt_settings, qm (+2 more)
 
-### Community 36 - ".ActiveSpinBlocks"
-Cohesion: 0.13
-Nodes (13): ADFT::EvaluateFittedCoulombEnergy(), ADFT::GlobalChargeCoefficients(), Gradient::EvaluateADFTAuxiliaryMetricDerivative(), Gradient::EvaluateHFFourCenterDerivative(), SCF::BuildFock(), BlockMaxAbs(), Species::ChargeIntegral(), Species::Energy() (+5 more)
+### Community 36 - "Observatory::Install"
+Cohesion: 0.11
+Nodes (20): ApplyTheme(), Badge(), Caption(), Card(), CycleChart::CycleChart(), ErrorLine(), Head(), InputBuilder::InputBuilder() (+12 more)
 
 ### Community 37 - "WinTDDFT"
 Cohesion: 0.05
@@ -467,39 +463,35 @@ Nodes (41): Agave, WinTDDFT::Join(), WinTDDFT::Save(), WinTDDFT::Stop(), GuiSect
 
 ### Community 38 - "TelemetryPanel"
 Cohesion: 0.02
-Nodes (82): TelemetryPanel::ResetMethods(), TelemetryPanel::ShowScf(), TelemetryPanel, adftBounds, adftCard, adftRun, angPage, angRows (+74 more)
+Nodes (81): TelemetryPanel::ResetMethods(), TelemetryPanel::ShowScf(), TelemetryPanel, adftBounds, adftCard, adftRun, angPage, angRows (+73 more)
 
 ### Community 39 - "FrameChrome.cpp"
 Cohesion: 0.13
 Nodes (6): Agave::Agave(), EdgesAt(), Filter, win, Install(), QMainWindow
 
-### Community 40 - "JobManager::Run"
-Cohesion: 0.06
-Nodes (11): JobManager::Run(), OPT::Theory(), SCF::FinalMatrixDiagnosticsPass(), SCF::MaximumElementCommutator(), TDDFT::Refusal(), Label(), SpinConstraint, FIXED_MAGNETIZATION (+3 more)
-
 ### Community 41 - "Shell"
 Cohesion: 0.07
-Nodes (18): Shell::EvaluateRadius(), Shell::PrintOut(), Shell::Radius(), Shell, cartesian_to_spherical, d, input_d, is_normalized (+10 more)
+Nodes (17): Shell::EvaluateRadius(), Shell::PrintOut(), Shell::Radius(), Shell, cartesian_to_spherical, input_d, is_normalized, l (+9 more)
 
 ### Community 42 - "WinProp"
 Cohesion: 0.03
-Nodes (60): Agave, WinProp::DefaultOrbitals(), WinProp::KeepBinding(), WinProp::RunMP2(), WinProp::StopEvaluate(), WinProp::UpdateEquation(), Curve, GuiSection (+52 more)
+Nodes (52): WinProp::CancelMP2(), WinProp::DefaultOrbitals(), WinProp::KeepBinding(), WinProp::StopEvaluate(), WinProp::SyncMP2FromModel(), WinProp::UpdateEquation(), WinProp, agv (+44 more)
 
-### Community 44 - ".PrepareForSCF"
-Cohesion: 0.18
-Nodes (6): Counts(), Csv, DeltaSCF, ProtonSpecies(), ReadCsv(), to_string_p()
+### Community 44 - ".ReadState"
+Cohesion: 0.07
+Nodes (5): BasisLibraryPath(), ReadExcited(), ResponseHeader(), JobManager::Load(), WinSCF::OpenTheoryDialog()
 
 ### Community 45 - "Grid.cpp"
-Cohesion: 0.11
-Nodes (8): Species, Grid, dstep, Grid::Grid(), npoint, revision, vertex, Structure
+Cohesion: 0.13
+Nodes (7): Grid, dstep, Grid::Grid(), npoint, revision, vertex, Structure
 
 ### Community 46 - "CFP"
-Cohesion: 0.07
-Nodes (25): CFP, basis, becke, bessel, cfpr, cfpw, current_potential, dca (+17 more)
+Cohesion: 0.06
+Nodes (32): Basis, Becke, Bessel, CFP, basis, becke, bessel, cfpr (+24 more)
 
 ### Community 48 - "Atom"
-Cohesion: 0.07
-Nodes (28): Atom, angle, Atom::Atom(), atomic_number, bond, dihedral, Atom::Distance(), Atom::GetColor() (+20 more)
+Cohesion: 0.13
+Nodes (21): Atom, angle, Atom::Atom(), atomic_number, bond, dihedral, Atom::Distance(), Atom::GetColor() (+13 more)
 
 ### Community 49 - "SumKDC"
 Cohesion: 0.08
@@ -511,11 +503,11 @@ Nodes (11): KDC, LCKDC, LCSumKDC, SQC, SQEO, SumKDC, SumSQC, index (+3 more)
 
 ### Community 51 - "SurfaceFieldKind"
 Cohesion: 0.05
-Nodes (39): Surface::FieldKind(), SurfaceFieldKind, FIELD_ALPHA_DENSITY, FIELD_ALPHA_RESPONSE_DENSITY, FIELD_BETA_DENSITY, FIELD_BETA_RESPONSE_DENSITY, FIELD_CONTACT, FIELD_COULOMB_POTENTIAL (+31 more)
+Nodes (38): SurfaceFieldKind, FIELD_ALPHA_DENSITY, FIELD_ALPHA_RESPONSE_DENSITY, FIELD_BETA_DENSITY, FIELD_BETA_RESPONSE_DENSITY, FIELD_CONTACT, FIELD_COULOMB_POTENTIAL, FIELD_DIFFERENCE_DENSITY (+30 more)
 
 ### Community 52 - "Surface"
-Cohesion: 0.04
-Nodes (26): Surface, cmap, color, color_field, color_field_name, field, grid, iso (+18 more)
+Cohesion: 0.05
+Nodes (28): Surface::FieldData(), Surface::IsSignedField(), Surface, cmap, color, color_field, color_field_name, field (+20 more)
 
 ### Community 53 - "Block"
 Cohesion: 0.09
@@ -527,15 +519,15 @@ Nodes (40): Arrow, add, alpha, from, to, Canvas, agv, all (+32 more)
 
 ### Community 55 - "WinSpecies"
 Cohesion: 0.05
-Nodes (29): WinSpecies::ApplyHydrogenSelection(), WinSpecies::ClearHydrogenSelection(), WinSpecies::CommitBasisText(), WinSpecies::Default(), WinSpecies::RefreshHydrogenCenters(), WinSpecies::SelectAllHydrogens(), WinSpecies::ShowBasis(), WinSpecies::SyncFromSystem() (+21 more)
+Nodes (27): WinSpecies::ApplyHydrogenSelection(), WinSpecies::ClearHydrogenSelection(), WinSpecies::RefreshHydrogenCenters(), WinSpecies::SelectAllHydrogens(), WinSpecies::ShowBasis(), WinSpecies::SyncFromSystem(), QCheckBox, QComboBox (+19 more)
 
 ### Community 56 - "SQO"
-Cohesion: 0.10
-Nodes (10): GM::GetSum(), SQO::SetAsMPV(), LCSumKDC, SQC, SQEO, SQO, sumsqc, weight (+2 more)
+Cohesion: 0.14
+Nodes (5): GM::GetSum(), SQO::SetAsMPV(), SQO, sumsqc, weight
 
 ### Community 57 - "Plotter"
-Cohesion: 0.03
-Nodes (41): main(), MoleculeBox(), Plotter::Clear(), Plotter::ClearFieldCache(), Plotter::CurrentPlotStyle(), Plotter::CurrentPlotType(), Plotter::DrawPlaneFrames(), Plotter::FieldCacheBytes() (+33 more)
+Cohesion: 0.04
+Nodes (43): Agave, Plotter::Clear(), Plotter::ClearFieldCache(), Plotter::CurrentPlotStyle(), Plotter::CurrentPlotType(), Plotter::DrawPlaneFrames(), Plotter::FieldCacheBytes(), Plotter::FramedPlanes() (+35 more)
 
 ### Community 58 - "Vector"
 Cohesion: 0.18
@@ -546,12 +538,12 @@ Cohesion: 0.10
 Nodes (18): ObservatoryHeader, agv, cycle, last, method, model, public, running (+10 more)
 
 ### Community 60 - "Matrix.h"
-Cohesion: 0.09
-Nodes (18): ADPT, alchemical, converged, electric_field, geometrical, keep_fukui, orbital_occupation, perturbation_label (+10 more)
+Cohesion: 0.05
+Nodes (36): ADPT, alchemical, converged, electric_field, geometrical, keep_fukui, orbital_occupation, perturbation_label (+28 more)
 
-### Community 61 - "map"
-Cohesion: 0.08
-Nodes (19): map, Agave, Grid, Surface, SurfaceFieldData, ClusterOptions, enabled, fractions (+11 more)
+### Community 61 - "WinFreq.h"
+Cohesion: 0.40
+Nodes (3): Agave, FreqRun, QM
 
 ### Community 62 - "Internals"
 Cohesion: 0.13
@@ -567,14 +559,14 @@ Nodes (24): MDAnalysis, conserved, element, first_step, frames, histogram, kinet
 
 ### Community 65 - "SCFWorker"
 Cohesion: 0.10
-Nodes (10): SCFWorker::WaitUntilIdle(), QM, SCFWorker, cancelled_through, pause_requested, public, qm, run_mutex (+2 more)
+Nodes (11): SCFWorker::WaitUntilIdle(), QM, SCFSnapshotPtr, SCFWorker, cancelled_through, pause_requested, public, qm (+3 more)
 
 ### Community 66 - ".Run"
-Cohesion: 0.09
-Nodes (28): T, Davidson(), Dot(), Eigen(), Expand(), Response, b, delta (+20 more)
+Cohesion: 0.13
+Nodes (19): T, Davidson(), Dot(), Eigen(), Expand(), Response, b, delta (+11 more)
 
 ### Community 68 - "CoordCanvas"
-Cohesion: 0.10
+Cohesion: 0.11
 Nodes (11): CoordCanvas, grid, Point, e, x, y, points, two (+3 more)
 
 ### Community 69 - "element"
@@ -590,16 +582,16 @@ Cohesion: 0.17
 Nodes (3): KD, KDC, kd
 
 ### Community 73 - "WinAngular"
-Cohesion: 0.05
-Nodes (34): WinAngular::Cancel(), WinAngular::Save(), WinAngular, agv, cancelButton, cancelRequested, convergence, deformation (+26 more)
+Cohesion: 0.04
+Nodes (43): Agave, WinAngular::Cancel(), QComboBox, QDoubleSpinBox, QLabel, QM, QProgressBar, QPushButton (+35 more)
 
 ### Community 74 - "DFT"
 Cohesion: 0.06
 Nodes (29): CFunctional, DFT::InitializeStorage(), DFT, becke, cfunctional, grid_config, GridConfig, angular (+21 more)
 
 ### Community 75 - "ECP.cpp"
-Cohesion: 0.16
-Nodes (6): ECP, angint, bastab, rint, slaa, slab
+Cohesion: 0.13
+Nodes (8): ECP, angint, bastab, ECP::ECP(), rint, slaa, slab, Species
 
 ### Community 76 - "LCSQC"
 Cohesion: 0.18
@@ -607,19 +599,19 @@ Nodes (12): LCSQC, LCSQC::AddLCSQC(), LCSQC::AddSQC(), LCSQC::Clear(), LCSQC::Co
 
 ### Community 77 - "Observatory.cpp"
 Cohesion: 0.08
-Nodes (28): ApplyTheme(), Badge(), Caption(), Card(), CycleChart::Describe(), CycleChart::CycleChart(), ErrorLine(), FillStability() (+20 more)
+Nodes (18): StateText(), GuiMD::Read(), CycleChart::Describe(), ObservatoryHeader::RefreshIdle(), TelemetryPanel::Alerts(), TelemetryPanel::Clear(), TelemetryPanel::OnOptReset(), TelemetryPanel::RedrawConvergence() (+10 more)
 
 ### Community 78 - "Propagator.cpp"
 Cohesion: 0.15
-Nodes (27): BuildPropagatorPlan(), Canonical(), Contains(), Expand(), Find(), HalfText(), MultipletList(), ParsePropagatorInput() (+19 more)
+Nodes (28): BuildPropagatorPlan(), Canonical(), Contains(), Expand(), Find(), HalfText(), MultipletList(), ParsePropagatorInput() (+20 more)
 
 ### Community 79 - "Integrator.cpp"
 Cohesion: 0.27
 Nodes (4): GammaCoulomb(), Integrator, Integrator::Integrator(), work
 
 ### Community 80 - "Plot"
-Cohesion: 0.09
-Nodes (15): Mark, label, x, Plot, cursor, log, marks, message (+7 more)
+Cohesion: 0.11
+Nodes (12): Plot, cursor, log, marks, message, series, x, xmax (+4 more)
 
 ### Community 81 - "PLCGM"
 Cohesion: 0.14
@@ -627,7 +619,7 @@ Nodes (7): GM, LCGM, LCSQC, LCSumKDC, PLCGM, kind, lcgm
 
 ### Community 82 - "RunData"
 Cohesion: 0.06
-Nodes (32): RunData, algebra_ok, amplitudes, amplitudes_truncated, audit, calculation_id, certified, channels (+24 more)
+Nodes (35): impl, cancel_requested, last, RunData, algebra_ok, amplitudes, amplitudes_truncated, audit (+27 more)
 
 ### Community 83 - "Equation.cpp"
 Cohesion: 0.28
@@ -637,9 +629,9 @@ Nodes (10): Block(), Caption(), Find(), Header(), Image(), Info(), Row, key (+2 
 Cohesion: 0.14
 Nodes (5): LCSumKDC, sumkdc, weight, SQC, SumKDC
 
-### Community 85 - "Viewer"
-Cohesion: 0.10
-Nodes (21): Viewer, alpha, delta, delta_origin, mu, origin, public, td (+13 more)
+### Community 85 - ".Report"
+Cohesion: 0.13
+Nodes (11): WinPlot::AdjustBox(), WinPlot::DescribePlane(), WinPlot::FillFrameAtoms(), WinPlot::FitBox(), WinPlot::FrameChanged(), WinPlot::LoadedCheckpoint(), WinPlot::ResetEndpoints(), WinPlot::ShowPlane() (+3 more)
 
 ### Community 86 - "Matrix"
 Cohesion: 0.07
@@ -647,7 +639,7 @@ Nodes (13): InverseCholesky(), InverseEVD(), InverseLU(), InverseQR(), InverseSV
 
 ### Community 87 - "Observatory.h"
 Cohesion: 0.04
-Nodes (40): Agave, Cells, CoordPlot, InputBuilder::SyncFromModel(), CycleChart, band, decades, has_reference (+32 more)
+Nodes (45): Agave, Cells, CoordPlot, InputBuilder::SyncFromModel(), SciField::Commit(), CycleChart, band, decades (+37 more)
 
 ### Community 88 - "LCGM"
 Cohesion: 0.13
@@ -665,28 +657,28 @@ Nodes (6): Tag, label, number_of_excitations, order, Tag::Tag(), type
 Cohesion: 0.15
 Nodes (10): EnergyGradient, dipole, energy, failure, gradient, gradient_complete, ok, polar (+2 more)
 
-### Community 92 - "PeriodicFamilyId"
-Cohesion: 0.17
-Nodes (12): PeriodicFamilyId, PF_ACTINIDE, PF_ALKALI, PF_ALKALINE, PF_COUNT, PF_HALOGEN, PF_LANTHANIDE, PF_METALLOID (+4 more)
+### Community 92 - ".OneParticleMatrix"
+Cohesion: 0.12
+Nodes (6): Gradient::EvaluateADFTThreeCenterDerivative(), SCF::MaximumBlockResidualRMS(), SCF::MaximumElementCommutator(), SCF::WriteHydrogenReports(), Species::EvaluateDipoleMatrices(), TransformedOneBody()
 
 ### Community 93 - "Evaluator.cpp"
-Cohesion: 0.19
+Cohesion: 0.18
 Nodes (16): GetBasis(), GetBasisBatch(), GetBasisDerivatives(), GetChargeDensity(), GetChargeDensityDerivatives(), GetDensityLike(), GetDensityLikeDerivatives(), GetFukui() (+8 more)
 
 ### Community 94 - "GuiMD"
-Cohesion: 0.06
-Nodes (29): GuiMD::Refresh(), GuiMD::Running(), GuiMD, agv, atoms, bandState, bandWhy, base (+21 more)
+Cohesion: 0.05
+Nodes (30): GuiMD::Refresh(), GuiMD::Running(), GuiMD, agv, atoms, bandState, bandWhy, base (+22 more)
 
 ### Community 95 - "main.cpp"
 Cohesion: 0.05
-Nodes (21): Model, QM, System, Viewer, WinGeo, WinPlot, WinQM, QGridLayout (+13 more)
+Nodes (23): Model, Viewer, WinGeo, WinPlot, WinQM, Fixed, method, name (+15 more)
 
 ### Community 96 - "OptSnapshot"
 Cohesion: 0.09
 Nodes (20): OptSnapshot, axes, converged, cycle, done, energy, max_disp, max_force (+12 more)
 
 ### Community 97 - "RtResults"
-Cohesion: 0.06
+Cohesion: 0.07
 Nodes (29): RtChart, Series, color, name, x, y, xName, RtResults (+21 more)
 
 ### Community 98 - "SpinCSF.cpp"
@@ -695,18 +687,18 @@ Nodes (21): Expansion, SpinCSF::Apply(), SpinCSF::Build(), SpinCSF::Determinants
 
 ### Community 99 - "Lex"
 Cohesion: 0.17
-Nodes (18): B(), Find(), Fold(), InputKeywords(), IsNumber(), Lex(), Put(), Reader (+10 more)
+Nodes (17): B(), Find(), Fold(), InputKeywords(), IsNumber(), Lex(), Put(), Reader (+9 more)
 
 ### Community 100 - "PlotLayer"
-Cohesion: 0.09
-Nodes (22): PlotLayer, autoscale, channel, cmap, color, field, initial, iso (+14 more)
+Cohesion: 0.08
+Nodes (23): WinPlot::CutLayer(), PlotLayer, autoscale, channel, cmap, color, field, initial (+15 more)
 
 ### Community 101 - "Array"
 Cohesion: 0.13
-Nodes (17): ADPT::x1Toz1(), Array, Array::Add(), Array::Array(), Array::Copy(), dim, Array::Fill(), Array::Scale() (+9 more)
+Nodes (16): Array, Array::Add(), Array::Array(), Array::Copy(), dim, Array::Fill(), Array::Scale(), Array::SetValue() (+8 more)
 
 ### Community 102 - "PropagatorFock.cpp"
-Cohesion: 0.09
+Cohesion: 0.08
 Nodes (28): PropagatorPlan, proton_orbitals, routes, states, Choose(), FockColumn(), FockExpansion(), FockKet (+20 more)
 
 ### Community 103 - "FitOnResize"
@@ -714,11 +706,11 @@ Cohesion: 0.33
 Nodes (3): FitOnResize, fit, TableFit
 
 ### Community 104 - "Agave"
-Cohesion: 0.07
-Nodes (19): Agave, input_file, program_name, qm, status, sys, FileActions(), WinGeo::RedoGeometry() (+11 more)
+Cohesion: 0.15
+Nodes (10): Agave, input_file, program_name, qm, status, sys, QM, System (+2 more)
 
 ### Community 105 - "Set"
-Cohesion: 0.10
+Cohesion: 0.08
 Nodes (8): Set, basname, elname, is_neighbor, ll, nco, shell, ul
 
 ### Community 106 - "Compute"
@@ -726,28 +718,28 @@ Cohesion: 0.21
 Nodes (11): WritePropagatorRoutes(), PoleShift(), PropagatorPartial, PropagatorStage, Compute(), EtaScan(), Publish(), RunPropagator() (+3 more)
 
 ### Community 107 - "StaticReport"
-Cohesion: 0.14
-Nodes (13): StaticObservable, error, name, status, tol, unit, value, StaticReport (+5 more)
+Cohesion: 0.08
+Nodes (27): StaticObservable, error, name, status, tol, unit, value, StaticOrbitalRow (+19 more)
 
-### Community 109 - ".RunInternal"
+### Community 109 - "vector"
 Cohesion: 0.11
-Nodes (21): AuditSectorSums(), BuildSpinDiagnostics(), DetermineFrozenCore(), FinalizeDiagnostics(), FrozenCoreForZ(), GapProxy(), MPPT::MPPT(), OccupationsAreIntegral() (+13 more)
+Nodes (18): BuildSpinDiagnostics(), FlattenShells(), IntegralBlock, v, SemiCanonicalize(), SemiGuard, Saved, c (+10 more)
 
 ### Community 110 - "MD.cpp"
-Cohesion: 0.17
-Nodes (3): MD::Kinetic(), MD::MD(), RunMD()
+Cohesion: 0.16
+Nodes (3): MD::RemoveMomenta(), MD::MD(), RunMD()
 
 ### Community 111 - "MP2Snapshot"
 Cohesion: 0.10
 Nodes (21): MP2Snapshot, audit_pass, below_warning, cancelled, certified, completed, correlation, done (+13 more)
 
 ### Community 112 - "Harmonic.cpp"
-Cohesion: 0.24
+Cohesion: 0.22
 Nodes (7): Harmonic, ctostm, ptostm, stoctm, DoubleFactorial(), Factorial(), Noverk()
 
-### Community 113 - ".RebuildLayers"
-Cohesion: 0.15
-Nodes (4): WinPlot::FitBox(), WinPlot::NewRun(), FrameLattice(), MoleculeBox()
+### Community 113 - "main"
+Cohesion: 0.09
+Nodes (20): main(), MoleculeBox(), Viewer, alpha, delta, delta_origin, mu, origin (+12 more)
 
 ### Community 114 - "Vibrations"
 Cohesion: 0.10
@@ -757,37 +749,37 @@ Nodes (15): q_dummy(), Vibrations, depol_p, depol_u, failure, frequency, intensi
 Cohesion: 0.20
 Nodes (3): LOI, LOLOI, loi
 
-### Community 117 - "DeltaSCFRow"
-Cohesion: 0.12
-Nodes (16): DeltaSCFRow, converged, cycles, e_final, e_initial, m_final, m_initial, mp2 (+8 more)
+### Community 117 - "LehmannResult"
+Cohesion: 0.11
+Nodes (19): LehmannResult, basis_functions, covariant_sum_rule_error, dropped, hamiltonian_asymmetry, max_pole_error, max_residual, max_s2_variance (+11 more)
 
-### Community 118 - "WinTDDFT::Compute"
+### Community 118 - "WinSpecies.cpp"
 Cohesion: 0.15
-Nodes (6): QM, System, TDDFT, qm, sys, WinTDDFT::Compute()
+Nodes (5): Agave, FileActions(), QMenu, WinSpecies::SyncMultiplet(), MultipletName()
 
 ### Community 119 - "vector"
 Cohesion: 0.12
-Nodes (15): MP2Diagnostics, audit_pass, below_warning, certified, completed, correlation, energy, max_amplitude (+7 more)
+Nodes (16): MPPT::LastDiagnostics(), MP2Diagnostics, audit_pass, below_warning, certified, completed, correlation, energy (+8 more)
 
 ### Community 120 - "WinPlot.cpp"
-Cohesion: 0.10
-Nodes (41): ColourSpeciesForField(), WinPlot::AddLayer(), WinPlot::AskImage(), WinPlot::ChangeColourMap(), WinPlot::ChooseCut(), WinPlot::CurrentField(), WinPlot::CutLayer(), WinPlot::DensityChannel() (+33 more)
+Cohesion: 0.08
+Nodes (38): ColourSpeciesForField(), WinPlot::AskImage(), WinPlot::CurrentField(), WinPlot::DensityChannel(), WinPlot::DescribeFields(), WinPlot::DescribeFrames(), WinPlot::DescribeLayers(), WinPlot::DescribeResponse() (+30 more)
 
 ### Community 121 - "Create"
-Cohesion: 0.38
-Nodes (5): Create(), FoldOf(), Idle(), Label(), Save()
+Cohesion: 0.31
+Nodes (7): Create(), FoldOf(), Idle(), Label(), Save(), Set(), Sync()
 
 ### Community 122 - "CritState"
-Cohesion: 0.08
-Nodes (19): Criterion, adft_only, key, name, CriterionApplies(), CritState, CRIT_CERTIFIED, CRIT_INFO (+11 more)
+Cohesion: 0.09
+Nodes (18): Criterion, adft_only, key, name, CriterionApplies(), CritState, CRIT_CERTIFIED, CRIT_INFO (+10 more)
 
 ### Community 123 - "Viewer.h"
 Cohesion: 0.17
 Nodes (8): Agave, AtomVisible(), Plotter, SelectedAtoms(), SetSelection(), System, Viewer::DrawStrings(), wheelEvent
 
-### Community 124 - "Surface::Compute"
-Cohesion: 0.12
-Nodes (8): Surface::BuildFukui(), Surface::BuildInducedDensity(), Surface::BuildPairField(), Surface::CacheKey(), Surface::Compute(), Surface::IsNonNegativeField(), Filled(), HasDensity()
+### Community 124 - "Surface"
+Cohesion: 0.06
+Nodes (15): d, Surface::BuildFukui(), Surface::BuildInducedDensity(), Surface::BuildLocalPotential(), Surface::BuildPairField(), Surface::CacheKey(), Surface::Compute(), Surface::FieldKind() (+7 more)
 
 ### Community 125 - "AmplitudeRow"
 Cohesion: 0.11
@@ -803,39 +795,39 @@ Nodes (45): SCFSnapshot, Block, dp, name, block_residual, species, blocks, conve
 
 ### Community 128 - "Drift"
 Cohesion: 0.25
-Nodes (8): Drift, def, edit, key, limit, state, value, QLabel
+Nodes (8): Drift, def, edit, key, limit, state, value, QLineEdit
 
 ### Community 129 - "SQEO"
-Cohesion: 0.23
+Cohesion: 0.20
 Nodes (6): SQEO, id, set, SQEO::SQEO(), tqp, type
 
 ### Community 130 - "PropagatorLehmann.cpp"
 Cohesion: 0.09
-Nodes (39): Act(), AOShellsCoverBasis(), BuildSector(), CanonicalOrthogonalization(), Dot(), Key, LehmannTolerances, hermiticity (+31 more)
+Nodes (38): Act(), AOShellsCoverBasis(), BuildSector(), CanonicalOrthogonalization(), Dot(), Key, LehmannTolerances, hermiticity (+30 more)
 
 ### Community 131 - "GuiInput.cpp"
-Cohesion: 0.16
-Nodes (31): ApplyMany(), ApplyOpt(), Check(), CheckSemantics(), CheckSyntax(), Current(), CurrentText(), Dir() (+23 more)
+Cohesion: 0.15
+Nodes (28): ApplyMany(), ApplyOpt(), Check(), CheckSemantics(), CheckSyntax(), Dir(), EditBlock(), First() (+20 more)
 
 ### Community 132 - "TdResults"
-Cohesion: 0.07
-Nodes (24): TdResults, axis, chart, checks, gamma, ionization, it, list (+16 more)
+Cohesion: 0.08
+Nodes (17): TdResults, axis, chart, checks, gamma, ionization, it, list (+9 more)
 
 ### Community 133 - "KD"
-Cohesion: 0.23
+Cohesion: 0.24
 Nodes (4): KD, a, b, KD::KD()
 
 ### Community 134 - "vector"
 Cohesion: 0.08
-Nodes (32): Integrator, Matrix, Set, Structure, Structure, QM, Basis, QM (+24 more)
+Nodes (29): Integrator, Matrix, Set, Structure, Structure, QM, Basis, QM (+21 more)
 
 ### Community 135 - "Parameter.h"
-Cohesion: 0.10
-Nodes (13): Array, System, Engine, Set, Shell, Basis, Integrator, Matrix (+5 more)
+Cohesion: 0.07
+Nodes (22): Array, System, Engine, QM, System, QM, System, Basis (+14 more)
 
-### Community 136 - "WinPlot::WinPlot"
-Cohesion: 0.17
-Nodes (3): WinPlot::RefreshFields(), QColor, WinPlot::WinPlot()
+### Community 136 - "CutPanel"
+Cohesion: 0.15
+Nodes (14): CutPanel, canvas, close, contours, cursor, percentiles, plane, position (+6 more)
 
 ### Community 137 - "EPCFunctional.cpp"
 Cohesion: 0.12
@@ -865,49 +857,53 @@ Nodes (4): KDC, LCKDC, kdc, weight
 Cohesion: 0.06
 Nodes (28): JobManager::JobManager(), MDSettings, a1, a2, chain, dispersion, drift_fail, drift_min_ps (+20 more)
 
+### Community 144 - "OPT.h"
+Cohesion: 0.22
+Nodes (11): Gradient, Internals, QM, Spin, System, Matrix, MulticomponentDIIS, QM (+3 more)
+
 ### Community 146 - ".PrepareForSCF"
 Cohesion: 0.16
 Nodes (5): System::QuantumHydrogenOwners(), ExistingFile(), FindAuxiliaryLibrary(), SiblingFile(), System::System()
 
 ### Community 147 - "IRC.cpp"
-Cohesion: 0.37
+Cohesion: 0.42
 Nodes (15): Apply(), Block(), Complement(), cosine(), dot(), Down(), Internal(), LevenbergStep() (+7 more)
 
 ### Community 148 - ".PrepareForSCF"
-Cohesion: 0.13
+Cohesion: 0.17
 Nodes (11): ExcitedStates, c, dipole, nbas, no, nv, revision, run (+3 more)
 
 ### Community 149 - "RunArchive"
-Cohesion: 0.10
-Nodes (14): Blob(), BlockCycle(), RunArchive, blocks, initial_state, model, opt_cycle, optimizing (+6 more)
+Cohesion: 0.11
+Nodes (13): Blob(), RunArchive, blocks, initial_state, model, opt_cycle, optimizing, recording (+5 more)
 
 ### Community 150 - "SurfaceFieldData"
-Cohesion: 0.13
-Nodes (14): SurfaceFieldData, error, evaluation_seconds, grid_revision, gx, gy, gz, integral (+6 more)
+Cohesion: 0.10
+Nodes (18): Basis, Grid, Matrix, SurfaceFieldData, error, evaluation_seconds, grid_revision, gx (+10 more)
 
 ### Community 152 - "WinFreq"
 Cohesion: 0.05
-Nodes (29): Agave, WinFreq::Join(), WinFreq::Stop(), FreqRun, QM, WinFreq, agv, cancel (+21 more)
+Nodes (26): WinFreq::Join(), WinFreq::Stop(), WinFreq, agv, cancel, fixBox, forceBox, fwhmBox (+18 more)
 
 ### Community 153 - "SE.cpp"
-Cohesion: 0.10
+Cohesion: 0.11
 Nodes (12): LCPLCGM::Clear(), LCPLCGM::Print(), LCPLCGM, plcgm, weight, PLCGM, SE::BuildPLCGMs(), LCPLCGM (+4 more)
 
 ### Community 154 - "Panel"
 Cohesion: 0.07
 Nodes (21): Panel, agv, body, cancel, choices, editors, enable, fock (+13 more)
 
-### Community 155 - "Group"
-Cohesion: 0.29
-Nodes (7): Group, Acceleration, Certification, Convergence, GMatrix, Limits, Method
+### Community 155 - "GuiCriteria.h"
+Cohesion: 0.10
+Nodes (15): QM, Agave, Group, Acceleration, Certification, Convergence, GMatrix, Limits (+7 more)
 
 ### Community 156 - "Cells"
 Cohesion: 0.10
-Nodes (12): Agave, Cells, agv, changed, items, locked, panel, readOnly (+4 more)
+Nodes (10): Cells, agv, changed, items, locked, panel, readOnly, used (+2 more)
 
 ### Community 157 - ".ReadState"
-Cohesion: 0.11
-Nodes (27): BasisLibraryPath(), BasisRecord, atomic_number, name, shell, type, Checkpoint, CollectBasisRecords() (+19 more)
+Cohesion: 0.07
+Nodes (29): BasisRecord, atomic_number, name, shell, type, Checkpoint, CollectBasisRecords(), EmbeddedContains() (+21 more)
 
 ### Community 158 - "RouteDefinition"
 Cohesion: 0.10
@@ -917,16 +913,16 @@ Nodes (19): RouteDefinition, enabled, equivalent_route, final_nalpha, final_nbet
 Cohesion: 0.35
 Nodes (5): SpinNumberMap(), SpinWordMap(), TypeNumberMap(), TypeWordMap(), UpperAscii()
 
-### Community 160 - "ConceptualSet"
-Cohesion: 0.10
-Nodes (17): ConceptualSet, A, delta_ok, e_minus, e_plus, energy, eps_homo, eps_lumo (+9 more)
+### Community 160 - "WinElement"
+Cohesion: 0.17
+Nodes (7): QToolButton, WinElement, element, public, selected_element, WinElement::WinElement(), QGridLayout
 
 ### Community 164 - "iostream"
-Cohesion: 0.07
-Nodes (18): ADPT::ADPT(), QMEngine::QMEngine(), Hessian::Hessian(), Species, OPT::OPT(), Clock, QM::QM(), RelaxedScan::RelaxedScan() (+10 more)
+Cohesion: 0.06
+Nodes (14): ADPT::ADPT(), Basis::Basis(), CFP::CFP(), QMEngine::QMEngine(), Hessian::Hessian(), OPT::OPT(), PII::PII(), Clock (+6 more)
 
 ### Community 165 - "ModelHessian.cpp"
-Cohesion: 0.26
+Cohesion: 0.25
 Nodes (10): Distance(), HessianModel, Baker, Fischer, Lindh, Unity, ModelForceConstants(), ModelHessian() (+2 more)
 
 ### Community 166 - "AuditRow"
@@ -934,12 +930,12 @@ Cohesion: 0.33
 Nodes (6): AuditRow, count_mismatch, counting_error, pass, sector, sector_sum_error
 
 ### Community 168 - "MPPT.cpp"
-Cohesion: 0.07
-Nodes (20): MPPT::CancellationRequested(), MPPT::Enabled(), MPPT::LastDiagnostics(), MPPT::LastEnergy(), MPPT::LastRoute(), MPPT::LastRunCertified(), MPPT::LastRunCompleted(), MPPT::LastStatus() (+12 more)
+Cohesion: 0.05
+Nodes (22): AuditSectorSums(), MPPT::CancellationRequested(), MPPT::Enabled(), MPPT::LastEnergy(), MPPT::LastRoute(), MPPT::LastRunCertified(), MPPT::LastRunCompleted(), MPPT::LastStatus() (+14 more)
 
 ### Community 169 - "Engine"
-Cohesion: 0.17
-Nodes (5): Engine, terms, want_dipole, want_polar, Hessian::Compute()
+Cohesion: 0.25
+Nodes (4): Engine, terms, want_dipole, want_polar
 
 ### Community 170 - "Cells::Item"
 Cohesion: 0.13
@@ -958,16 +954,20 @@ Cohesion: 0.04
 Nodes (34): Agave, WinADPT::Finish(), WinADPT::Join(), WinADPT::ShowStage(), WinADPT::Stop(), QM, WinADPT, after (+26 more)
 
 ### Community 175 - ".Natom"
-Cohesion: 0.14
-Nodes (12): SelectedQuantumHydrogens(), WinGeo::AddAtomStart(), WinGeo::Busy(), WinGeo::CancelSelection(), WinGeo::ChangeCoordinates(), WinGeo::ChangeUnits(), WinGeo::DeleteAtom(), WinGeo::ExportBatchInput() (+4 more)
+Cohesion: 0.10
+Nodes (15): SelectedQuantumHydrogens(), WinGeo::AddAtomStart(), WinGeo::Busy(), WinGeo::CancelSelection(), WinGeo::ChangeCoordinates(), WinGeo::ChangeUnits(), WinGeo::DeleteAtom(), WinGeo::ExportBatchInput() (+7 more)
 
 ### Community 176 - "BohrToAngstrom"
 Cohesion: 0.16
-Nodes (6): BohrToAngstrom(), DegreeToRadian(), RadianToDegree(), WinGeo::FixSelection(), WinGeo::RefreshAxes(), WinOPT::WinOPT()
+Nodes (8): BohrToAngstrom(), DegreeToRadian(), RadianToDegree(), WinGeo::FixSelection(), WinGeo::RefreshAxes(), WinGeo::ScanSelection(), WinGeo::Update(), WinOPT::WinOPT()
 
-### Community 179 - "GuiReflow.cpp"
+### Community 178 - "Field"
 Cohesion: 0.14
-Nodes (4): Reflow::Break(), Reflow::minimumSize(), Reflow::~Reflow(), Reflow::sizeHint()
+Nodes (6): AllBasisScope, saved, Field, g, scopes, species
+
+### Community 179 - "Snapshot"
+Cohesion: 0.15
+Nodes (8): Agave, Snapshot, atoms, axes, freqFix, keys, origin, quantum
 
 ### Community 183 - "MP2Configuration"
 Cohesion: 0.12
@@ -975,27 +975,31 @@ Nodes (17): MP2Configuration, amplitude_export_threshold, amplitude_nonperturbat
 
 ### Community 186 - "Agave.cpp"
 Cohesion: 0.09
-Nodes (7): Agave::OpenInputFile(), Agave::ReadFile(), Agave, QMenu, FitTabs(), WinProp::AddAngular(), WinQM::SetPBC()
+Nodes (4): Agave::OpenInputFile(), Agave::ReadFile(), WinQM::SetPBC(), WinQM::WinQM()
 
 ### Community 188 - "GM"
-Cohesion: 0.19
+Cohesion: 0.17
 Nodes (12): GM, GM::Copy(), GM::Kind(), GM::LeftOrder(), GM::Order(), order_left, order_right, GM::Print() (+4 more)
 
-### Community 189 - ".OneParticleMatrix"
-Cohesion: 0.10
-Nodes (5): Gradient::EvaluateADFTThreeCenterDerivative(), RTADFT::RestoreReference(), RTADFT::StoreReference(), Species::EvaluateDipoleMatrices(), Symmetry::InerceMatrix()
+### Community 189 - "Matrix"
+Cohesion: 0.18
+Nodes (3): WriteMatrix(), RTADFT::RestoreReference(), RTADFT::StoreReference()
+
+### Community 190 - ".Multiply"
+Cohesion: 0.12
+Nodes (5): ResponseEigenvalue(), Bessel::Bessel(), Matrix::Matrix(), Symmetry::InerceMatrix(), System::FittingMatrix()
 
 ### Community 191 - "Symmetry.cpp"
-Cohesion: 0.28
+Cohesion: 0.23
 Nodes (4): Symmetry::HasI(), Symmetry::PointGroup(), mulliken, Symmetry::Symmetry()
 
 ### Community 194 - "SCF.cpp"
-Cohesion: 0.03
-Nodes (43): JobManager::Load(), CopyTextFile(), SCF::ClearWorkingFockHistory(), SCF::Converged(), SCF::Cycle(), SCF::DensityError(), SCF::DensityHistory(), SCF::DensityTolerance() (+35 more)
+Cohesion: 0.04
+Nodes (43): CopyTextFile(), SCF::ClearWorkingFockHistory(), SCF::Converged(), SCF::Cycle(), SCF::DensityError(), SCF::DensityHistory(), SCF::DensityTolerance(), SCF::DIISEnabled() (+35 more)
 
 ### Community 197 - "string"
-Cohesion: 0.18
-Nodes (21): AddPair(), AddSingles(), CrossSpecies(), DistinguishableChannel(), ExcitationText(), ExportAmplitude(), Flags(), FlattenShells() (+13 more)
+Cohesion: 0.17
+Nodes (23): AddPair(), AddSingles(), CrossSpecies(), DistinguishableChannel(), ExcitationText(), ExportAmplitude(), Flags(), IntegralMatrix() (+15 more)
 
 ### Community 199 - "DispersionD3"
 Cohesion: 0.06
@@ -1026,24 +1030,28 @@ Cohesion: 0.20
 Nodes (6): Color(), Sheet(), Token, dark, light, name
 
 ### Community 209 - "WinProp::Evaluate"
-Cohesion: 0.11
+Cohesion: 0.12
 Nodes (3): WinProp::Evaluate(), WinProp::SyncSelectors(), WinProp::WinProp()
 
-### Community 214 - "StaticOrbitalRow"
-Cohesion: 0.14
-Nodes (14): StaticOrbitalRow, bad, base, beyond, block, energy, error, first (+6 more)
+### Community 210 - "Bessel"
+Cohesion: 0.28
+Nodes (4): Bessel, nztab, SKMSTab, Matrix
+
+### Community 214 - "WinProp.h"
+Cohesion: 0.17
+Nodes (9): Agave, Curve, GuiSection, QLabel, QM, QPushButton, QSpinBox, QTableWidget (+1 more)
 
 ### Community 215 - "WinGeo::RefreshPalette"
-Cohesion: 0.11
-Nodes (10): PeriodicCell(), PeriodicFamily(), PeriodicName(), PeriodicSymbol(), AtomDrawIcon(), WinGeo::RefreshPalette(), WinGeo::Update(), LineIcon() (+2 more)
+Cohesion: 0.08
+Nodes (21): PeriodicCell(), PeriodicFamily(), PeriodicFamilyId, PF_ACTINIDE, PF_ALKALI, PF_ALKALINE, PF_COUNT, PF_HALOGEN (+13 more)
 
 ### Community 216 - "RTADFT"
-Cohesion: 0.05
-Nodes (30): RTADFT::Setup(), RTADFT::Step(), RTADFT, energy_tolerance, field_amplitude, field_coupling_energy, field_free_energy, field_type (+22 more)
+Cohesion: 0.06
+Nodes (27): RTADFT::Setup(), RTADFT::Step(), RTADFT, energy_tolerance, field_amplitude, field_coupling_energy, field_free_energy, field_type (+19 more)
 
 ### Community 217 - "ClusterResult"
-Cohesion: 0.15
-Nodes (12): ClusterResult, box, error, main, mass, mesh, nprotons, origin (+4 more)
+Cohesion: 0.04
+Nodes (47): Acc, peak, peak_index, q, r, rr, ClusterOptions, enabled (+39 more)
 
 ### Community 218 - "IRCSettings"
 Cohesion: 0.17
@@ -1057,65 +1065,49 @@ Nodes (3): WinRT::Propagate(), WinRT::Step(), WinRT::Stop()
 Cohesion: 0.12
 Nodes (10): NoseHoover::Energy(), NoseHoover, dof, heat, kT, length, omega, Q (+2 more)
 
-### Community 221 - "LehmannState"
-Cohesion: 0.17
-Nodes (12): LehmannState, eigenvalue, energy, nalpha, nbeta, rayleigh, residual, root (+4 more)
-
-### Community 222 - ".tr"
-Cohesion: 0.12
-Nodes (10): StateText(), GuiMD::Read(), ObservatoryHeader::RefreshIdle(), TelemetryPanel::Clear(), TelemetryPanel::OnOptReset(), TelemetryPanel::RedrawConvergence(), Repolish(), scfBand (+2 more)
-
 ### Community 223 - "FreqRun"
 Cohesion: 0.13
 Nodes (11): FreqRun, attempt, engine, failure, fixed, good, hs, retry (+3 more)
 
 ### Community 224 - "Model"
-Cohesion: 0.13
-Nodes (11): Agave, Atom, Model, agv, crs, drawmol, Model::Model(), mol (+3 more)
+Cohesion: 0.16
+Nodes (10): Agave, Atom, Model, agv, crs, drawmol, mol, q (+2 more)
 
 ### Community 225 - "string"
-Cohesion: 0.21
-Nodes (10): system, CopyFile(), Exists(), Notable(), Number(), Quote(), Safe(), Split() (+2 more)
+Cohesion: 0.16
+Nodes (12): Belongs(), BlockCycle(), CopyFile(), Exists(), HasColumn(), Notable(), Number(), Quote() (+4 more)
 
 ### Community 226 - "GeometryFrame"
 Cohesion: 0.17
 Nodes (11): GeometryFrame, accepted, achieved, cycle, energy, opt_converged, reason, scan_point (+3 more)
 
-### Community 227 - "Surface::BuildLocalPotential"
+### Community 227 - "TDOptions"
 Cohesion: 0.20
-Nodes (5): Surface::BuildLocalPotential(), Surface::FinalizeField(), ExternalPotentialAtPoint(), FittedCoulombPotentialOnGrid(), Surface::Surface()
+Nodes (9): TDOptions, alpha_tol, max_iter, nstates, ortho_tol, progress, tda, tolerance (+1 more)
 
-### Community 228 - "GuiRadial.cpp"
-Cohesion: 0.12
-Nodes (16): At(), Describe(), Rows(), Series, name, style, tone, y (+8 more)
+### Community 228 - "QWidget"
+Cohesion: 0.31
+Nodes (5): At(), Create(), Describe(), Rows(), Show()
 
 ### Community 230 - "QMEngine"
-Cohesion: 0.14
+Cohesion: 0.12
 Nodes (7): QMEngine::LastSCFCycles(), QMEngine::Natom(), QMEngine, input_residual, qm, stale, warm_start
 
 ### Community 231 - "GridResults"
-Cohesion: 0.12
-Nodes (12): AnalysisGrid, GridResults, angular, cancelled, l2, orbitals, radial, tang (+4 more)
+Cohesion: 0.10
+Nodes (13): AllBasisScope, saved, GridResults, angular, cancelled, l2, orbitals, radial (+5 more)
 
-### Community 232 - "WinAngular.h"
-Cohesion: 0.17
-Nodes (10): Agave, QComboBox, QDoubleSpinBox, QLabel, QM, QProgressBar, QPushButton, QTimer (+2 more)
-
-### Community 233 - "ClusterRegion"
-Cohesion: 0.18
-Nodes (11): ClusterRegion, basin_charge, basin_distance, centroid, charge, dipole, distance, peak (+3 more)
-
-### Community 234 - "RunIRC"
-Cohesion: 0.20
-Nodes (6): Path, engine, error, h, sm, RunIRC()
+### Community 232 - "Vector"
+Cohesion: 0.22
+Nodes (6): QM, LCSumKDC, SQC, SQEO, SumSQC, Tag
 
 ### Community 236 - "CoordPlot"
-Cohesion: 0.17
+Cohesion: 0.14
 Nodes (6): CoordPlot, canvas, edit, filled, scanning, steps
 
-### Community 237 - "CFP.h"
-Cohesion: 0.39
-Nodes (7): Basis, Becke, Bessel, Harmonic, Matrix, Shell, Species
+### Community 237 - "AutoViewRange"
+Cohesion: 0.25
+Nodes (7): AutoViewRange, high, low, negative, positive, valid, SuggestView()
 
 ### Community 238 - "DenominatorRow"
 Cohesion: 0.17
@@ -1125,9 +1117,9 @@ Nodes (11): DenominatorRow, amplitude_norm, count_below_ten_warning, count_below
 Cohesion: 0.17
 Nodes (11): PairRow, channel, energy, model, occupied_a, occupied_b, sector, species_a (+3 more)
 
-### Community 242 - "SciField"
-Cohesion: 0.25
-Nodes (5): SciField::Commit(), SciField, hi, lo, public
+### Community 242 - "Evaluator.h"
+Cohesion: 0.43
+Nodes (6): Basis, Matrix, Set, Species, Spin, System
 
 ### Community 243 - "CFunctional.cpp"
 Cohesion: 0.34
@@ -1145,20 +1137,20 @@ Nodes (5): EquationImage, mask, natural, tinted, tintedLight
 Cohesion: 0.15
 Nodes (6): WinFreq::SaveImage(), SpectrumView, freq, fwhm, inten, public
 
-### Community 247 - ".LoadSelectors"
+### Community 247 - "WinPlot::UpdateCut"
 Cohesion: 0.12
-Nodes (12): AutoViewRange, high, low, negative, positive, valid, SuggestView(), WinPlot::BuildPlot() (+4 more)
+Nodes (11): WinPlot::BuildPlot(), WinPlot::HasSelectedField(), WinPlot::Iso(), WinPlot::Recipe(), WinPlot::SetupPlot(), WinPlot::UpdateCut(), CutU(), CutV() (+3 more)
 
 ### Community 248 - "WinADPT::ComputeConceptual"
-Cohesion: 0.19
-Nodes (4): WinADPT::ComputeConceptual(), WinADPT::ComputeOrbital(), WinADPT::ComputePolarizability(), WinADPT::Refusal()
+Cohesion: 0.25
+Nodes (5): HartreeToeV(), WinADPT::ComputeConceptual(), WinADPT::ComputeOrbital(), WinADPT::ComputePolarizability(), WinADPT::Refusal()
 
 ### Community 249 - "SpinRow"
 Cohesion: 0.18
 Nodes (11): SpinRow, contamination, model, ms, nalpha, nbeta, species, status (+3 more)
 
 ### Community 250 - "GuiPropagator.h"
-Cohesion: 0.40
+Cohesion: 0.53
 Nodes (4): Agave, QString, QWidget, Tell
 
 ### Community 252 - "SectorRow"
@@ -1170,15 +1162,19 @@ Cohesion: 0.25
 Nodes (7): ChannelRow, channel, energy, excitations, model, sector, status
 
 ### Community 254 - ".Finish"
-Cohesion: 0.17
-Nodes (8): row, WinTDDFT::Sync(), Keep(), Lines(), Number(), On(), Text(), WinTDDFT::WinTDDFT()
+Cohesion: 0.11
+Nodes (10): row, WinTDDFT::Compute(), WinTDDFT::LoadedCheckpoint(), WinTDDFT::Sync(), Keep(), Lines(), Number(), On() (+2 more)
 
 ### Community 256 - "TimerRow"
 Cohesion: 0.33
 Nodes (6): TimerRow, peak_bytes, sector, stage, threads, wall
 
+### Community 258 - "Series"
+Cohesion: 0.29
+Nodes (5): Series, name, style, tone, y
+
 ### Community 261 - "GuiMD.h"
-Cohesion: 0.17
+Cohesion: 0.19
 Nodes (12): Agave, CycleChart, Field, def, edit, key, name, pick (+4 more)
 
 ### Community 262 - "Energy"
@@ -1190,8 +1186,8 @@ Cohesion: 0.50
 Nodes (5): Distinguishable(), Integral(), SameSpinFullOrdered(), SameSpinUnique(), TransitionIndex()
 
 ### Community 264 - "WinSpecies::WinSpecies"
-Cohesion: 0.10
-Nodes (7): WinSpecies::SyncMultiplet(), MultipletName(), ParticleSpin, PrimaryBasisLibraryPath(), ReadBasisNames(), ReadPositronNames(), WinSpecies::WinSpecies()
+Cohesion: 0.11
+Nodes (7): WinSpecies::CommitBasisText(), WinSpecies::Default(), ParticleSpin, PrimaryBasisLibraryPath(), ReadBasisNames(), ReadPositronNames(), WinSpecies::WinSpecies()
 
 ### Community 266 - "TelemetrySnapshots.h"
 Cohesion: 0.20
@@ -1202,20 +1198,24 @@ Cohesion: 0.12
 Nodes (13): Modal, act, acted, delay, forced, limit, miss, seen (+5 more)
 
 ### Community 270 - "LehmannResult"
-Cohesion: 0.04
-Nodes (46): LehmannModel, core_energy, g, h, norb, s, LehmannPole, amplitude (+38 more)
+Cohesion: 0.05
+Nodes (39): LehmannModel, core_energy, g, h, norb, s, LehmannPole, amplitude (+31 more)
 
-### Community 271 - ".ShiftValue"
-Cohesion: 0.20
-Nodes (3): ResponseEigenvalue(), Matrix::Matrix(), QM::PrepareForADPT()
+### Community 271 - "Mark"
+Cohesion: 0.29
+Nodes (3): Mark, label, x
 
 ### Community 272 - "OPT::Step"
-Cohesion: 0.11
-Nodes (10): OPT::Setup(), OPT::Step(), PRFO, direction, follow, followed_eigenvalue, negative, SymmetricEigen() (+2 more)
+Cohesion: 0.10
+Nodes (11): OPT::Setup(), OPT::Step(), OPT::Theory(), PRFO, direction, follow, followed_eigenvalue, negative (+3 more)
 
 ### Community 273 - "Cells::Refresh"
 Cohesion: 0.39
 Nodes (5): onStale, Cells::Refresh(), Same(), SetEditor(), Show()
+
+### Community 275 - "FitTabs"
+Cohesion: 0.13
+Nodes (7): FitTabs, width, Viewer::FitToScene(), Viewer::initializeGL(), Viewer::MoleculeBounds(), Viewer::paintGL(), Viewer::Viewer()
 
 ### Community 276 - "InversionSolver"
 Cohesion: 0.33
@@ -1226,76 +1226,72 @@ Cohesion: 0.20
 Nodes (3): WinAngular::EvaluationFinished(), WinAngular::LoadedCheckpoint(), WinAngular::WinAngular()
 
 ### Community 279 - "Point"
-Cohesion: 0.25
-Nodes (8): Point, cycles, e, g, maxg, q, rmsg, s
+Cohesion: 0.13
+Nodes (13): Path, engine, error, h, sm, Point, cycles, e (+5 more)
+
+### Community 281 - "Species"
+Cohesion: 0.29
+Nodes (7): Species, alpha, beta, passed, r, rho, value
 
 ### Community 283 - "FieldType"
 Cohesion: 0.50
 Nodes (4): FieldType, FIELD_GAUSSIAN, FIELD_KICK, FIELD_NONE
 
+### Community 285 - "Entry"
+Cohesion: 0.29
+Nodes (5): Entry, dimensions, fock, residual, weights
+
 ### Community 287 - "ADFT.h"
-Cohesion: 0.60
-Nodes (3): QM, System, Vector
+Cohesion: 0.22
+Nodes (4): QM, System, Vector, SCFWorker::SCFWorker()
 
 ### Community 288 - "Grid"
 Cohesion: 0.12
 Nodes (14): Bar, parts, Cell(), WinAngular::Render(), Empty(), F6(), Fit(), FriendlyName() (+6 more)
 
-### Community 291 - "ResultTable"
-Cohesion: 0.14
-Nodes (11): QM, ResultBlock, name, opt_cycle, scan_point, scf_run, text, ResultTable (+3 more)
+### Community 290 - "ResultBlock"
+Cohesion: 0.16
+Nodes (7): ResultBlock, name, opt_cycle, scan_point, scf_run, text, LayerNameButton
+
+### Community 291 - "JobManager::Run"
+Cohesion: 0.11
+Nodes (9): JobManager::Run(), RTADFT::RTADFT(), QM, ResultTable, closed, name, qm, AttosecondToAU() (+1 more)
 
 ### Community 292 - "Step"
 Cohesion: 0.17
 Nodes (12): Step, dmu, energy, field, fockRms, herm, idem, imag (+4 more)
-
-### Community 293 - "ShellRef"
-Cohesion: 0.25
-Nodes (7): IntegralBlock, v, ShellRef, offset, r, shell, SphericalERI()
 
 ### Community 294 - "Key"
 Cohesion: 0.33
 Nodes (6): Key, def, key, label, note, options
 
 ### Community 296 - "TeXSection"
-Cohesion: 0.22
-Nodes (9): Belongs(), HasColumn(), TeXSection, TEX_ANGULAR, TEX_CONDITIONS, TEX_OPT, TEX_PROPERTIES, TEX_SCF (+1 more)
+Cohesion: 0.29
+Nodes (7): TeXSection, TEX_ANGULAR, TEX_CONDITIONS, TEX_OPT, TEX_PROPERTIES, TEX_SCF, TEX_TIMERS
 
 ### Community 299 - "Kind"
 Cohesion: 0.50
 Nodes (4): Kind, Angle, Dihedral, Distance
 
-### Community 304 - "Acc"
-Cohesion: 0.29
-Nodes (6): Acc, peak, peak_index, q, r, rr
+### Community 304 - "State"
+Cohesion: 0.33
+Nodes (6): State, d, ev, f, jumps, status
 
 ### Community 305 - "CutCanvas"
-Cohesion: 0.07
-Nodes (23): CutCanvas::Area(), CutCanvas, contours, cursor, CutCanvas::CutCanvas(), data, CutPanel, canvas (+15 more)
+Cohesion: 0.14
+Nodes (8): CutCanvas::Area(), CutCanvas, contours, cursor, CutCanvas::CutCanvas(), data, CutPanel::CutPanel(), QLabel
 
-### Community 306 - "Surface"
-Cohesion: 0.04
-Nodes (16): Bessel, Bessel::Bessel(), nztab, SKMSTab, Matrix, CFP::CFP(), ECP::ECP(), Basis (+8 more)
-
-### Community 307 - "Field"
-Cohesion: 0.29
-Nodes (4): Field, g, scopes, species
+### Community 307 - ".Diagonalize"
+Cohesion: 0.60
+Nodes (3): LapackComplexImag(), LapackComplexReal(), MakeLapackComplex()
 
 ### Community 308 - ".LoadColourMap"
-Cohesion: 0.29
+Cohesion: 0.33
 Nodes (4): EyeIcon(), PaletteGradient(), PaletteIcon(), SwatchIcon()
 
-### Community 311 - "Fixed"
-Cohesion: 0.50
-Nodes (4): Fixed, method, name, text
-
-### Community 312 - "Preview"
-Cohesion: 0.47
-Nodes (3): Preview(), SaveModel(), Warnings()
-
-### Community 313 - "Set"
-Cohesion: 0.33
-Nodes (3): Set(), Sync(), QShowEvent
+### Community 312 - "Agave"
+Cohesion: 0.27
+Nodes (9): Current(), CurrentText(), Parse(), Preview(), SaveInput(), SaveModel(), Values(), Warnings() (+1 more)
 
 ### Community 314 - "GuiSection.h"
 Cohesion: 0.24
@@ -1306,8 +1302,8 @@ Cohesion: 0.20
 Nodes (7): GradientTermStatus, certified, evaluation, implemented, name, norm, required
 
 ### Community 316 - "font"
-Cohesion: 0.18
-Nodes (6): Label, font, text, x, y, Viewer::Grab()
+Cohesion: 0.12
+Nodes (10): Curve::SaveImage(), Curve::SetLabels(), Label, font, text, x, y, Viewer::ChangeTags() (+2 more)
 
 ### Community 317 - "GradientShellRef"
 Cohesion: 0.15
@@ -1317,29 +1313,17 @@ Nodes (9): GradientERI(), GradientFourBlock, v, GradientShellRef, atom, offset, 
 Cohesion: 0.05
 Nodes (35): ADFT::ADFT(), ADFTClock, ADFTSeconds(), ADFT::PotentialAndEnergy(), EPCKindOf(), EPCPartner(), GradPart, basis_derivative_values (+27 more)
 
-### Community 319 - "ClusterPair"
-Cohesion: 0.33
-Nodes (6): ClusterPair, angle, eligible, i, j, uncertainty
-
 ### Community 322 - "FrozenOrbitalRow"
 Cohesion: 0.40
 Nodes (5): FrozenOrbitalRow, energy, index, species, spin
 
-### Community 323 - "ClusterSweep"
-Cohesion: 0.40
-Nodes (4): ClusterSweep, clusters, fraction, threshold
-
 ### Community 328 - "Go"
-Cohesion: 0.50
+Cohesion: 0.33
 Nodes (4): Finished(), Go(), Running(), Verdict()
 
 ### Community 330 - "LocalDescriptors"
 Cohesion: 0.33
 Nodes (6): LocalDescriptors, gradient, pauli, rho, tau, weizsaecker
-
-### Community 331 - "impl"
-Cohesion: 0.50
-Nodes (3): impl, cancel_requested, last
 
 ### Community 343 - "Option"
 Cohesion: 0.33
@@ -1354,24 +1338,24 @@ Cohesion: 0.06
 Nodes (23): System::AuxiliaryBasisName(), System::AuxiliaryLibraryPath(), System::CertifyGSolver(), System::ClearSCFData(), System::Energy(), System::FixedProtonOnH(), System::GhostHydrogenCount(), System::GMatrixSolverName() (+15 more)
 
 ## Knowledge Gaps
-- **2665 isolated node(s):** `Num`, `Bool`, `Pick`, `method`, `tab` (+2660 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 3988 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **150 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **2665 isolated node(s):** `program_name`, `input_file`, `sys`, `qm`, `status` (+2660 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 4004 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **148 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `SCF` connect `SCF` to `Gradient::EvaluateAnalytical`, `Gradient`, `vector`, `WinSCF`, `WinRT`, `ThermalOccupations`, `.ShiftValue`, `OPT::Step`, `SCF::Step`, `.PrepareForSCF`, `Species`, `WinFreq::Compute`, `.ReadState`, `RelaxedScan`, `iostream`, `.ActiveSpinBlocks`, `JobManager::Run`, `Engine`, `WinProp`, `.PrepareForSCF`, `Block`, `Plotter`, `Matrix.h`, `map`, `ADFT`, `NMR.cpp`, `.Multiply`, `SCF.cpp`, `Go`, `WinAngular`, `Observatory.cpp`, `WinProp::Evaluate`, `RTADFT`, `main.cpp`, `QMEngine`, `Compute`, `.RunInternal`, `WinTDDFT::Compute`, `WinADPT::ComputeConceptual`?**
-  _High betweenness centrality (0.086) - this node is a cross-community bridge._
+- **Why does `SCF` connect `SCF` to `Gradient::EvaluateAnalytical`, `Parameter.h`, `Gradient`, `vector`, `Parameter.h`, `WinSCF`, `WinRT`, `ThermalOccupations`, `OPT::Step`, `OPT.h`, `.CaptureGeometry`, `SCF::Step`, `Species`, `WinFreq::Compute`, `QM`, `.ReadState`, `JobManager::Run`, `Observatory::Install`, `RelaxedScan`, `.InputText`, `MPPT.cpp`, `.ReadState`, `Block`, `Matrix.h`, `ADFT`, `NMR.cpp`, `SCFWorker`, `SCF.cpp`, `Go`, `WinProp::Evaluate`, `RTADFT`, `ClusterResult`, `.OneParticleMatrix`, `main.cpp`, `QMEngine`, `Compute`, `main`, `WinADPT::ComputeConceptual`, `.Finish`?**
+  _High betweenness centrality (0.090) - this node is a cross-community bridge._
 - **Are the 57 inferred relationships involving `SCF` (e.g. with `.EvaluateLocalFunctionalExplicitGradient()` and `.Conceptual()`) actually correct?**
   _`SCF` has 57 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `Num`, `Bool`, `Pick` to the rest of the system?**
+- **What connects `program_name`, `input_file`, `sys` to the rest of the system?**
   _2665 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `SCF` be split into smaller, more focused modules?**
-  _Cohesion score 0.00873329568981743 - nodes in this community are weakly interconnected._
-- **Why does `Species` connect `Species` to `Basis`, `.Run`, `iostream`, `.ActiveSpinBlocks`, `vector`, `GridResults`, `JobManager::Run`, `.CoreMatrixDerivatives`, `Matrix.h`, `.Natom`, `.PrepareForSCF`, `SCF::Step`, `.PrepareForSCF`, `Species`, `Block`, `PBC`, `Surface::Compute`, `.OneParticleMatrix`?**
-  _High betweenness centrality (0.053) - this node is a cross-community bridge._
+  _Cohesion score 0.008771929824561403 - nodes in this community are weakly interconnected._
+- **Why does `WinPlot` connect `WinPlot` to `RtResults`, `PlotLayer`, `main`, `.LoadColourMap`, `.Report`, `WinPlot::UpdateCut`, `WinPlot.cpp`?**
+  _High betweenness centrality (0.059) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `WinPlot` (e.g. with `main()` and `MoleculeBox()`) actually correct?**
   _`WinPlot` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Should `WinPlot` be split into smaller, more focused modules?**
-  _Cohesion score 0.015260158117300974 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.016238437821171636 - nodes in this community are weakly interconnected._
