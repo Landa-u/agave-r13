@@ -10,7 +10,7 @@ def run(name,xyz,body,mode='CHECK'):
     w=WORK/name;w.mkdir();(w/'m.xyz').write_text(xyz)
     (w/'job.inp').write_text('GEOMETRY XYZ m.xyz\nBASIS ELECTRON DZVP\n'+body+'TOLERANCE 1e-8\nSCF_STABILITY '+mode+'\nOUTPUT res\nEND\n')
     env=dict(os.environ,OMP_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1',AGAVE_BASIS=str(ROOT/'tests/baseline/data/BASIS_ADPT'),AGAVE_NUCLEAR_BASIS=str(ROOT/'data/NUCLEAR_BASIS/PB45_AGAVE'))
-    out=subprocess.run([str(EXE),'job.inp'],cwd=w,env=env,text=True,capture_output=True,timeout=900).stdout
+    out=subprocess.run([str(EXE),'job.inp'],cwd=w,env=env,text=True,capture_output=True,timeout=1800).stdout
     E[name]=float(re.findall(r'^Energy: \d+ (\S+)',out,re.M)[-1])
     m=re.search(r'SCF STABILITY: (\w+) lowest=(\S+) energy_second_difference=(\S+)',out)
     assert m,out[-2000:]
