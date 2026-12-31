@@ -361,7 +361,7 @@ Syntax OK	Sintaxis correcta
 Applied	Aplicado
 Saved %1	Guardado %1
 G1PP running	G1PP en ejecución
-Go	Ir
+Go	Calcular
 Stop	Detener
 Save results	Guardar resultados
 RENDERING	VISUALIZACIÓN
@@ -1015,7 +1015,7 @@ Lowest eigenvalue of the orbital Hessian. STABLE does not prove the global minim
 Not evaluated: the orbital Hessian needs a converged run with integer occupations.	No evaluada: el hessiano orbital requiere una corrida convergida con ocupaciones enteras.
 Fields	Campos
 Parameters	Parámetros
-Shape	Forma
+Shape	Isosuperficie
 Colour	Color
 Draws the chosen field with these values.	Dibuja el campo elegido con estos valores.
 ABOVE THE MINIMUM / Eh	SOBRE EL MÍNIMO / Eh
@@ -1237,8 +1237,8 @@ Like MC_CASCI, also optimizing the orbitals.	Como MC_CASCI, optimizando además 
 Calculate	Calcular
 Fock space	Estados
 Output	Salida
-Addition	Añadir
-Removal	Quitar
+Addition	Adición
+Removal	Remoción
 Both	Ambos
 Molecule label	Nombre de la molécula
 Initial protons	Protones iniciales
@@ -1260,3 +1260,143 @@ Finished and certified.	Terminado y certificado.
 Finished with warnings:	Terminado con avisos:
 The initial state is degenerate: which one is used is arbitrary.	El estado inicial es degenerado: cuál se usa es arbitrario.
 The total sum rule needs Addition and Removal together; it was not evaluated.	La regla de suma total necesita Añadir y Quitar juntos; no se evaluó.
+Setup	Preparar
+Properties	Propiedades
+Frequencies	Frecuencias
+Scan	Barrido
+SYS	SIS
+MODEL	MODELO
+CYCLE	CICLO
+PROTON	PROTÓN
+HYDROGEN	HIDRÓGENO
+ELECTRONIC	ELECTRÓNICO
+STATE  READY	ESTADO  LISTO
+STATE  RUNNING	ESTADO  EN CURSO
+STATE  CERTIFIED	ESTADO  CERTIFICADO
+STATE  FAILED	ESTADO  FALLÓ
+STATE  PROVISIONAL	ESTADO  PROVISIONAL
+FCI_SECTOR	SECTORES FCI
+SUM_RULES	REGLAS DE SUMA
+ETA_SCAN	BARRIDO DE η
+ACTIVE_SPACE	ESPACIO ACTIVO
+G1PP: Certified	G1PP: certificado
+G1PP: Warning	G1PP: con avisos
+G1PP: Failed	G1PP: falló
+G1PP: CANCELLED	G1PP: cancelado
+GRID CHECK PASSED	LA MALLA CUMPLE
+GRID NOT CONVERGED	MALLA SIN CONVERGER
+MP2 PERTURBATIVE	MP2 PERTURBATIVO
+MP2 AUDIT	AUDITORÍA DE MP2
+running	en curso
+done	terminado
+failed	falló
+cancelled	cancelado
+passed	cumple
+run: %1	corrida: %1
+Alpha	Alfa
+Total	Total
+INDUCED DENSITY	Densidad inducida
+propagate RT-ADFT first	propaga antes RT-ADFT
+Solid	Sólido
+Translucent	Translúcido
+Mesh	Malla
+Coloured Iso-Density	Color sobre densidad
+Coloured Plane	Plano coloreado
+Thermal	Térmica
+Blue	Azul
+Red	Rojo
+Green	Verde
+Custom	Propia
+Blue-white-red	Azul-blanco-rojo
+Green-white-purple	Verde-blanco-morado
+Linear	Lineal
+Symmetric signed	Simétrica con signo
+Signed log	Log con signo
+signed log	log con signo
+symmetric	simétrica
+linear	lineal
+Final − initial is drawn with Add layer: red positive, blue negative.	Final − inicial se dibuja con Agregar capa: rojo positivo, azul negativo.
+A surface: the shape of the field.	Una superficie: la forma del campo.
+The selected field supplies colour; PARTICLE DENSITY supplies geometry.	El campo elegido da el color; la densidad de partículas da la forma.
+A colour or line map on a plane.	Un mapa de color o de líneas en un plano.
+Draws the chosen field. It takes the place of the surface (or plane) of that particle.	Dibuja el campo elegido. Reemplaza la superficie (o el plano) de esa partícula.
+Add without replacing the layer of that particle.	Agrega sin reemplazar la capa de esa partícula.
+Logarithmic scale, 1e-6 to 100. Moving it redraws the surface; signed fields use ±.	Escala logarítmica, de 1e-6 a 100. Al moverla se redibuja la superficie; los campos con signo usan ±.
+MIN >= MAX: the range of the field is used	MIN >= MAX: se usa el rango del campo
+ISO set from the range of the field: +%1 / -%2	ISO tomado del rango del campo: +%1 / -%2
+ISO of the density set from its range: +%1	ISO de la densidad tomado de su rango: +%1
+check the SCF, the isovalue and the box	revisa el SCF, el isovalor y la caja
+ISO %1 is outside the range [%2, %3] of the field	el ISO %1 está fuera del rango [%2, %3] del campo
+Nothing to draw: %1	Nada que dibujar: %1
+LAYER_EVERY: during an SCF the 3D layers are computed again every this many cycles, while the SCF waits. 0: only when it ends.	LAYER_EVERY: durante el SCF las capas 3D se recalculan cada este número de ciclos, con el SCF en espera. 0: solo al terminar.
+Warning: near-degenerate orbitals are partly filled; a lower state may exist. Repeat with Level shift 0.2 or without DIIS.	Aviso: hay orbitales casi degenerados a medio llenar; puede existir un estado más bajo. Repite con Level shift 0.2 o sin DIIS.
+log10(value / tolerance). Below the dashed line the guard is met. Its threshold is set in METHOD.	log10(valor / tolerancia). Bajo la línea punteada se cumple. El umbral se fija en MÉTODO.
+Thresholds are set in METHOD and used in the next run.	Los umbrales se fijan en MÉTODO y se usan en la próxima corrida.
+Cycles before the SCF gives up.	Ciclos antes de que el SCF se rinda.
+Pulay extrapolation.	Extrapolación de Pulay.
+First cycle that uses DIIS.	Primer ciclo que usa DIIS.
+Stored vectors.	Vectores guardados.
+Mixes the new Fock matrix with the old one.	Mezcla la matriz de Fock nueva con la anterior.
+Fraction of the new Fock matrix, in [0,1]: lower damps more. No effect with Fock damping off.	Fracción de la matriz de Fock nueva, en [0,1]: menor amortigua más. Sin efecto si el amortiguamiento está apagado.
+Raises the empty electron orbitals to steady the SCF; 0 = off. Try 0.2 if it oscillates or warns of a lower state.	Sube los orbitales electrónicos vacíos para estabilizar el SCF; 0 = apagado. Prueba 0.2 si oscila o avisa de un estado más bajo.
+Skips negligible integrals.	Omite las integrales despreciables.
+Integrals below it are skipped.	Las integrales menores se omiten.
+Threaded integral evaluation.	Integrales en varios hilos.
+FINAL reports orthonormality, idempotency and symmetry at the end; CYCLE records them every cycle (cycles.csv and Telemetry).	FINAL informa ortonormalidad, idempotencia y simetría al terminar; CYCLE las registra en cada ciclo (cycles.csv y Telemetría).
+Eigenvalue cut of the pseudo-inverse.	Corte de valores propios de la pseudoinversa.
+Auxiliary-metric linear-dependence cut.	Corte de dependencia lineal de la métrica auxiliar.
+Inversion of the auxiliary metric.	Inversión de la métrica auxiliar.
+Cross-checks the solver with a second one.	Comprueba el método con un segundo.
+Pole positions (Eh).	Posición de los polos (Eh).
+Asymmetry of H, S² and residue matrices.	Asimetría de H, S² y las matrices de residuos.
+Absolute tolerance of the spectral sum rules.	Tolerancia absoluta de las reglas de suma espectrales.
+Largest ⟨S²⟩ deviation of a pole.	Mayor desviación de ⟨S²⟩ de un polo.
+Peak shift of an isolated pole in the η scan (eV).	Corrimiento de un polo aislado en el barrido de η (eV).
+Pole shift when the active space grows (eV).	Corrimiento del polo al crecer el espacio activo (eV).
+Orbital-energy denominators below it are errors (Eh).	Denominadores de energía orbital menores son error (Eh).
+Smaller denominators are reported (Eh).	Se avisa de denominadores menores (Eh).
+Amplitudes above it are reported.	Se avisa de amplitudes mayores.
+Sum over sectors against the total (Eh).	Suma de sectores contra el total (Eh).
+Spin-contamination bound of the reference.	Límite de contaminación de espín de la referencia.
+Relative correction of the density-fitting solve G x = b; above 1e-9 the SCF stops as not reliable.	Corrección relativa al resolver el ajuste G x = b; sobre 1e-9 el SCF se detiene por no ser fiable.
+Synthetic: the worst ratio of the four limits above; passes at ≤ 1.	Resumen: la peor razón de los cuatro límites de arriba; cumple con ≤ 1.
+The force is recomputed at the accepted geometry.	La fuerza se recalcula en la geometría aceptada.
+An incomplete gradient never passes.	Un gradiente incompleto nunca cumple.
+The SCF of every geometry must be certified.	El SCF de cada geometría debe estar certificado.
+Every residue must be positive.	Todos los residuos deben ser positivos.
+Precision bound ε·cond²·|h,g| against POLE_TOL.	Cota de precisión ε·cond²·|h,g| contra POLE_TOL.
+Particle created or annihilated by the propagator.	Partícula que el propagador crea o aniquila.
+ADDITION uses b+ (N_p -> N_p+1); REMOVAL uses b (N_p -> N_p-1).	ADDITION usa b+ (N_p -> N_p+1); REMOVAL usa b (N_p -> N_p-1).
+Propagator engine; exact Lehmann in an active space or second-order PP2.	Motor del propagador: Lehmann exacto en un espacio activo o PP2 de segundo orden.
+Mean-field reference providing the common orbital space.	Referencia de campo medio que da el espacio orbital común.
+Origin of the initial N_p states.	Origen de los estados iniciales de N_p.
+Label used to build state identifiers, e.g. H2O_S0_M0.	Etiqueta para nombrar los estados, p. ej. H2O_S0_M0.
+N_p of the initial states (number of quantum protons).	N_p de los estados iniciales (número de protones cuánticos).
+Spin adaptation of the CI spaces; NONE cannot produce certified states.	Adaptación de espín de los espacios CI; con NONE no hay estados certificados.
+PROTON_CI: one electronic determinant; MC_CASCI: fixed orbitals; MC_CASSCF: future.	PROTON_CI: un determinante electrónico; MC_CASCI: orbitales fijos; MC_CASSCF: futuro.
+Active electronic orbitals of the multicomponent CI.	Orbitales electrónicos activos del CI multicomponente.
+Active protonic orbitals shared by N_p and N_p+-1.	Orbitales protónicos activos comunes a N_p y N_p+-1.
+Roots of the N_p sector.	Raíces del sector N_p.
+Roots of each N_p+-1 sector.	Raíces de cada sector N_p+-1.
+Diagonalizer of the CI sectors.	Diagonalizador de los sectores CI.
+Energy window above the lowest root kept per sector.	Ventana de energía sobre la raíz más baja que se conserva por sector.
+COMMON orbitals for N_p and N_p+-1, or explicit biorthogonal transformation.	Orbitales comunes (COMMON) para N_p y N_p+-1, o transformación biortogonal explícita.
+Origin of the common orbital space.	Origen del espacio orbital común.
+Lower limit of the plotted frequency grid.	Límite inferior de la malla de frecuencias.
+Upper limit of the plotted frequency grid.	Límite superior de la malla de frecuencias.
+Points of the frequency grid.	Puntos de la malla de frecuencias.
+Broadening of the plotted spectrum; must not move certified poles.	Ensanchamiento del espectro; no debe mover los polos certificados.
+DIRECT reads poles from sector energies; DYSON_ROOT solves det[w-e-Sigma(w)]=0.	DIRECT lee los polos de las energías de los sectores; DYSON_ROOT resuelve det[w-e-Sigma(w)]=0.
+Second-order self-energy channels.	Canales de la autoenergía de segundo orden.
+Store Sigma(w).	Guarda Sigma(w).
+Store protonic Dyson orbitals.	Guarda los orbitales de Dyson protónicos.
+Store transition densities.	Guarda las densidades de transición.
+Store CI vectors.	Guarda los vectores CI.
+Units of reported energies.	Unidades de las energías del informe.
+Print initial states and raw routes.	Imprime los estados iniciales y las rutas.
+Print the pole table.	Imprime la tabla de polos.
+Print spectra.	Imprime los espectros.
+Print CSF/S^2 analysis of every sector.	Imprime el análisis CSF/S^2 de cada sector.
+Check at ETA/4, ETA and 4*ETA that the broadened lines peak on the certified poles (propagator_eta.csv).	Comprueba en ETA/4, ETA y 4*ETA que las líneas ensanchadas coinciden con los polos certificados (propagator_eta.csv).
+Repeat the calculation with up to 3 fewer proton orbitals and report the pole shifts (propagator_active_space.csv).	Repite el cálculo con hasta 3 orbitales protónicos menos e informa los corrimientos de los polos (propagator_active_space.csv).
+Sectors with more determinants are listed in propagator_fock.csv without expansion.	Los sectores con más determinantes se listan en propagator_fock.csv sin expandir.

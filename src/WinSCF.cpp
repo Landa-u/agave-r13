@@ -128,7 +128,7 @@ WinSCF::WinSCF( Agave *ix , QM *iqm)
 
   setWindowTitle( "SCF" );
   setButton =  new QToolButton( this );
-  setButton->setText( "Setup" ); setButton->setObjectName("ScfSetup");
+  setButton->setText( tr("Setup") ); setButton->setObjectName("ScfSetup");
   connect( setButton,SIGNAL(clicked()),this,SLOT(Setup()));
 
   saveButton = new QToolButton(this);
@@ -137,7 +137,7 @@ WinSCF::WinSCF( Agave *ix , QM *iqm)
   connect(saveButton,SIGNAL(clicked()),this,SLOT(SaveResults()));
 
   stopButton =  new QToolButton( this );
-  stopButton->setText( "Stop" ); stopButton->setObjectName("ScfStop");
+  stopButton->setText( tr("Stop") ); stopButton->setObjectName("ScfStop");
   stopButton->setEnabled(false);
   stopButton->setToolTip(tr("Cancel the run. The cycle in progress finishes first, so the SCF state stays consistent."));
   connect(stopButton,SIGNAL(clicked()), this,SLOT(Stop()));
@@ -150,7 +150,7 @@ WinSCF::WinSCF( Agave *ix , QM *iqm)
   connect(pauseButton,SIGNAL(toggled(bool)), this,SLOT(Pause(bool)));
 
   goButton =  new QToolButton( this );
-  goButton->setText( "Go" ); goButton->setObjectName("ScfGo");
+  goButton->setText( tr("Go") ); goButton->setObjectName("ScfGo");
   connect(goButton,SIGNAL(clicked()), this,SLOT(Go()));
 
 

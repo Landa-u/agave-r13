@@ -149,10 +149,9 @@ WinPlot::WinPlot( Agave *iagv , Viewer* view)
   styleSelector = styleC; styleC->setObjectName("PlotStyle");
   for ( int i = 0 ; i < NPLOT_STYLES ; i++ )
   {
-    styleC->addItem( stylenames[i] );
+    styleC->addItem( tr(stylenames[i]) , QString(stylenames[i]) );
   }; 
-  connect( styleC , SIGNAL( activated( const QString & ) ) , 
-           plotter , SLOT( ChangeStyle( const QString & ) ) );
+  connect(styleC,QOverload<int>::of(&QComboBox::activated),this,[this,styleC](int i){ plotter->ChangeStyle(styleC->itemData(i).toString()); });
 
   endpointBox=new QComboBox(this); endpointBox->setObjectName("PlotEndpoint");
   endpointBox->addItems({tr("Final"),tr("Initial"),tr("Final − initial")});
@@ -694,7 +693,7 @@ QStringList WinPlot::Channels(const QString &field,int type,QString *why) const
     probe.species=is;probe.spin=SpinOfChannel(channel);
     std::string reason;
     if(probe.Available(&reason))out<<channel;
-    else if(why)*why=QString::fromStdString(reason);
+    else if(why)*why=tr(reason.c_str());
   }
   return out;
 }
@@ -1304,7 +1303,7 @@ void WinPlot::RefreshIso()
     const QString of=l ? (l->type==typenames[COLOURED_ISO]?QString("PARTICLE DENSITY"):l->field)
                        : (k==mine?(typeSelector->currentText()==typenames[COLOURED_ISO]?QString("PARTICLE DENSITY"):field):QString());
     isoName[k]->setText(!of.isEmpty()?tr(of.toUtf8().constData()):
-                        k?tr("No layer: choose Particle %1 and Add layer.").arg(species_names[k]):QString());
+                        k?tr("No layer: choose Particle %1 and Add layer.").arg(tr(species_names[k])):QString());
     isoUnit[k]->setText(of.isEmpty()?QString():"("+FieldUnit(of)+")");
     if (l)
     {
@@ -1372,15 +1371,16 @@ static QString LayerKey(const PlotLayer& l)
 
 static QString LayerLabel(const PlotLayer& l)
 {
-  QString field=l.field.toLower();
-  if(!field.isEmpty())field[0]=field[0].toUpper();
+  const QString shown=QObject::tr(l.field.toUpper().toUtf8().constData());
+  QString field=shown;
+  if(shown==shown.toUpper()){field=shown.toLower();if(!field.isEmpty())field[0]=field[0].toUpper();}
   for(const char* acronym:{"GTO","XC","EPC","KS"})
     field.replace(QRegularExpression(QString("\\b%1\\b").arg(acronym),QRegularExpression::CaseInsensitiveOption),acronym);
   QStringList parts(field);
-  if(!GlobalField(l.field.toUpper()))parts<<l.particle;
-  parts<<l.channel;
+  if(!GlobalField(l.field.toUpper()))parts<<QObject::tr(l.particle.toUtf8().constData());
+  parts<<QObject::tr(l.channel.toUtf8().constData());
   if(Indexed(l.field))parts<<QString::number(l.orbital);
-  if(l.type!=typenames[ISO])parts<<l.type;
+  if(l.type!=typenames[ISO])parts<<QObject::tr(l.type.toUtf8().constData());
   if(PlanarType(l.type))parts<<PlaneText(l);
   if(l.initial)parts<<QObject::tr("initial");
   return (l.replay?QString():QObject::tr("Final − initial: "))+parts.join(QString::fromUtf8(" · "));
@@ -1517,7 +1517,7 @@ PlotLayer WinPlot::Recipe() const
   PlotLayer l;
   l.field=CurrentField();
   l.particle=speciesSelector->currentText();l.channel=spinSelector->currentText();
-  l.type=typeSelector->currentText();l.style=styleSelector->currentText();
+  l.type=typeSelector->currentText();l.style=styleSelector->currentData().toString();
   l.orbital=orbitalSelector->value();l.reference=pairReference->value();
   l.iso=l.negative_iso=Iso();
   l.scale[0]=cminS->value();l.scale[1]=cmaxS->value();l.scale[2]=cstepS->value();
@@ -1621,7 +1621,7 @@ void WinPlot::CustomColour(int end,const QColor& colour)
 bool WinPlot::LoadSelectors(const PlotLayer& l)
 {
   RefreshFields();
-  const int type=typeSelector->findText(l.type),style=styleSelector->findText(l.style);
+  const int type=typeSelector->findText(l.type),style=styleSelector->findData(l.style);
   if(type<0 || style<0 || l.iso>isoBox[0]->maximum() || l.negative_iso>isoBox[0]->maximum() || !SelectField(l.field))return false;
   // Each selector lists only what the one before it allows, so they are set in that order.
   const int particle=speciesSelector->findText(l.particle);
@@ -2537,12 +2537,12 @@ int WinPlot::PaintPhaseLegend(QPainter &p,const QColor &ink,int width) const
   if (!l) return 0;
   const bool wave=l->field.contains("WAVEFUNCTION"),two=l->color[1][0]>=0.0;
   QStringList parts;
-  if (!GlobalField(l->field)) parts << l->particle;
-  parts << l->channel;
+  if (!GlobalField(l->field)) parts << tr(l->particle.toUtf8().constData());
+  parts << tr(l->channel.toUtf8().constData());
   if (Indexed(l->field)) parts << QString::number(l->orbital);
   parts << FieldUnit(l->field);
   struct Line { QString text; int part; };
-  vector<Line> lines={{l->field,-1},{parts.join(QString::fromUtf8(" · ")),-1}};
+  vector<Line> lines={{tr(l->field.toUtf8().constData()),-1},{parts.join(QString::fromUtf8(" · ")),-1}};
   if (l->color[0][0]>=0.0) lines.push_back({(two?(wave?tr("phase +"):tr("positive"))+"  ":QString())+QString("ISO %1").arg(l->iso),0});
   if (two) lines.push_back({(wave?tr("phase −"):tr("negative"))+QString::fromUtf8("  ISO −%1").arg(l->negative_iso),1});
   const auto from=agv->qm->results.settings.find(l->field.contains("RESPONSE") ? "response_density" : "response_fields");

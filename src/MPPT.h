@@ -48,7 +48,7 @@ struct MP2Diagnostics
   double energy,correlation;
   double min_denominator,max_amplitude,spin_contamination,sector_sum_error;
   long long below_warning,zero;
-  std::string status,stability;
+  std::string status,stability,reference_used;
 };
 
 class Species;

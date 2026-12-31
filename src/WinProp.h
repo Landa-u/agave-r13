@@ -95,6 +95,7 @@ class WinProp : public QWidget
     // el propagador diagonal corre en su hilo
     void LockEvaluate(bool);
     void ShowBinding(double);
+    void KeepBinding(void);
     QFutureWatcher<bool> *greenWatcher;
     std::atomic<bool> greenCancel{false};
     std::atomic<int> greenCycle{0};

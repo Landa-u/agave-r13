@@ -26,6 +26,7 @@ R. Flores-Moreno, Agave 2, Guadalajara Jal. (2026)
 #include <iomanip>
 #include <iostream>
 #include <numeric>
+#include <sstream>
 #include <string>
 
 #include <lapacke.h>
@@ -256,7 +257,10 @@ bool TDDFT::Run(const TDOptions &opt,const char *base)
 {
   const string stem(base);
   for (const char *f:{"_tddft_states.csv","_tddft_spectrum.csv","_tddft_method.txt"})
+  {
     remove((stem+f).c_str());
+    qm->results.settings.erase(string("tddft")+f);
+  }
 
   string why=Refusal();
   if (why.empty() && (opt.nstates<1 || opt.max_iter<1 || !(opt.tolerance>0.0)))
@@ -505,6 +509,14 @@ bool TDDFT::Run(const TDOptions &opt,const char *base)
       cout << "TDDFT DENSITY " << k+1 << " " << scientific << setprecision(3)
            << fabs(tt) << " " << fabs(tu) << " " << gap << endl;
     }
+  }
+
+  // los textos viajan en el .agvchk: al reabrir se rellena la tabla
+  csv.close(); out.close();
+  for (const char *f:{"_tddft_states.csv","_tddft_spectrum.csv","_tddft_method.txt"})
+  {
+    ifstream in((stem+f).c_str()); ostringstream text; text << in.rdbuf();
+    if (in.is_open()) qm->results.settings[string("tddft")+f]=text.str();
   }
 
   return !unconverged && !unstable && ortho<opt.ortho_tol && !(diff>=opt.alpha_tol);

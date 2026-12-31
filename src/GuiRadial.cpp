@@ -191,7 +191,7 @@ struct Tab : QWidget
       {
         check->setText(QString::fromUtf8("∫4πr²ρ̄ dr − N = %1%2").arg(res->second,0,'g',3)
           .arg(s.passed?QString():QObject::tr(" · the one-center grid does not integrate to N")));
-        badge->setText(s.passed?"GRID CHECK PASSED":"GRID NOT CONVERGED");
+        badge->setText(s.passed?QObject::tr("GRID CHECK PASSED"):QObject::tr("GRID NOT CONVERGED"));
         badge->setProperty("state",s.passed?0:2);
         badge->style()->unpolish(badge); badge->style()->polish(badge);
         badge->setVisible(true);

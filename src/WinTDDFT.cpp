@@ -195,6 +195,21 @@ void WinTDDFT::Lock(bool on)
   agv->winqm->SetTaskMode(this,on);
 }
 
+QList<QPair<QString,QString> > WinTDDFT::Reference(bool tda,bool trip,int roots,long long pairs) const
+{
+  const Species *sp=agv->sys->species[0];
+  QList<QPair<QString,QString> > used;
+  used<<qMakePair(tr("SCF method"),tr("ADFT · %1 · closed shell").arg(qm->scf->method))
+      <<qMakePair(tr("Basis"),QString::fromLatin1(sp->basisname))
+      <<qMakePair(tr("Auxiliary basis"),tr("generated, %1 functions").arg(agv->sys->auxis_unique?agv->sys->auxis_unique->nco:0))
+      <<qMakePair(tr("Grid"),QString("%1x%2 %3").arg(qm->grid_radial).arg(qm->grid_angular).arg(qm->GridRadialName()))
+      <<qMakePair(tr("G⁻¹ solver"),QString(agv->sys->GMatrixSolverName()))
+      <<qMakePair(tr("SCF algorithm"),QString("DIIS %1 · %2 %3").arg(qm->scf->DIISEnabled()?"ON":"OFF",tr("damping"),qm->scf->FockDampingEnabled()?"ON":"OFF"))
+      <<qMakePair(tr("Kernel cut ρmin"),QString::number(agv->sys->adpt_kernel_rho_min,'g',6))
+      <<qMakePair(tr("Problem solved"),tr("%1 · %2 · %3 of %4 pairs").arg(tda?"TDA":"Casida",trip?tr("triplets"):tr("singlets")).arg(roots).arg(pairs));
+  return used;
+}
+
 void WinTDDFT::Compute()
 {
   Sync();
@@ -207,16 +222,7 @@ void WinTDDFT::Compute()
   Species *sp=agv->sys->species[0];
   const long long pairs=(long long)sp->npart[ALPHA]*(sp->nmo[ALPHA]-sp->npart[ALPHA]);
   const int roots=int(min<long long>(o.nstates,pairs));
-  QList<QPair<QString,QString> > used;
-  used<<qMakePair(tr("SCF method"),tr("ADFT · %1 · closed shell").arg(qm->scf->method))
-      <<qMakePair(tr("Basis"),QString::fromLatin1(sp->basisname))
-      <<qMakePair(tr("Auxiliary basis"),tr("generated, %1 functions").arg(agv->sys->auxis_unique->nco))
-      <<qMakePair(tr("Grid"),QString("%1x%2 %3").arg(qm->grid_radial).arg(qm->grid_angular).arg(qm->GridRadialName()))
-      <<qMakePair(tr("G⁻¹ solver"),QString(agv->sys->GMatrixSolverName()))
-      <<qMakePair(tr("SCF algorithm"),QString("DIIS %1 · %2 %3").arg(qm->scf->DIISEnabled()?"ON":"OFF",tr("damping"),qm->scf->FockDampingEnabled()?"ON":"OFF"))
-      <<qMakePair(tr("Kernel cut ρmin"),QString::number(agv->sys->adpt_kernel_rho_min,'g',6))
-      <<qMakePair(tr("Problem solved"),tr("%1 · %2 · %3 of %4 pairs").arg(o.tda?"TDA":"Casida",o.triplet?tr("triplets"):tr("singlets")).arg(roots).arg(pairs));
-  results->Start(used,o.tolerance,o.triplet);
+  results->Start(Reference(o.tda,o.triplet,roots,pairs),o.tolerance,o.triplet);
   triplet=o.triplet;
   for (QWidget *w=results->parentWidget();w;w=w->parentWidget())
     if (QTabWidget *t=qobject_cast<QTabWidget*>(w)) { t->setCurrentWidget(results); break; }
@@ -253,6 +259,37 @@ void WinTDDFT::Finish(bool certified,const QString& failure)
   Join();
   running=false;
   Lock(false);
+  Show(certified,failure);
+  agv->winplot->RebuildLayers(false);   // las densidades anteriores ya no valen
+  agv->winplot->RefreshFields();
+  agv->viewer->Redraw();
+  Sync();
+}
+
+// el .agvchk trae los textos de la corrida: se muestran como recien hechos
+void WinTDDFT::LoadedCheckpoint()
+{
+  have=stopped=false; saveButton->setEnabled(false); results->Clear();
+  const Species *sp=agv->sys->species.empty()?0:agv->sys->species[0];
+  const auto& set=qm->results.settings;
+  if (!sp || !sp->excited.Count() || !set.count(string("tddft")+FILES[0]) || !set.count(string("tddft")+FILES[2])) return;
+  dir.reset(new QTemporaryDir);
+  for (const char *suffix:FILES)
+  {
+    const auto text=set.find(string("tddft")+suffix);
+    QFile f(dir->filePath("res")+suffix);
+    if (text!=set.end() && f.open(QIODevice::WriteOnly)) f.write(text->second.c_str());
+  }
+  const QString method=QString::fromStdString(set.at(string("tddft")+FILES[2]));
+  const ExcitedStates &e=sp->excited;
+  triplet=e.triplet;
+  const double tau=method.section("CHECK residual: ",1).section("(tolerance ",1).section(')',0,0).toDouble();
+  results->Start(Reference(method.contains("problem: TDA"),triplet,e.Count(),(long long)e.no*e.nv),tau>0?tau:1e-5,triplet);
+  Show(!method.contains(QRegularExpression("CHECK [^\n]* FAIL")),QString());
+}
+
+void WinTDDFT::Show(bool certified,const QString& failure)
+{
   const QString base=dir->filePath("res");
   const QStringList csv=Lines(base+FILES[0]),method=Lines(base+FILES[2]);
   Species *sp=agv->sys->species[0];
@@ -273,10 +310,6 @@ void WinTDDFT::Finish(bool certified,const QString& failure)
     status->setText(verdict);
   }
   saveButton->setEnabled(have);
-  agv->winplot->RebuildLayers(false);   // las densidades anteriores ya no valen
-  agv->winplot->RefreshFields();
-  agv->viewer->Redraw();
-  Sync();
 }
 
 void WinTDDFT::Save()

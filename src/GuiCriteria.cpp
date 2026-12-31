@@ -41,7 +41,7 @@ const Row rows[]={
   {"SCF",2,"DIIS_START","DIIS start","First cycle that uses DIIS.","3",Num,""},
   {"SCF",2,"DIIS_SIZE","DIIS size","Stored vectors.","8",Num,""},
   {"SCF",2,"DAMPING","Fock damping","Mixes the new Fock matrix with the old one.","ON",Bool,""},
-  {"SCF",2,"MIXING","Mixing","Damping fraction in [0,1].","0.3",Num,""},
+  {"SCF",2,"MIXING","Mixing","Fraction of the new Fock matrix, in [0,1]: lower damps more. No effect with Fock damping off.","0.3",Num,""},
   {"SCF",2,"LEVEL_SHIFT","Level shift (Eh)","Raises the empty electron orbitals to steady the SCF; 0 = off. Try 0.2 if it oscillates or warns of a lower state.","0",Num,""},
   {"SCF",2,"SCF_STAGNATION","Stagnation limit","Cycles without a 10 % lower residual before the automatic rescue starts; 0 = wait for Max cycles. No effect if Max cycles is below 100.","100",Num,""},
   {"SCF",2,"SCREENING","Integral screening","Skips negligible integrals.","ON",Bool,""},
@@ -173,6 +173,7 @@ void Cells::Refresh()
   if (locked) return;   // the engine belongs to the task
   const map<string,string> v=GuiInput::Values(agv);
   bool stale=false;
+  const auto damp=v.find("DAMPING"); const bool undamped=damp!=v.end() && !strcasecmp(damp->second.c_str(),"OFF");
   for (Item& it:items)
   {
     const Row& r=rows[it.row];
@@ -189,7 +190,7 @@ void Cells::Refresh()
     it.mark->setText(mod?QString::fromUtf8("\xe2\x97\x8f"):QString());
     it.restore->setEnabled(mod && !readOnly);
     for (QWidget* w:{(QWidget*)it.edit,(QWidget*)it.check,(QWidget*)it.pick}) if (w) {
-      w->setEnabled(!readOnly);
+      w->setEnabled(!readOnly && !(undamped && !strcmp(r.key,"MIXING")));
       w->setToolTip(QString("%1\n%2: %3").arg(tr(r.help),QString::fromLatin1(r.key),QString::fromStdString(Show(r,r.def))));
     }
     if (it.name) it.name->setToolTip(tr(r.help));

@@ -9,6 +9,9 @@ This file is part of Agave software.
 #include <Equation.h>
 #include <Propagator.h>
 #include <PropagatorRun.h>
+#include <System.h>
+#include <Global.h>
+#include <Species.h>
 #include <QM.h>
 #include <SCF.h>
 #include <WinGeo.h>
@@ -230,7 +233,7 @@ void Finished(Panel* p)
 {
   p->have=p->watcher->future().result();
   Running(p,false);
-  p->status->setText(QString("G1PP: %1").arg(QString::fromStdString(p->run_status)));
+  p->status->setText(QObject::tr(("G1PP: "+p->run_status).c_str()));
   p->why->setText(p->have?Verdict(p):QString()); p->why->setVisible(!p->why->text().isEmpty());
   if (p->tell) p->tell("finished",p->Base(),QString::fromStdString(p->run_status));
 }
@@ -271,7 +274,11 @@ QWidget* Create(Agave* agv,QWidget* parent,Tell tell)
   p->status->setObjectName("G1ppStatus"); p->status->setWordWrap(true);
   p->enable=new QToolButton(page); p->enable->setObjectName("G1ppEnable"); p->enable->setCheckable(true);
   root->addWidget(p->enable);
-  QObject::connect(p->enable,&QToolButton::toggled,page,[p](bool on){ Set(p,"ENABLE",on?"YES":"NO"); });
+  QObject::connect(p->enable,&QToolButton::toggled,page,[p](bool on){
+    PropagatorSettings s; string e; int n=0;   // sin N_p escrito, los protones del sistema
+    if (on && p->agv->sys) for (Species* sp:p->agv->sys->species) if (sp && sp->type==PROTON) n=int(lround(sp->TotalNumberOfParticles()));
+    if (n>0 && GuiInput::Propagator(s,e) && s.Text("INITIAL_PARTICLES")=="UNSET") GuiInput::SetKey(p->agv,"INITIAL_PARTICLES",to_string(n),e);
+    Set(p,"ENABLE",on?"YES":"NO"); });
 
   p->body=new QWidget(page); root->addWidget(p->body);
   QVBoxLayout* inner=new QVBoxLayout(p->body); inner->setContentsMargins(0,0,0,0);
@@ -333,7 +340,7 @@ QWidget* Create(Agave* agv,QWidget* parent,Tell tell)
       QObject::connect(c,&QLineEdit::editingFinished,page,[p,key,c](){ if (c->isModified()) Set(p,key,c->text()); });   // empty: back to the default
     }
     editor->setObjectName(QString("G1pp_%1").arg(k.name));
-    QString tip=QString("%1: %2").arg(k.name,k.help);
+    QString tip=QString("%1: %2").arg(k.name,QObject::tr(k.help));
     if (*k.unit) tip+=QString(" [%1]").arg(k.unit);
     if (*k.dependency) tip+=QString("\n%1").arg(k.dependency);
     if (*k.allowed && k.type!=KeywordType::Enum) tip+=QString("\n%1").arg(k.allowed);

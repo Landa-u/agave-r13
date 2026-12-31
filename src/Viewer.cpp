@@ -220,7 +220,10 @@ void Viewer::FitToScene()
     for (int i=0;i<sys->mol->Natom();i++)
     {
       Atom *a=sys->mol->atom[i];
-      if (a) includePoint(a->x,a->y,a->z);
+      if (!a) continue;
+      const double srs=agv && agv->model ? agv->model->srs : 0.0;   // la esfera dibujada, no solo el centro
+      const double r=srs>0.0 ? srs*a->GetVDWRadius() : (srs==-0.0001 ? a->GetVDWRadius() : -srs);
+      includePoint(a->x-r,a->y-r,a->z-r); includePoint(a->x+r,a->y+r,a->z+r);
     }
 
   // what is drawn of each shown surface: inside the isovalue, or the whole plane

@@ -1310,7 +1310,7 @@ MP2Diagnostics MPPT::LastDiagnostics() const
   const RunData& d=impl->last;
   MP2Diagnostics m;
   m.completed=d.completed;m.certified=d.certified;m.energy=d.mp2_energy;m.correlation=d.correlation_energy;
-  m.status=d.status;m.stability=d.stability_status;
+  m.status=d.status;m.stability=d.stability_status;m.reference_used=d.reference_used;
   m.min_denominator=m.max_amplitude=m.spin_contamination=m.sector_sum_error=-1.0;m.below_warning=m.zero=0;
   for (map<string,DenominatorRow>::const_iterator it=d.denominators.begin();it!=d.denominators.end();++it)
   {

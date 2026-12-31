@@ -702,6 +702,11 @@ bool Species::PrepareForSCF(bool print)
   X->SVDPower(&overlap_values[0],-0.5,1.0e-8);
   nullity=(int)std::count(overlap_values.begin(),overlap_values.end(),0.0);
   if (print && nullity) cout << "Linearly dependent combinations removed: " << nullity << endl;
+  if (nullity>=dbas)
+  {
+    cout << "ERROR: basis " << basisname << " has no linearly independent functions" << endl;
+    return false;
+  }
 
   delete T; T = new Matrix(dbas,dbas);
   OneParticleMatrix(basis,T,noshift,"kinetic");

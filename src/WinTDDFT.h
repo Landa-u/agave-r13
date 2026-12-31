@@ -58,11 +58,14 @@ class WinTDDFT : public QWidget
     void Compute(void);
     void Stop(void);
     void Save(void);
+    void LoadedCheckpoint(void);
     void Sync(void);      // desde la sesion y el estado del scf
 
   private:
 
     void Finish(bool certified,const QString& failure);
+    void Show(bool certified,const QString& failure);
+    QList<QPair<QString,QString> > Reference(bool tda,bool triplet,int roots,long long pairs) const;
     void Lock(bool);
     void Join(void);
 

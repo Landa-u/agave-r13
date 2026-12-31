@@ -211,7 +211,12 @@ WinProp::WinProp( Agave *ix , QM *iqm)
       QMessageBox::warning(this,tr("Funciones de Green"),
         tr("El propagador diagonal no convergió o tiene un polo singular; no se reporta energía de enlace."));
     }
-    else ShowBinding(greenValue);
+    else { ShowBinding(greenValue); KeepBinding(); }
+  });
+  connect(this,&WinProp::checkpointLoaded,this,[this]{
+    SCFListBox->clear();
+    const auto kept=qm->results.settings.find("green_result");
+    if(kept!=qm->results.settings.end()) SCFListBox->addItems(QString::fromStdString(kept->second).split('\n'));
   });
   connect(qApp,&QCoreApplication::aboutToQuit,this,[this]{ greenCancel=true; greenWatcher->waitForFinished(); });
   layout->addStretch(1);
@@ -326,7 +331,7 @@ void WinProp::MP2Finished()
     mp2Status->setText(saved?tr("MP2 cancelado; se guardaron la referencia HF y los resultados parciales."):
                              tr("MP2 cancelado, pero falló el guardado parcial."));
   else
-    mp2Status->setText(calculated&&saved?tr("MP2 terminado; resultados guardados."):
+    mp2Status->setText(calculated&&saved?tr("MP2 terminado con referencia %1; resultados guardados.").arg(QString::fromStdString(qm->mppt->LastDiagnostics().reference_used)):
       tr("MP2 no terminó o falló una salida; la referencia HF sigue guardada."));
   if (qm && qm->mppt)
   {
@@ -356,6 +361,7 @@ void WinProp::Evaluate()
     why=tr("El orbital %1 no existe: hay %2.").arg(ida+1).arg(qm->sys->species[speciesA]->nmo[spina<0||spina>1?0:spina]);
   if(!why.isEmpty()) { QMessageBox::warning(this,tr("Funciones de Green"),why);return; }
   SCFListBox->clear();
+  qm->results.settings.erase("green_result");
   char str[MAXSTR];
   double value = 0.0;
 
@@ -400,7 +406,7 @@ void WinProp::Evaluate()
       }));
       return;
     }
-    ShowBinding(value);
+    ShowBinding(value); KeepBinding();
     return;
   }
 }
@@ -422,6 +428,14 @@ void WinProp::ShowBinding(double hartree)
   SCFListBox->addItem(tr("|Δω| = %1 eV (< 0.001) · residuo %2 eV (≤ 0.001) %3 · Z = %4")
     .arg(HartreeToeV(greenDw),0,'e',1).arg(HartreeToeV(greenResidual),0,'e',1).arg(res?"✓":"✕").arg(greenZ,0,'f',3));
   SCFListBox->insertItem(1,tr("Estado: resultado G1PP diagonal; sin polos IP/EA completos ni certificación espectral."));
+}
+
+// el ultimo resultado viaja en el .agvchk
+void WinProp::KeepBinding()
+{
+  QStringList lines;
+  for(int i=0;i<SCFListBox->count();i++) lines<<SCFListBox->item(i)->text();
+  qm->results.settings["green_result"]=lines.join('\n').toStdString();
 }
 
 void WinProp::StopEvaluate()

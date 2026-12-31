@@ -389,7 +389,7 @@ void Observatory::Install(Agave *a)
   QObject::connect(a->winqm->winangular,&WinAngular::progressChanged,telemetry,&TelemetryPanel::OnAngular);
   QObject::connect(a->winqm->winprop,&WinProp::mp2Progress,telemetry,&TelemetryPanel::OnMP2);
   QObject::connect(a->winqm->winprop,&WinProp::propagatorEvent,telemetry,&TelemetryPanel::OnPropagator);
-  QObject::connect(a->winqm->winprop,&WinProp::checkpointLoaded,telemetry,[telemetry,a](){ telemetry->ResetMethods(); telemetry->ShowPropagatorArchive(a->qm->results); });
+  QObject::connect(a->winqm->winprop,&WinProp::checkpointLoaded,telemetry,[telemetry,a](){ telemetry->ResetMethods(); telemetry->ShowPropagatorArchive(a->qm->results); a->winqm->wintddft->LoadedCheckpoint(); });
   // SCF run: show the SCF page.
   QObject::connect(scf,&WinSCF::runStateChanged,telemetry,[telemetry](bool on){ if (on) telemetry->ShowScf(); });
 
@@ -1073,10 +1073,10 @@ TelemetryPanel::TelemetryPanel(Agave *agv,std::function<void()> changed,QWidget 
   g1Rows[0]=MakeRow(gcg,2,tr("Routes certified"),"propagator_route_status",gc);
   g1Rows[1]=MakeRow(gcg,3,tr("Active-space shift"),"propagator_active_space",gc,"ACTIVE_SPACE_SHIFT_TOL",gerr);
   cells->AttachRest("PROPAGATOR",1,gcg,4,gerr,gc);
-  gcg->addWidget(Caption(tr("log |Δω| per added orbital"),gc),20,0,1,5);
+  gcg->addWidget(Caption(tr("log |Δω| per added orbital"),gc),26,0,1,5);
   g1Line=new Sparkline(Tone::proton,gc); g1Line->setToolTip(tr("Largest pole shift between consecutive active spaces, logarithmic; dashed: tolerance"));
-  gcg->addWidget(g1Line,22,0,1,5);
-  gcg->setRowStretch(22,1);
+  gcg->addWidget(g1Line,27,0,1,5);
+  gcg->setRowStretch(27,1);
   grow->addWidget(gc,4);
   QFrame *gt=Card(g1Page);
   QVBoxLayout *gtl=new QVBoxLayout(gt);
@@ -1084,10 +1084,10 @@ TelemetryPanel::TelemetryPanel(Agave *agv,std::function<void()> changed,QWidget 
   gtl->addWidget(SectionHeader(tr("POLES"),gt));
   g1Table=new QTableWidget(0,7,gt); g1Table->setObjectName("G1PoleTable");
   g1Table->setHorizontalHeaderLabels({tr("Route"),tr("Pole"),tr("ω / Eh"),tr("ω / eV"),tr("Strength"),tr("Character"),tr("Active space")});
-  g1Table->verticalHeader()->hide(); g1Table->horizontalHeader()->setStretchLastSection(true);
+  g1Table->verticalHeader()->hide(); g1Table->horizontalHeader()->setStretchLastSection(true); g1Table->setMinimumHeight(220);
   g1Table->setSelectionBehavior(QAbstractItemView::SelectRows); g1Table->setEditTriggers(QAbstractItemView::NoEditTriggers);
   gtl->addWidget(g1Table,1);
-  grow->addWidget(gt,6);
+  gcol->addWidget(gt,1);   // siete columnas: renglon propio
   tabs->addTab(g1Page,tr("G1PP")); this->g1Page=g1Page;
   cells->Refresh();
   ScfBand(false);
@@ -1509,7 +1509,7 @@ void TelemetryPanel::ShowPropagator(const QString& base,const QString& status)
   for (const QString& l:ReadText(base+"_propagator_summary.txt").split('\n')) if (l.startsWith("CERTIFICATION: ")) run=l.mid(15).trimmed();
   if (FillPropagator(QFileInfo(base).fileName(),ReadText(base+"_propagator_poles.csv"),ReadText(base+"_propagator_certification.csv"),
                      ReadText(base+"_propagator_active_space.csv"),run,false)) tabs->setCurrentWidget(g1Page);
-  else g1Source->setText(status.isEmpty()?tr("No pole table at %1").arg(base):QString("G1PP: %1").arg(status));
+  else g1Source->setText(status.isEmpty()?tr("No pole table at %1").arg(base):tr(("G1PP: "+status).toUtf8().constData()));
 }
 
 void TelemetryPanel::StageBar(int current,const QString& detail)
@@ -1518,7 +1518,7 @@ void TelemetryPanel::StageBar(int current,const QString& detail)
   for (int i=0;i<5;++i)
   {
     const bool off=!g1Plan.isEmpty() && !g1Plan.contains(names[i]);
-    g1Stage[i]->setText(i==current && !off?detail:QString(names[i]));
+    g1Stage[i]->setText(i==current && !off?QString(detail).replace(names[i],tr(names[i])):tr(names[i]));
     g1Stage[i]->setProperty("stage",off?"off":(i==current?"current":(i<current?"done":"pending")));
     Repolish(g1Stage[i]);
   }
@@ -1597,12 +1597,12 @@ bool TelemetryPanel::FillPropagator(const QString& name,const QString& polesCsv,
   for (const QHash<QString,QString>& r:cert)
   {
     const QString status=r.value("status");
-    const bool bad=run=="Failed"||run.isEmpty()||status=="Failed",warn=run!="Certified"||status=="Warning";   // a run status that is not one of batch's three cannot certify
-    good+=!bad&&!warn; failed=failed||bad;
+    const bool bad=run=="Failed"||run.isEmpty()||status=="Failed";
+    good+=!bad&&status=="Certified"; failed=failed||bad;   // el conteo es de rutas; la corrida limita el estado
     why << r.value("route")+": "+status;
   }
   if (cert.isEmpty()) ResetRow(g1Rows[0]);
-  else SetState(g1Rows[0],QString("%1/%2").arg(good).arg(cert.size()),failed?CRIT_NOT_CERTIFIED:(good==cert.size()?CRIT_CERTIFIED:CRIT_PARTIAL),why.join("\n"));
+  else SetState(g1Rows[0],QString("%1/%2").arg(good).arg(cert.size()),failed?CRIT_NOT_CERTIFIED:(run=="Certified"&&good==cert.size()?CRIT_CERTIFIED:CRIT_PARTIAL),why.join("\n"));
 
   std::vector<double> curve;   // log10 of the shift against the next smaller space; an exact zero has no logarithm and is left out
   double tol=0.0;
@@ -1762,12 +1762,12 @@ ObservatoryHeader::ObservatoryHeader(Agave *a) : QWidget(a), agv(a)
   cycle=Badge("CYCLE",this);  row->addWidget(cycle);
   state=Badge("STATE",this);  row->addWidget(state);
   SetState("READY","idle");
-  cycle->setText("CYCLE  —");
+  cycle->setText(tr("CYCLE")+QString::fromUtf8("  —"));
 }
 
 void ObservatoryHeader::SetState(const QString& text,const char *tone)
 {
-  state->setText(QString("STATE  %1").arg(text));
+  state->setText(tr(("STATE  "+text).toUtf8().constData()));
   state->setProperty("tone",tone);
   Repolish(state);
 }
@@ -1791,8 +1791,8 @@ void ObservatoryHeader::RefreshIdle()
     put(6); put(1);
     for (const auto& kv:std::map<int,int>(count)) put(kv.first);
   }
-  system->setText(QString("SYS  %1").arg(formula));
-  method->setText(QString("METHOD  %1").arg(agv->qm->scf?agv->qm->scf->method:"—"));
+  system->setText(QString(tr("SYS")+"  %1").arg(formula));
+  method->setText(QString(tr("METHOD")+"  %1").arg(agv->qm->scf?agv->qm->scf->method:"—"));
   bool proton=false,hydrogen=false;
   for (Species *sp:agv->qm->species)
   {
@@ -1801,8 +1801,8 @@ void ObservatoryHeader::RefreshIdle()
     if (sp->type==HYDROGEN) hydrogen=true;
   }
   const char *tone=proton?"proton":(hydrogen?"proton":"electron");
-  model->setText(QString("MODEL  %1").arg(proton&&hydrogen?"PROTON+HYDROGEN":
-                                          proton?"PROTON":(hydrogen?"HYDROGEN":"ELECTRONIC")));
+  model->setText(QString(tr("MODEL")+"  %1").arg(proton&&hydrogen?tr("PROTON")+"+"+tr("HYDROGEN"):
+                                          proton?tr("PROTON"):(hydrogen?tr("HYDROGEN"):tr("ELECTRONIC"))));
   model->setProperty("tone",tone);
   Repolish(model);
 }
@@ -1811,7 +1811,7 @@ void ObservatoryHeader::OnSnapshot(SCFSnapshotPtr s)
 {
   if (!s) return;
   last=s;
-  cycle->setText(QString("CYCLE  %1").arg(s->cycle));
+  cycle->setText(QString(tr("CYCLE")+"  %1").arg(s->cycle));
 }
 
 void ObservatoryHeader::OnRunState(bool on)

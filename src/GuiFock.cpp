@@ -210,7 +210,7 @@ struct Canvas : QWidget
     int kw=text.horizontalAdvance("0000 determinants");
     for (const Item& it:items) kw=max(kw,fm.horizontalAdvance(QString::fromStdString(it.ket.ket)));
     const int n=int(columns.size()), cw=max(kw+12,text.horizontalAdvance("Ms = +3/2")+3*(chip+3)+8);
-    const int gap=n>1?max(120,(parentWidget()?parentWidget()->width()-16-n*cw:0)/(n-1)):0;
+    const int gap=n>1?max(48,(parentWidget()?parentWidget()->width()-16-n*cw:0)/(n-1)):0;
     labels.clear();
     int height=top+line;
     for (int c=0;c<n;c++)
@@ -230,7 +230,7 @@ struct Canvas : QWidget
       }
       height=max(height,y);
     }
-    setMinimumSize(n?16+n*cw+(n-1)*120:200,items.empty()?3*line:height+6);
+    setMinimumSize(n?16+n*cw+(n-1)*48:200,items.empty()?3*line:height+6);
     if (QScrollArea* area=qobject_cast<QScrollArea*>(parentWidget()?parentWidget()->parentWidget():0)) area->setFixedHeight(min(300,minimumHeight()+16));
     updateGeometry();
   }

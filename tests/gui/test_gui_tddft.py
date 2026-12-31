@@ -65,11 +65,15 @@ if BATCH.exists():
     chk=(r.w/'res.agvchk').read_text()
     assert '\nEXCITED ' in chk and '\nENDEXCITED\n' in chk
     again=L.Run('dft',[{'do':'open','file':str(r.w/'res.agvchk')},{'do':'select','item':'TRANSITION DENSITY'},st('PlotOrbital','3'),
-      click('PlotBuild',ms=3000,modal_timeout=8000)],boot=False)
+      click('PlotBuild',ms=3000,modal_timeout=8000),dump('again'),click('TdSave',modal='accept',modal_delay=500),{'do':'wait','ms':500}],boot=False)
     assert not again.failed(),again.failed()
     peak=lambda run:max(map(abs,run.fields('TRANSITION DENSITY')[-1]))   # el signo del vector propio es libre
     assert abs(peak(again)-peak(r))<1e-3*peak(r),(peak(again),peak(r))
-    print('el .agvchk conserva las excitaciones')
+    text=str(again.widget('TdStates','again')); assert 'HOMO→LUMO' in text,text
+    text=str(again.widget('TdCertification','again')); assert '✓ met' in text and '✕' not in text,text
+    assert 'Dirac-VWN' in str(again.widget('TdReference','again')) and 'Certified' in again.widget('TdRunStatus','again')['text']
+    assert (again.w/'excitations_tddft_states.csv').read_bytes()==out[0].read_bytes()
+    print('el .agvchk conserva las excitaciones y su tabla')
 else: print('SKIP: batch not built')
 
 # rechazo: Hartree-Fock no tiene kernel

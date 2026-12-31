@@ -9,7 +9,7 @@ informe de métodos quedan en `R10_1` (`INFORME_METODOS.pdf`). Contratos de R13:
 - [ ] Portar `REPORTE_OPT` / `informe_metodos` solo si se van a mantener aquí.
 
 ## 1. Resultados que pueden engañar (hallados al hacer el informe, verificar antes de corregir)
-- [ ] Scan 3×2 con tolerancias OPT por defecto: no terminó en 5 min y `opt.certification.csv` llegó a 156 MB; falta el punto 6 en `_opt_trajectory.xyz`.
+- [x] Scan 3×2 con tolerancias OPT por defecto (repetido 2026-12-31, agua STO-3G): 6/6 puntos en 158 s, `certification.csv` de 15 MB, trayectoria completa.
 
 ## 2. Notas del usuario sobre la GUI (`diseno_gui/NOTAS_USUARIO.md`)
 Comparar primero con lo que ya trae la unión de `visualizacion`.
@@ -17,7 +17,7 @@ Comparar primero con lo que ya trae la unión de `visualizacion`.
 ## 3. Hojas aprobadas (2026-12-28)
 - [ ] `rt-adft-sheet`: hecho MÉTODO (requisitos, κ, botones, reinicio). Hecho Telemetry y visor (Δρ, flecha Δμ, redibujo). Hecho propagar en hilo aparte y bloquear geometría y base durante la corrida.
 - [ ] `tddft-sheet`: motor, batch, MÉTODO, Telemetry y visor hechos (pruebas `tddft` y `test_gui_tddft`). Falta:
-      triplete sin referencia externa. La tabla de Telemetry no se rellena al reabrir un `.agvchk`.
+      triplete sin referencia externa. La tabla de Telemetry se rellena al reabrir un `.agvchk` (2026-12-31).
 
 ## 4. Científicos abiertos (sin reproducir en R13)
 - [ ] SCF: certifica soluciones que no son mínimos en multicomponente; C2 singlete solo certifica con Mermin
@@ -36,7 +36,8 @@ Comparar primero con lo que ya trae la unión de `visualizacion`.
 - [x] Triplete H2 en x: era el impulso de la prueba, no el codigo; RT avisa si el impulso es grande (2026-12-30).
 - [x] Batería completa (2026-12-31): 82 pruebas del motor y 53 de GUI y demás suites pasan.
 - [ ] Límites de tiempo: `tddft_triplete` tarda 60 min y `h3o_roks_2a1b` 9 min (su límite es 900 s); con carga fallan sin serlo.
-- [ ] Comprobar en la GUI las notas del usuario (1 h).
+- [x] Notas del usuario revisadas en la GUI (2026-12-31, rama `tarea/gui_notas`). Quedan: superficie facetada (malla 0.40 bohr, igual que R9),
+      pestañas cortadas en docks estrechos, espacio vacío de sobra en PARTÍCULAS. La base de protón CC-PVDZ ya da un error claro, no NaN.
 - [x] Properties y Angular según la hoja aprobada (2026-12-29): propagador, MP2 y tablas de Angular.
 - [x] Scan lento: el SCF estancado pasa antes al rescate (rama `tarea/scan`, 513 s a 286 s; CSV 32 MB a 17 MB).
 - [x] `mermin_reintento`: OH a 10 K certificaba por azar un estado 5.8e-4 Eh más alto (π a medio llenar). Ahora avisa;
@@ -56,7 +57,7 @@ con avance visible, «Detener», y bloqueo de lo que el cálculo está usando.
 - [x] Green en hilo propio y hoja `green-sheet` construida (2026-12-29).
 - [x] GAPP::SOERI: desfase multiespecie corregido (2026-12-29). Afectaba al electrón en todos los G1PP
       y al protón en P3, G1PP-3 y P4; esos valores anteriores no sirven. Prueba `gapp_especies`.
-- [ ] Green: el resultado no se guarda en el `.agvchk`.
+- [x] Green: el último resultado se guarda en el `.agvchk` (2026-12-31).
 - [x] Frecuencias y ADPT en hilo propio (2026-12-29).
 - [ ] ADPT: «Detener» actúa al terminar la etapa; el motor no tiene puntos de interrupción.
 - [ ] Autoprueba `AGAVE_SELFTEST_CDFT`: agotó 200 s sin salida (causa sin revisar).
