@@ -623,6 +623,7 @@ Largest |CᵀSC − 1| element.	Mayor elemento de |CᵀSC − 1|.
 Largest |PSP − P| element.	Mayor elemento de |PSP − P|.
 Largest asymmetry of the density and Fock matrices.	Mayor asimetría de densidad y Fock.
 Consecutive passing cycles needed.	Ciclos consecutivos que deben cumplir.
+Cycles without a 10 % lower residual before the automatic rescue starts; 0 = wait for Max cycles. No effect if Max cycles is below 100.	Ciclos sin bajar el residuo un 10 % antes de iniciar el rescate automático; 0 = esperar a «Ciclos máximos». No actúa si «Ciclos máximos» es menor que 100.
 Largest ⟨S²⟩ deviation from S(S+1).	Mayor desviación de ⟨S²⟩ respecto a S(S+1).
 Largest particle-number error of the density.	La densidad tiene el número correcto de partículas.
 Largest gradient component (Eh/bohr).	Mayor componente del gradiente (Eh/bohr).
@@ -815,6 +816,7 @@ Warning:	Aviso:
 Energy |ΔE|	Energía |ΔE|
 Density guard	Guarda de densidad
 Certification streak	Racha de certificación
+Stagnation limit	Límite de estancamiento
 Symmetry of P and F	Simetría de P y F
 Close	Cerrar
 Mermin: μ tolerance	Mermin: tolerancia de μ

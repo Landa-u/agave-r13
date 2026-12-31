@@ -42,7 +42,7 @@ BASE=(DATA/'proton_baseline.inp').read_text().replace('OUTPUT proton_baseline','
 BASE=BASE[:BASE.rfind('\nEND')+1]   # appended keys must come before END
 VALUES={'TOLERANCE':'2e-7','RESIDUAL_TOLERANCE':'3e-6','DENSITY_TOLERANCE':'0.05','FIT_TOLERANCE':'2e-6','MINMAX_TOLERANCE':'3e-7','MAX_CYCLES':'321',
  'DIIS':'OFF','DIIS_START':'5','DIIS_SIZE':'6','DAMPING':'OFF','MIXING':'0.25','LEVEL_SHIFT':'0.2','SCREENING_TOLERANCE':'1e-10','SCREENING':'OFF','PARALLEL_INTEGRALS':'OFF',
- 'SCF_STREAK':'3','ORTHONORMALITY_TOLERANCE':'1e-6','IDEMPOTENCY_TOLERANCE':'2e-6','SYMMETRY_TOLERANCE':'3e-8','SPIN_CONTAMINATION_TOLERANCE':'0.02',
+ 'SCF_STREAK':'3','SCF_STAGNATION':'40','ORTHONORMALITY_TOLERANCE':'1e-6','IDEMPOTENCY_TOLERANCE':'2e-6','SYMMETRY_TOLERANCE':'3e-8','SPIN_CONTAMINATION_TOLERANCE':'0.02',
  'SOLVER':'SVD','MATRIX_DIAGNOSTICS':'CYCLE','CERTIFY_SOLVER':'ON','G_THRESHOLD':'1e-10','AUX_METRIC_THRESHOLD':'1e-9',
  'OPT_MAX_FORCE':'5e-4','OPT_RMS_FORCE':'2e-4','OPT_MAX_DISPLACEMENT':'2e-3','OPT_RMS_DISPLACEMENT':'1e-3','OPT_TRUST_MAX':'0.3','OPT_TRUST_RMS':'0.15',
  'OPT_ARMIJO':'0.001','CONSTRAINT_TOLERANCE':'1e-6',
@@ -66,7 +66,7 @@ assert da==db,('dump-state differs',[l for l in set(da.splitlines())^set(db.spli
 print('all %d editable keys reach the saved .inp and give the batch state: PASS'%len(VALUES),flush=True)
 
 # a bad value is refused with batch's own message, and nothing is stored
-BAD={'G_THRESHOLD':'-1','OPT_MAX_FORCE':'nan','MP2_MEMORY_MB':'0','OPT_ARMIJO':'2','CONSTRAINT_TOLERANCE':'0.5','MAX_CYCLES':'x','MIXING':'abc','OPT_TRUST_MAX':'9','OPT_RMS_FORCE':'-1'}
+BAD={'G_THRESHOLD':'-1','OPT_MAX_FORCE':'nan','MP2_MEMORY_MB':'0','OPT_ARMIJO':'2','CONSTRAINT_TOLERANCE':'0.5','MAX_CYCLES':'x','SCF_STAGNATION':'-1','MIXING':'abc','OPT_TRUST_MAX':'9','OPT_RMS_FORCE':'-1'}
 w=prepare('bad',BASE)
 e=dict(env(w),AGAVE_SELFTEST_OPEN=str(w/'in.inp'),AGAVE_SELFTEST_SAVE=str(w/'saved.inp'),AGAVE_SELFTEST_SET=';'.join(f'{k}={v}' for k,v in BAD.items()))
 r=subprocess.run([str(GUI)],cwd=w,env=e,text=True,capture_output=True,timeout=300); assert r.returncode==0,r.stderr[-800:]

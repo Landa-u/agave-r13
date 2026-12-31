@@ -469,6 +469,7 @@ std::string WinGeo::InputText(const std::string& geometryLeaf,const std::string&
       << "SYMMETRY_TOLERANCE " << scf->symmetry_tolerance << "\n"
       << "SPIN_CONTAMINATION_TOLERANCE " << scf->spin_contamination_tolerance << "\n"
       << "SCF_STREAK " << scf->Streak() << "\n"
+      << "SCF_STAGNATION " << scf->Stagnation() << "\n"
       << "SOLVER " << q->sys->GMatrixSolverName() << "\n"
       << "CERTIFY_SOLVER " << (q->sys->CertifyGSolver()?"ON":"OFF") << "\n"
       << "G_THRESHOLD " << q->sys->GThreshold() << "\n"

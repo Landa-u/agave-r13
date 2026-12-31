@@ -43,6 +43,7 @@ const Row rows[]={
   {"SCF",2,"DAMPING","Fock damping","Mixes the new Fock matrix with the old one.","ON",Bool,""},
   {"SCF",2,"MIXING","Mixing","Damping fraction in [0,1].","0.3",Num,""},
   {"SCF",2,"LEVEL_SHIFT","Level shift (Eh)","Raises the empty electron orbitals to steady the SCF; 0 = off. Try 0.2 if it oscillates or warns of a lower state.","0",Num,""},
+  {"SCF",2,"SCF_STAGNATION","Stagnation limit","Cycles without a 10 % lower residual before the automatic rescue starts; 0 = wait for Max cycles. No effect if Max cycles is below 100.","100",Num,""},
   {"SCF",2,"SCREENING","Integral screening","Skips negligible integrals.","ON",Bool,""},
   {"SCF",2,"SCREENING_TOLERANCE","Screening tolerance","Integrals below it are skipped.","1e-12",Num,""},
   {"SCF",2,"PARALLEL_INTEGRALS","Parallel integrals","Threaded integral evaluation.","ON",Bool,""},
