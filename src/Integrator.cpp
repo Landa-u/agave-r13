@@ -884,11 +884,17 @@ void Integrator::SetInteraction( void(*f)(int,double,double,double*) )
   Gamma = f;
 }
 
+double (*Integrator::Work(void))[MAXNCO][MAXNCO][MAXNCO]
+{
+  if (work.empty()) work.resize(size_t(MAXNCO)*MAXNCO*MAXNCO*MAXNCO);
+  return reinterpret_cast<double (*)[MAXNCO][MAXNCO][MAXNCO]>(work.data());
+}
+
 // Evaluate coulomb integrals
 void Integrator::Interaction2(double *ra,double *rc,Shell *sa,Shell *sc,double blk[MAXNCO][MAXNCO], int nsda)
 {
   int i,k;
-  double oblk[MAXNCO][MAXNCO][MAXNCO][MAXNCO];
+  double (*oblk)[MAXNCO][MAXNCO][MAXNCO]=Work();
   bool skipd[2];
   Shell *sb,*sd;
 
@@ -914,7 +920,7 @@ void Integrator::Interaction2(double *ra,double *rc,Shell *sa,Shell *sc,double b
 void Integrator::Interaction3(double *ra,double *rb,double *rc,Shell *sa, Shell *sb, Shell *sc, double blk[MAXNCO][MAXNCO][MAXNCO],bool skip, int nsda,int nsdb)
 {
   int i,j,k;
-  double oblk[MAXNCO][MAXNCO][MAXNCO][MAXNCO];
+  double (*oblk)[MAXNCO][MAXNCO][MAXNCO]=Work();
   bool skipd[2];
   Shell *sd;
 

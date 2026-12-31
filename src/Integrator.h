@@ -23,6 +23,7 @@ R. Flores-Moreno, Agave 2, Guadalajara Jal. (2026)
 #define NCAO(l) ((l+1)*(l+2))/2;
 #define PSDAOPointer(l) ((l)*(l)*(l)-(l))/6 + (l)*(l) + 2*(l) + 1;
 
+#include <vector>
 #include <Parameter.h>
 
 // +2 for kinetic energy integrals and avoid shifting full program
@@ -89,6 +90,8 @@ class Integrator
 
   protected:
 
+    std::vector<double> work;   // bloque de Interaction2/3: en la pila costaba 1200 paginas por llamada
+    double (*Work(void))[MAXNCO][MAXNCO][MAXNCO];
     void HRR(int,int,double*,double**);
     void NormalizeTwoIndex(Shell*,Shell*,double**,double**,bool);
     void (*Gamma)(int,double,double,double*);
