@@ -2,7 +2,7 @@ patron,pruebas
 src/ADPT.*,adpt_rechazos hydrogen_neo adpt_multi adpt_ia adpt_ia_roks adpt_polar_ff adpt_tesis frac_scf raman adpt_alfa_continua adpt_guardas tddft
 src/ADFT.*,hydrogen_neo adpt_multi adpt_ia adpt_polar_ff scf_criteria static_slater mermin_gradient positron_scf positron_bn open_shell_corr adpt_alfa_continua rt_aviso tddft
 src/Species.*,hydrogen_neo adpt_multi roks mermin_roks frac_scf adpt_ia adpt_ia_roks scf_criteria workflows mermin_gradient mermin_opt mermin_checkpoint roks_oh rt_adft positron_scf scf_rescate mermin_reintento scf_estabilidad
-src/SCF.*,hydrogen_neo adpt_multi roks_oh scf_criteria roks mermin_roks workflows static_slater mermin_gradient mermin_opt mermin_checkpoint rt_adft positron_scf scf_ruido mermin_reintento scf_rescate adpt_guardas scf_estabilidad scf_estancamiento
+src/SCF.*,hydrogen_neo adpt_multi roks_oh scf_criteria roks mermin_roks workflows static_slater mermin_gradient mermin_opt mermin_checkpoint rt_adft positron_scf scf_ruido mermin_reintento scf_rescate adpt_guardas scf_estabilidad scf_estancamiento scf_mejor scf_mejor_intermedio scf_c2_mermin scf_f2_mermin
 src/Stability.*,scf_estabilidad
 src/CFunctional.*,mermin_gradient scf_criteria adpt_ia adpt_polar_ff roks static_slater delta_scf open_shell_corr
 src/ThermalOccupations.*,md_mermin mermin_roks scf_criteria mermin_gradient mermin_opt

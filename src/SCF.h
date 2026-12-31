@@ -321,6 +321,8 @@ class SCF
     double stag_best=99999.0;   // mejor residuo del intento
     int stag_cycle=0;           // ciclo de esa mejora
     double retry_phi=0.0;
+    int retry_loose=-1;           // intento sin certificar de menor Phi
+    double retry_loose_phi=0.0,retry_user_phi=0.0;
     vector<vector<double> > mix_in,mix_res;   // historia de anderson sobre P
     double density_gap=0.0;                   // |P de F nueva - P previa|
     vector<double> ElectronDensity(void) const;

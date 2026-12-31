@@ -127,7 +127,7 @@ void SCF::Setup(bool iprint)
   residual_error_max=99999.0;
   residual_element_max=99999.0;
   previous_residual=99999.0;
-  retry_config=USER; retry_next=retry_best=-1; retry_rerun=false;
+  retry_config=USER; retry_next=retry_best=retry_loose=-1; retry_rerun=false;
   stag_best=99999.0; stag_cycle=0;
   mix_in.clear(); mix_res.clear(); density_gap=0.0;
   active_mixing=mixing;
@@ -399,17 +399,21 @@ bool SCF::NewOccupations()
 void SCF::Retry()
 {
   const double phi=thermodynamic_potential;
+  bool rejected=false;
   // el shift del rescate no certifica un estado no aufbau
   if (certified && retry_config && level_shift<=0.0 && !AufbauWarning().empty())
   {
     cout << "SCF RETRY: " << RetryName() << " gave a non-aufbau state, rejected" << endl;
-    certified=false;
+    certified=false; rejected=true;
   }
   // un tope bajo de ciclos pide no rescatar
   if (rescue && !rt && !retry_rerun && max_cycles>=100)
   {
     if (certified && (retry_best<0 || phi<retry_phi-1.0e-6))
     { retry_best=retry_config; retry_phi=phi; }
+    if (retry_config==USER && !certified) retry_user_phi=phi;
+    if (!certified && !rejected && (retry_loose<0 || phi<retry_loose_phi-1.0e-6))
+    { retry_loose=retry_config; retry_loose_phi=phi; }
     // solo las que cambian algo respecto a lo que pidio el usuario
     bool integer=!qm->pbc;   // sin roks ni fraccion pedida: admite smear y shift
     for (size_t i=0;i<sys->species.size();i++)
@@ -431,9 +435,11 @@ void SCF::Retry()
     for (int k=retry_config+1;k<NCONFIG && retry_next<0 && !enough;k++) if (useful[k]) retry_next=k;
     if (retry_next<0 && retry_best>=0 && !(certified && phi<=retry_phi+1.0e-6))
     { retry_next=retry_best; retry_rerun=true; }
-    // nada certifico: el estado final es el del intento del usuario
-    if (retry_next<0 && !certified && retry_config!=USER)
-    { retry_next=USER; retry_rerun=true; }
+    // nada certifico: el estado final es el de menor Phi
+    // solo si baja de verdad (1e-3) respecto al del usuario
+    const int last=retry_loose>=0 && retry_loose_phi<retry_user_phi-1.0e-3 ? retry_loose : USER;
+    if (retry_next<0 && !certified && retry_config!=last)
+    { retry_next=last; retry_rerun=true; }
   }
   if (retry_next>=0)
   {
@@ -461,12 +467,12 @@ void SCF::Retry()
 // misma guess que el primer intento, con una opcion cambiada
 void SCF::Restart(int config)
 {
-  const int best=retry_best;
+  const int best=retry_best,loose=retry_loose;   // Setup los borra
   const double phi=retry_phi;
   const bool rerun=retry_rerun;
   qm->results.CompactRun(qm->results.scf_run);   // el intento que se abandona
   Setup(print);
-  retry_config=config; retry_best=best; retry_phi=phi; retry_rerun=rerun;
+  retry_config=config; retry_best=best; retry_loose=loose; retry_phi=phi; retry_rerun=rerun;
   ConfigureDIIS();
   active_mixing=MixingNow();
   cout << "SCF RETRY: restarting with " << (config?RetryName():"user options") << endl;
@@ -561,9 +567,10 @@ void SCF::BuildFock()
 
 void SCF::Step()
 {
-  sys->g_refine=!MerminEnabled();
   if (!qm || !sys || !qm->setup || sys->species.empty() || failed) return;
   if (retry_next>=0) Restart(retry_next);
+  // con mermin, lejos de converger, refinar lleva a puntos silla
+  sys->g_refine=!MerminEnabled() || previous_residual<1.0e-5;
   if (SmearNow()>0.0)
     for (Species* s:sys->species)
       if (s->type==ELECTRON && (s->IsROKS() || s->frac[ALPHA]>0.0 || s->frac[BETA]>0.0))
