@@ -20,9 +20,10 @@ Comparar primero con lo que ya trae la unión de `visualizacion`.
       triplete sin referencia externa. La tabla de Telemetry no se rellena al reabrir un `.agvchk`.
 
 ## 4. Científicos abiertos (sin reproducir en R13)
-- [ ] SCF: certifica soluciones que no son mínimos en multicomponente; C2, F2 y O2 singlete sin converger.
+- [ ] SCF: certifica soluciones que no son mínimos en multicomponente; C2 singlete solo certifica con Mermin
+      (F2 converge con Mermin; O2 con el rescate, según pc2; sin certificar queda el mejor intento).
 - [ ] Usuario: ADFT e-p EPC17 (O + 2 protones alfa, cc-pVTZ, mixing 0.6) oscila. No reproducido; falta su .inp.
-- [ ] ADPT protónico: 18 eV contra 7.8 eV de ΔSCF (medido 2026-12-18); validar positrón.
+- [ ] ADPT protónico: el HOMO coincide con ΔSCF (prueba `adpt_protonico`); falta el LUMO y validar positrón.
 - [ ] ADPT: Fukui condensado y polarizabilidad por especie; α(H) +7 %.
 - [ ] OPT multicomponente: pruebas con protón y positrón unidas (2026-12-29); falta el campo eléctrico estático.
 - [ ] Multicomponente: HYDROGEN contra referencia; BN y BN-GGA experimentales.
@@ -33,7 +34,8 @@ Comparar primero con lo que ya trae la unión de `visualizacion`.
 - [x] RT-ADFT en hilo aparte (2026-12-29).
 - [x] Guardar excitaciones TD-DFT en `.agvchk` (2026-12-29).
 - [x] Triplete H2 en x: era el impulso de la prueba, no el codigo; RT avisa si el impulso es grande (2026-12-30).
-- [ ] Batería completa sin carga; `raman` y `ts_rutas` excedieron 900 s (2 h).
+- [x] Batería completa (2026-12-31): 82 pruebas del motor y 53 de GUI y demás suites pasan.
+- [ ] Límites de tiempo: `tddft_triplete` tarda 60 min y `h3o_roks_2a1b` 9 min (su límite es 900 s); con carga fallan sin serlo.
 - [ ] Comprobar en la GUI las notas del usuario (1 h).
 - [x] Properties y Angular según la hoja aprobada (2026-12-29): propagador, MP2 y tablas de Angular.
 - [x] Scan lento: el SCF estancado pasa antes al rescate (rama `tarea/scan`, 513 s a 286 s; CSV 32 MB a 17 MB).
@@ -59,19 +61,8 @@ con avance visible, «Detener», y bloqueo de lo que el cálculo está usando.
 - [ ] ADPT: «Detener» actúa al terminar la etapa; el motor no tiene puntos de interrupción.
 - [ ] Autoprueba `AGAVE_SELFTEST_CDFT`: agotó 200 s sin salida (causa sin revisar).
 
-## Chat1: al retomar (cerrado 2026-12-30)
-Nada corriendo. `master` y GitHub en `bcb6472`. Tres ramas listas, solo en la máquina LANDAU, sin unir ni subir:
-- [ ] `tarea/scf_mejor_fix` (`a04652f`): el rescate conserva el mejor intento; con Mermin refina el ajuste si el
-      residuo previo es < 1e-5 (F2 certifica en 10 ciclos). 25 pruebas pasan; falta `scf_estabilidad`.
-- [ ] `tarea/integrales` (`1689f2b`): reutiliza el bloque de `Interaction2/3`; ajuste y Fock 3c en ~la mitad de tiempo
-      (1 hilo). 9 pruebas pasan.
-- [ ] `tarea/union_adpt` (`86b732c`): HOMO protónico contra ΔSCF. `adpt_protonico` pasa.
-
-Orden:
-1. Juntar las tres en `tarea/union_final` y correr la batería completa sin carga (`AGAVE_VERIFICAR_TIMEOUT=2400`).
-   En `scf_estabilidad`, el caso `h3o_roks_2a1b` agotó 900 s también sin estos cambios.
-2. Mostrar los resultados al usuario; unir a `master` y subir solo con su permiso.
-3. `graphify update .` en `src/` tras unir.
+## Chat1: unión del 2026-12-31
+En `master`: `scf_mejor_fix`, `integrales` y `union_adpt`; `bin/` al día. `h3o_roks_2a1b` da lo mismo con y sin la unión.
 
 Después:
 - [ ] Integrales: paralelizar `FittingVector` y `TwoParticleMatrixDF`; medir en pc2 (la caída con más de 2 hilos no se
@@ -79,7 +70,8 @@ Después:
 - [ ] `mermin_reintento` en pc2: allí falla su premisa.
 - [ ] Umbral 1e-5 del refinamiento: único valor probado; OH a 10 K solo con 1 hilo.
 - [ ] Decisiones D1-D4 de `modelo/md_multicomponente.md` (usuario).
-- [ ] Faltan los `.inp` de EPC17 y de 18 contra 7.8 eV (usuario).
+- [ ] Falta el `.inp` de EPC17 (usuario).
+- [ ] pc2: revisar `tarea/adpt_fukui` (`f036d77`), solo prueba: el +7 % de α(H) es de la malla.
 
 ## Chat2: pasado a chat1 (cerrado 2026-12-30)
 Nada corriendo. En `master`: `scan`, `md_mc`, `malla`, `traspaso_pc2` (hasta 7fbed92) y la fila de `SCF_STAGNATION` en la GUI.
