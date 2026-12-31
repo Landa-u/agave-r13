@@ -191,7 +191,7 @@ Specular gloss of every surface: 0 is matte, 100 shines like the atoms.	Brillo e
 Light to the left (−90°) or right (+90°) of the line of sight; it turns with the camera.	Luz a la izquierda (−90°) o derecha (+90°) de la línea de visión; gira con la cámara.
 Light below (−90°) or above (+90°) the line of sight; it turns with the camera.	Luz abajo (−90°) o arriba (+90°) de la línea de visión; gira con la cámara.
 Field parameters	Parámetros del campo
-For densities: Total, Alpha, Beta or Spin difference = rho_alpha-rho_beta. For orbitals: Alpha or Beta.	Para densidades: Total, Alpha, Beta o diferencia de espín = rho_alfa − rho_beta. Para orbitales: Alpha o Beta.
+For densities: Total, Alpha, Beta or Spin difference = rho_alpha-rho_beta. For orbitals: Alpha or Beta.	Para densidades: Total, Alfa, Beta o diferencia de espín = rho_alfa − rho_beta. Para orbitales: Alfa o Beta.
 Fixes r1 at the selected atom for a conditional pair density or Fermi hole.	Fija r1 en el átomo elegido para una densidad de pares condicional o un hueco de Fermi.
 Orbital / function:	Orbital / función:
 Number, HOMO/LUMO, energy in hartree and occupation of each orbital of the chosen particle and channel.	Número, HOMO/LUMO, energía en hartree y ocupación de cada orbital de la partícula y el canal elegidos.
@@ -220,7 +220,7 @@ Conditional same-spin exchange depletion around the selected reference; it requi
 Spin density is rho_alpha(r) minus rho_beta(r).	La densidad de espín es rho_alfa(r) menos rho_beta(r).
 Choose the orbital: the list gives its number, energy in hartree and occupation.	Elige el orbital: la lista da su número, energía en hartree y ocupación.
 Choose the number of the basis function to plot.	Elige el número de la función de base a graficar.
-Choose Total, Alpha, Beta or the spin difference for the selected particle species.	Elige Total, Alpha, Beta o la diferencia de espín para la especie de partícula elegida.
+Choose Total, Alpha, Beta or the spin difference for the selected particle species.	Elige Total, Alfa, Beta o la diferencia de espín para la especie de partícula elegida.
 The selected particle and channel are used when this field supports them.	La partícula y el canal elegidos se usan cuando este campo los admite.
 Molecule + margin	Molécula + margen
 From field: the smallest box holding 85 % of the weight of the field, plus 2 bohr, set by the first Plot. Molecule + margin: the atoms and this margin. Manual: the twelve numbers.	Desde el campo: la caja más pequeña con el 85 % del peso del campo, más 2 bohr, fijada por la primera capa. Molécula + margen: los átomos y este margen. Manual: los doce números.
@@ -1400,3 +1400,39 @@ Print CSF/S^2 analysis of every sector.	Imprime el análisis CSF/S^2 de cada sec
 Check at ETA/4, ETA and 4*ETA that the broadened lines peak on the certified poles (propagator_eta.csv).	Comprueba en ETA/4, ETA y 4*ETA que las líneas ensanchadas coinciden con los polos certificados (propagator_eta.csv).
 Repeat the calculation with up to 3 fewer proton orbitals and report the pole shifts (propagator_active_space.csv).	Repite el cálculo con hasta 3 orbitales protónicos menos e informa los corrimientos de los polos (propagator_active_space.csv).
 Sectors with more determinants are listed in propagator_fock.csv without expansion.	Los sectores con más determinantes se listan en propagator_fock.csv sin expandir.
+ELECTRON	ELECTRÓN
+POSITRON	POSITRÓN
+Core	Núcleo desnudo
+Starting orbitals of the SCF	Orbitales iniciales del SCF
+A calculation is running: the geometry cannot change	Hay un cálculo en curso: la geometría no puede cambiar
+Atom %d selected	Átomo %d elegido
+Atom %d selected, select another	Átomo %d elegido, elige otro
+Atom %d selected, selection done	Átomo %d elegido, selección completa
+Atoms can only be deleted in Builder	Los átomos solo se borran en el constructor
+Atoms can only be inserted in Builder	Los átomos solo se insertan en el constructor
+Atom would overlap an existing atom	El átomo quedaría encima de otro
+Box: too many grid points; reduce the margin or coarsen the grid	Caja: demasiados puntos de malla; reduce el margen o usa una malla más gruesa
+%d atoms selected	%d átomos elegidos
+Define the current field box first	Define antes la caja del campo
+Generate %s: select origin, axis atom, then plane atom; Esc cancels	Generar %s: elige el origen, el átomo del eje y el del plano; Esc cancela
+Geometry can only be edited in Builder	La geometría solo se edita en el constructor
+Group building failed	No se pudo construir el grupo
+Image not written: %s	Imagen no guardada: %s
+Image written: %s (%d × %d pixels)	Imagen guardada: %s (%d × %d píxeles)
+Initial and final fields are indistinguishable in this box	Los campos inicial y final no se distinguen en esta caja
+Load a checkpoint and select a field	Carga un checkpoint y elige un campo
+Not supported by AGAVE (Z>103)	AGAVE no lo admite (Z>103)
+Read input %s	Input leído: %s
+RT-ADFT results saved to %s	Resultados de RT-ADFT guardados en %s
+Scalar map requires MAX > MIN and STEP > 0	El mapa escalar requiere MÁX > MÍN y PASO > 0
+Select a scalar field before building a surface	Elige un campo escalar antes de crear una superficie
+Select four atoms	Elige cuatro átomos
+Select three atoms	Elige tres átomos
+Select two atoms	Elige dos átomos
+Showing final minus initial: red positive, blue negative	Final menos inicial: rojo positivo, azul negativo
+Symmetry: %d/3 reference atoms selected	Simetría: %d/3 átomos de referencia elegidos
+Symmetry needs three distinct non-collinear reference atoms	La simetría necesita tres átomos de referencia distintos y no alineados
+This layer cannot be built with these selectors	Esta capa no se puede crear con esta selección
+Three atoms: choose three different atoms that are not on one line	Tres átomos: elige tres distintos que no estén alineados
+Three atoms: the frame atoms changed; the box is on the laboratory axes	Tres átomos: cambiaron los de referencia; la caja usa los ejes del laboratorio
+Three atoms: the saved atoms are the same or on one line; laboratory axes	Tres átomos: los guardados se repiten o están alineados; ejes del laboratorio

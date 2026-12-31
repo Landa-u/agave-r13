@@ -9,6 +9,8 @@
 class FitTabs : public QTabWidget
 {
 public:
+  explicit FitTabs(QWidget *parent=0) : QTabWidget(parent)
+  { connect(this,&QTabWidget::currentChanged,this,[this](){ updateGeometry(); }); }
   bool hasHeightForWidth() const override { return true; }
   bool event(QEvent* e) override { if (e->type()==QEvent::LayoutRequest) updateGeometry(); return QTabWidget::event(e); }
   int heightForWidth(int w) const override {

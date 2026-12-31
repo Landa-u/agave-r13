@@ -210,8 +210,13 @@ void Agave::Report( const char *fmt, ... )
   va_list args;
   char    s[MAXSTR];
 
+#if defined(BATCH)
+  const char *shown=fmt;
+#else
+  const QByteArray text=tr(fmt).toUtf8(); const char *shown=text.constData();
+#endif
   va_start( args , fmt );
-  vsnprintf(s , sizeof(s), fmt , args );
+  vsnprintf(s , sizeof(s), shown , args );
   va_end( args );
 
 #if not defined(BATCH)

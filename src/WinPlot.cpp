@@ -54,6 +54,7 @@ R. Flores-Moreno, Agave 2, Guadalajara Jal. (2026)
 #include <GuiReflow.h>
 #include <GuiCut.h>
 #include <GuiInput.h>
+#include <GuiFitTabs.h>
 #include <GuiSection.h>
 #include <QTimer>
 
@@ -393,7 +394,7 @@ WinPlot::WinPlot( Agave *iagv , Viewer* view)
     GuiSection *q=new GuiSection(title,open,this); q->col->setContentsMargins(0,4,0,4); mainLayout->addWidget(q); return q; };
   // The names are the keys Surface::FieldKind reads.
   GuiSection *fields=section(tr("Fields"),true);
-  fieldTabs=new QTabWidget(fields->body); fieldTabs->setObjectName("FieldTabs"); fieldTabs->setUsesScrollButtons(true);
+  fieldTabs=new FitTabs(fields->body); fieldTabs->setObjectName("FieldTabs"); fieldTabs->setUsesScrollButtons(true);
   fieldTabs->tabBar()->setStyleSheet("QTabBar::tab { padding:4px 5px; margin:0; min-width:0; }");
   fields->col->addWidget(fieldTabs);
   NewList({"GTO WAVEFUNCTION","GTO DENSITY","ORBITAL WAVEFUNCTION","ORBITAL DENSITY"},tr("Orbitals"));

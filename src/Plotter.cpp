@@ -992,12 +992,11 @@ void Plotter::TBox(double iso, double t[3][5][3], int* nt)
       }
       else
       {
-        vlist[i][0] = grdvec[ptr[0][i]][0] + (iso-a)/(b-a)*
-                     (grdvec[ptr[1][i]][0]-grdvec[ptr[0][i]][0]);
-        vlist[i][1] = grdvec[ptr[0][i]][1] + (iso-a)/(b-a)*
-                     (grdvec[ptr[1][i]][1]-grdvec[ptr[0][i]][1]);
-        vlist[i][2] = grdvec[ptr[0][i]][2] + (iso-a)/(b-a)*
-                     (grdvec[ptr[1][i]][2]-grdvec[ptr[0][i]][2]);
+        // cola exponencial: el corte lineal ondula el borde
+        const bool tail=iso/a>0.0 && b/a>0.1 && b/a<10.0;
+        const double f=tail ? log(iso/a)/log(b/a) : (iso-a)/(b-a);
+        for (int c=0;c<3;c++)
+          vlist[i][c] = grdvec[ptr[0][i]][c]+f*(grdvec[ptr[1][i]][c]-grdvec[ptr[0][i]][c]);
       }
     }
     j = j + j;

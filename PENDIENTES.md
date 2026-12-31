@@ -36,8 +36,8 @@ Comparar primero con lo que ya trae la unión de `visualizacion`.
 - [x] Triplete H2 en x: era el impulso de la prueba, no el codigo; RT avisa si el impulso es grande (2026-12-30).
 - [x] Batería completa (2026-12-31): 82 pruebas del motor y 53 de GUI y demás suites pasan.
 - [x] Límites de tiempo: `scf_estabilidad` admite 1800 s por caso (`h3o_roks_2a1b` tarda 9-12 min). `tddft_triplete` tarda 60-70 min: correr aparte, sin límite corto.
-- [x] Notas del usuario revisadas en la GUI (2026-12-31, rama `tarea/gui_notas`). Quedan: superficie facetada (malla 0.40 bohr, igual que R9),
-      pestañas cortadas en docks estrechos, espacio vacío de sobra en PARTÍCULAS. La base de protón CC-PVDZ ya da un error claro, no NaN.
+- [x] Notas del usuario revisadas en la GUI (2026-12-31, rama `tarea/gui_notas`). Pestañas, espacios vacíos, textos en
+      inglés y borde de las superficies corregidos en `tarea/gui_detalles`. Queda: el diagrama del propagador no cabe a lo ancho. La base de protón CC-PVDZ ya da un error claro, no NaN.
 - [x] Properties y Angular según la hoja aprobada (2026-12-29): propagador, MP2 y tablas de Angular.
 - [x] Scan lento: el SCF estancado pasa antes al rescate (rama `tarea/scan`, 513 s a 286 s; CSV 32 MB a 17 MB).
 - [x] `mermin_reintento`: OH a 10 K certificaba por azar un estado 5.8e-4 Eh más alto (π a medio llenar). Ahora avisa;

@@ -51,7 +51,7 @@ WinQM::WinQM(Agave* ix,System* isys)
 
   QGridLayout *mainLayout = new QGridLayout;
 
-  tabSpecies = new QTabWidget;
+  tabSpecies = new FitTabs;
   tabWidget = new FitTabs;
 
   pbc = false;
@@ -101,8 +101,8 @@ WinQM::WinQM(Agave* ix,System* isys)
   wintddft = new WinTDDFT( agv , qm );
   tabWidget->addTab( wintddft , QString("TD-DFT") );
 
-  for (int i=0;i<tabWidget->count();i++) tabWidget->setTabText(i,tr(tabWidget->tabText(i).toUtf8().constData()));
-  connect(tabWidget,&QTabWidget::currentChanged,this,[this](){ tabWidget->updateGeometry(); });
+  for (QTabWidget *t:{tabSpecies,static_cast<QTabWidget*>(tabWidget)})
+    for (int i=0;i<t->count();i++) t->setTabText(i,tr(t->tabText(i).toUtf8().constData()));
 
   setWindowTitle( "Run calculation" );
   hide();

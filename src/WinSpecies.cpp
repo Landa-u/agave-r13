@@ -128,11 +128,11 @@ WinSpecies::WinSpecies(QM* iqm, int itype)
   clearHydrogensButton=0;
 
   guessBox = new QComboBox;
-  guessBox->addItem(QString("Core"));
-  if (type==HYDROGEN) guessBox->addItem(QString("Hydrogen"));
-  ChangeGuess( guessBox->currentText() );
-  connect(guessBox, SIGNAL(activated(const QString &)),
-          this, SLOT(ChangeGuess(const QString &)));
+  guessBox->addItem(tr("Core"),QString("Core"));
+  if (type==HYDROGEN) guessBox->addItem(tr("Hydrogen"),QString("Hydrogen"));
+  guessBox->setToolTip(tr("Starting orbitals of the SCF"));
+  ChangeGuess( guessBox->currentData().toString() );
+  connect(guessBox,QOverload<int>::of(&QComboBox::activated),this,[this](int){ ChangeGuess(guessBox->currentData().toString()); });
 
   basisBox = new QComboBox;
   basisBox->addItem(QString("NONE"));
