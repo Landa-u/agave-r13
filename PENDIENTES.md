@@ -35,7 +35,7 @@ Comparar primero con lo que ya trae la unión de `visualizacion`.
 - [x] Guardar excitaciones TD-DFT en `.agvchk` (2026-12-29).
 - [x] Triplete H2 en x: era el impulso de la prueba, no el codigo; RT avisa si el impulso es grande (2026-12-30).
 - [x] Batería completa (2026-12-31): 82 pruebas del motor y 53 de GUI y demás suites pasan.
-- [ ] Límites de tiempo: `tddft_triplete` tarda 60 min y `h3o_roks_2a1b` 9 min (su límite es 900 s); con carga fallan sin serlo.
+- [x] Límites de tiempo: `scf_estabilidad` admite 1800 s por caso (`h3o_roks_2a1b` tarda 9-12 min). `tddft_triplete` tarda 60-70 min: correr aparte, sin límite corto.
 - [x] Notas del usuario revisadas en la GUI (2026-12-31, rama `tarea/gui_notas`). Quedan: superficie facetada (malla 0.40 bohr, igual que R9),
       pestañas cortadas en docks estrechos, espacio vacío de sobra en PARTÍCULAS. La base de protón CC-PVDZ ya da un error claro, no NaN.
 - [x] Properties y Angular según la hoja aprobada (2026-12-29): propagador, MP2 y tablas de Angular.
